@@ -316,6 +316,16 @@
 
         box.innerHTML = html;
 
+        /* ننشر نفس الحالة اللي الجدول اتحسب منها، عشان خلاصة تقراها من غير ما تعتمد على الـDOM */
+        var consPub = TF.map(function (tf) {
+            var c = cols[tf.id], up = 0, down = 0, na = 0, ext = 0;
+            if (c) c.forEach(function (x) { if (!x.r) na++; else { if (x.r.bull) up++; else down++; if (x.r.extreme) ext++; } });
+            return { id: tf.id, label: tf.label, ok: !!c, up: up, down: down, na: na, ext: ext };
+        });
+        var atrPub = {};
+        TF.forEach(function (tf) { var b = cache.bars[tf.id]; atrPub[tf.id] = b ? atrClosed(b, 14) : null; });
+        window.TEYLR_IND = { v: ((window.TEYLR_IND && window.TEYLR_IND.v) || 0) + 1, at: Date.now(), cons: consPub, atr: atrPub };
+
         try { document.dispatchEvent(new CustomEvent('teylr:ind')); } catch (e) {}
         box.querySelectorAll('td span[data-ind]').forEach(function (el) {
             el.addEventListener('click', function () {
