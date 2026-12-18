@@ -839,3 +839,34 @@ body[data-view="trades"] .page { padding-bottom: calc(160px + env(safe-area-inse
 .sum-row:last-child { border-bottom: 0; }
 .sum-row dt { font-size: 10px; letter-spacing: 0.06em; color: var(--ink-3); font-weight: 700; }
 .sum-row dd { margin: 0; font-size: 12.5px; line-height: 1.75; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* الشارت: تريدنج فيو بيملا الشاشة، والشارت المرسوم تحته */
+.page-chart { max-width: none; padding: 0; }
+.page-chart .tv-card { margin: 0; border-radius: 0; border-inline: 0; padding: 10px 10px 8px; }
+.tv-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.tv-head h2 { margin: 0; font-size: 16px; }
+.tv-sym { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tv-chart { width: 100%; height: calc(100dvh - 190px); min-height: 420px; border-radius: 10px; overflow: hidden; background: #131722; }
+.page-chart .tv-card .caption { margin: 8px 2px 0; }
+@media (min-width: 820px) {
+    .page-chart .tv-card { max-width: 1100px; margin-inline: auto; border-radius: 12px; border-inline: 1px solid var(--hairline); }
+    .tv-chart { height: calc(100dvh - 210px); }
+}
+
+/* آخر رصد من ووتش CRT */
+.an-watch { margin: 0 0 14px; }
+.an-watch-h { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
+.an-watch-note { margin: 0 0 10px; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+.an-watch-item {
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: var(--surface-2, transparent);
+}
+.an-watch-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.an-watch-name { font-size: 14px; }
+.an-watch-at { font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.an-watch-lv { font-size: 13px; line-height: 1.8; font-variant-numeric: tabular-nums; }
+.an-watch-mt { font-size: 11.5px; color: var(--ink-2); margin-top: 4px; }
+.an-watch-nt { margin: 6px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink); }
