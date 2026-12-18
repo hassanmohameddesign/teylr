@@ -101,19 +101,29 @@
         }
         return out;
     }
+    /* Wilder ATR: TR لكل شمعة، البداية متوسط بسيط لأول p، وبعدها ((السابق×(p−1))+TR)/p */
     function atrSeries(bars, p) {
-        var out = [], sum = 0, cnt = 0;
-        for (var i = 0; i < bars.length; i++) {
-            if (i === 0) { out.push(null); continue; }
+        var trs = [], i;
+        for (i = 1; i < bars.length; i++) {
             var b = bars[i], pv = bars[i - 1];
-            var tr = Math.max(b.h - b.l, Math.abs(b.h - pv.c), Math.abs(b.l - pv.c));
-            sum += tr; cnt++;
-            if (cnt > p) { var old = bars[i - p], opv = bars[i - p - 1];
-                var oldTr = Math.max(old.h - old.l, Math.abs(old.h - opv.c), Math.abs(old.l - opv.c));
-                sum -= oldTr; cnt = p; }
-            out.push(cnt >= p ? sum / p : null);
+            trs.push(Math.max(b.h - b.l, Math.abs(b.h - pv.c), Math.abs(b.l - pv.c)));
+        }
+        var out = new Array(bars.length).fill(null);
+        if (trs.length < p) return out;
+        var sum = 0;
+        for (i = 0; i < p; i++) sum += trs[i];
+        var atr = sum / p;
+        out[p] = atr;
+        for (i = p; i < trs.length; i++) {
+            atr = ((atr * (p - 1)) + trs[i]) / p;
+            out[i + 1] = atr;
         }
         return out;
+    }
+    function atrClosed(bars, p) {
+        var s = atrSeries(bars, p);
+        for (var i = s.length - 2; i >= 0; i--) if (s[i] != null) return s[i];
+        return null;
     }
 
     function indRsi(bars, p) {
@@ -285,8 +295,7 @@
         html += '<table class="ind-table ind-atr-table"><thead><tr><th class="ind-name-col">الفريم</th><th>ATR نقطة</th><th>1×</th><th>1.5×</th><th>2×</th></tr></thead><tbody>';
         TF.forEach(function (tf) {
             var bars = cache.bars[tf.id];
-            var a = bars ? atrSeries(bars, 14) : null;
-            var v = a ? a[a.length - 1] : null;
+            var v = bars ? atrClosed(bars, 14) : null;
             if (v == null) { html += '<tr><th class="ind-name-col">' + tf.label + '</th><td colspan="4">مفيش بيانات</td></tr>'; return; }
             var money = function (x) { return '$' + fmt(x * 100 * lot, 0); };
             html += '<tr><th class="ind-name-col">' + tf.label + '</th><td>' + fmt(v, 1) + '</td>' +
