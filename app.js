@@ -1024,8 +1024,14 @@
         radarBusy = true;
         radarState.error = null;
         renderRadar();
-        Promise.all([radarFetch('15m', '5d'), radarFetch('60m', '30d'), radarFetch('1d', '6mo')]).then(function (res) {
-            var bars15 = res[0], bars4 = toFourHour(res[1]), bars1d = res[2] || [];
+        var prevCache = radarReadCache();
+        Promise.all([
+            radarFetch('15m', '5d'),
+            radarFetch('60m', '30d'),
+            radarFetch('1d', '6mo').catch(function () { return null; })
+        ]).then(function (res) {
+            var bars15 = res[0], bars4 = toFourHour(res[1]);
+            var bars1d = res[2] || (prevCache && prevCache.bars1d) || [];
             if (!bars15.length || !bars4.length) throw new Error('مفيش شموع في الرد');
             radarWriteCache({ fetchedAt: Date.now(), bars15: bars15, bars4: bars4, bars1d: bars1d });
             radarBusy = false;
