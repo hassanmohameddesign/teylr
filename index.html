@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="تيّلر">
 <link rel="icon" href="./icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=23">
+<link rel="stylesheet" href="./styles.css?v=24">
 </head>
 <body>
 <header class="topbar">
@@ -24,12 +24,17 @@
     </div>
 </header>
 
+<nav class="appnav" id="appNav" aria-label="أقسام التطبيق">
+    <button type="button" class="nav-btn is-on" data-view="home">الرئيسية</button>
+    <button type="button" class="nav-btn" data-view="trades">صفقاتي</button>
+    <button type="button" class="nav-btn" data-view="analysts">رأي المحللين</button>
+</nav>
 <div class="install-hint" id="installHint" hidden>
     <span>التطبيق جاهز يتثبت على شاشتك.</span>
     <button type="button" class="btn primary small" id="installBtn">أضف التطبيق</button>
 </div>
 <div class="alert-banner" id="alertBanner" hidden></div>
-<main class="page">
+<main class="page" id="viewHome">
     <section class="hero">
         <h1>تيّلر</h1>
         <p class="fact">الذهب XAUUSD · Stellar Instant · 6,000 دولار</p>
@@ -41,11 +46,6 @@
         <div id="biasBody"></div>
         <div id="conditionsBody"></div>
         <div id="briefBody"></div>
-    </section>
-
-    <section class="card" id="analystsSection">
-        <h2>التحليلات المنشورة</h2>
-        <div id="analystsBody"></div>
     </section>
 
     <section class="card" id="todaySection">
@@ -296,6 +296,65 @@
     </footer>
 </main>
 
+<main class="page" id="viewAnalysts" hidden>
+    <section class="card" id="analystsSection">
+        <h2>رأي المحللين</h2>
+        <div id="analystsBody"></div>
+    </section>
+</main>
+
+<main class="page" id="viewTrades" hidden>
+    <section class="card">
+        <h2>صفقاتي</h2>
+        <p class="body-text">سجّل الصفقة اللي دخلتها، والباكد بيحسب من شموع الشارت نفسها: السعر الحالي، النقط، الفلوس، والمسافة للوقف والهدف، والـR الحالي. مفيش توصية هنا، ده حساب على صفقة انت دخلتها.</p>
+        <div class="tr-strip" id="trStrip"></div>
+        <div class="fields two">
+            <label class="field">
+                <span class="field-label">الأداة</span>
+                <span class="field-box"><select class="input" id="trSym"><option value="XAUUSD">XAUUSD</option></select></span>
+            </label>
+            <div class="field">
+                <span class="field-label">الاتجاه</span>
+                <div class="choice-row" id="trDirRow">
+                    <button type="button" class="chip is-on" data-trdir="buy">شراء</button>
+                    <button type="button" class="chip" data-trdir="sell">بيع</button>
+                </div>
+            </div>
+            <label class="field">
+                <span class="field-label">سعر الدخول</span>
+                <span class="field-box"><input class="input" id="trEntry" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+            </label>
+            <label class="field">
+                <span class="field-label">الوقف</span>
+                <span class="field-box"><input class="input" id="trStop" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+            </label>
+            <label class="field">
+                <span class="field-label">الهدف</span>
+                <span class="field-box"><input class="input" id="trTarget" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+            </label>
+            <label class="field">
+                <span class="field-label">اللوت</span>
+                <span class="field-box"><input class="input" id="trLots" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.07"></span>
+            </label>
+        </div>
+        <div class="actions">
+            <button type="button" class="btn primary" id="trAdd">أضف صفقة</button>
+            <span class="copy-state" id="trAddState"></span>
+        </div>
+        <p class="caption">السعر الحالي من شموع الذهب اللي الشارت بيرسمها (GC=F)، مش من سعر البروكر. الفلوس بالعقد ١٠٠ أونصة للوت، قبل العمولة.</p>
+    </section>
+
+    <section class="card">
+        <h2>الصفقات المفتوحة</h2>
+        <div id="trOpen"></div>
+    </section>
+
+    <section class="card">
+        <h2>الصفقات المقفولة</h2>
+        <div id="trClosed"></div>
+    </section>
+</main>
+
 <div class="dock">
     <button type="button" class="btn review" id="reviewBtn">راجع الصفقة</button>
 </div>
@@ -318,6 +377,6 @@
 <script src="./analysts.js?v=19"></script>
 <script src="./analysts2.js?v=1"></script>
 <script src="./analysts3.js?v=1"></script>
-<script src="./app.js?v=22"></script>
+<script src="./app.js?v=23"></script>
 </body>
 </html>
