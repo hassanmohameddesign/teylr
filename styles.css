@@ -575,6 +575,16 @@ body[data-view="analysts"] .dock { display: none; }
 .cond-note { font-size: 11px; color: var(--ink-3); line-height: 1.6; margin-top: 8px; }
 
 /* today panel above the chart timeframe buttons */
+/* small labels: heavier weight and a font that holds Arabic dots at phone size */
+.field-label, .caption, .spot-k, .spot-t, .spot-basis, .chk-val, .chk-sub, .chk-flag,
+.ind-sub, .ind-table thead th, .ind-cons-cell, .ind-note, .ind-detail, .an-meta, .an-badge,
+.an-school-tag, .tr-meta, .tr-stat span, .tp-sub, .disc-sub, .disc-k, .chart-label, .nav-btn {
+    font-family: Tahoma, "Segoe UI", "SF Arabic", "Noto Naskh Arabic", Arial, sans-serif;
+    font-weight: 600;
+}
+.ind-table thead th { font-size: 11px; }
+.caption, .chart-label { font-weight: 600; }
+
 /* ---------- indicators matrix ---------- */
 .ind-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 8px; }
 .ind-head b { font-size: 13px; }
@@ -743,10 +753,3 @@ body[data-view="analysts"] .dock { display: none; }
 .tr-actions { display: flex; gap: 8px; margin-top: 8px; }
 .tr-empty { font-size: 12px; color: var(--ink-3); line-height: 1.8; }
 .an-major { margin: 10px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink); font-weight: 600; }
-
-/* ---------- changelog (التحسينات) ---------- */
-.changelog { margin: 0; padding: 0; list-style: none; }
-.changelog li { border-top: 1px solid var(--hairline); padding: 11px 0; }
-.changelog li:first-child { border-top: 0; padding-top: 0; }
-.changelog b { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px; }
-.changelog span { display: block; font-size: 13px; line-height: 1.8; color: var(--ink); }
