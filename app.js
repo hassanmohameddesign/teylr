@@ -1222,6 +1222,27 @@
             return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
         } catch (e) { return ''; }
     }
+    function chartPalette() {
+        if (currentTheme() === 'dark') {
+            return {
+                bg: '#171312', grid: '#2b2524', dim: '#8f8783',
+                premium: '#3b2028', discount: '#2e2b2a', range: '#241f1e',
+                fvgA: '#5a2a35', fvgALine: '#7d3a48',
+                fvgB: '#3f3c3b', fvgBLine: '#565250',
+                fvgC: '#302b2a', fvgCLine: '#474241',
+                label: '#e8e2dc', mark: '#f2ece7', upFill: '#e6ded8', upLine: '#f7f1ec', line: '#f2ece7'
+            };
+        }
+        return {
+            bg: '#ffffff', grid: '#f1f1f1', dim: '#9a9a9a',
+            premium: '#ffdde3', discount: '#dcdddf', range: '#efefed',
+            fvgA: '#f0a2b3', fvgALine: '#d97e93',
+            fvgB: '#b3b5b9', fvgBLine: '#8e9095',
+            fvgC: '#d6d6d1', fvgCLine: '#b5b5ae',
+            label: '#2e2e2e', mark: '#000000', upFill: '#bdbdbd', upLine: '#7a7a7a', line: '#111111'
+        };
+    }
+
     function drawLevelChart() {
         var cv = $('levelChart');
         if (!cv) return;
@@ -1232,14 +1253,15 @@
         cv.width = Math.round(w * dpr);
         cv.height = Math.round(h * dpr);
         var g = cv.getContext('2d');
+        var P = chartPalette();
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
         var daily = crtTf === '1d';
         var all = cache && (daily ? cache.bars1d : cache.bars4) ? (daily ? cache.bars1d : cache.bars4) : null;
 
-        g.fillStyle = '#ffffff';
+        g.fillStyle = P.bg;
         g.fillRect(0, 0, w, h);
         if (!all || all.length < 8) {
-            g.fillStyle = '#9a9a9a';
+            g.fillStyle = P.dim;
             g.font = '12px sans-serif';
             g.textAlign = 'center';
             g.fillText(daily ? 'شموع اليومي لسه ما وصلتش' : 'مفيش شموع لسه', w / 2, h / 2);
@@ -1260,15 +1282,15 @@
         var crh = prev.h, crl = prev.l;
         var yCRH = yAt(crh), yCRL = yAt(crl);
 
-        g.fillStyle = '#ffdde3';
+        g.fillStyle = P.premium;
         g.fillRect(padL, padT, w - padR - padL, Math.max(0, yCRH - padT));
-        g.fillStyle = '#dcdddf';
+        g.fillStyle = P.discount;
         g.fillRect(padL, yCRL, w - padR - padL, Math.max(0, (h - padB) - yCRL));
-        g.fillStyle = '#efefed';
+        g.fillStyle = P.range;
         g.fillRect(padL, yCRH, w - padR - padL, Math.max(1, yCRL - yCRH));
 
         g.save();
-        g.strokeStyle = '#f1f1f1';
+        g.strokeStyle = P.grid;
         g.setLineDash([1, 3]);
         g.lineWidth = 1;
         for (var gx = padL; gx < w - padR; gx += 34) {
@@ -1286,14 +1308,14 @@
             var startX = xAt(Math.max(0, gap.idx));
             var above = gap.lo >= crh;
             var below = gap.hi <= crl;
-            var fillC = above ? '#f0a2b3' : (below ? '#b3b5b9' : '#d6d6d1');
-            var lineC = above ? '#d97e93' : (below ? '#8e9095' : '#b5b5ae');
+            var fillC = above ? P.fvgA : (below ? P.fvgB : P.fvgC);
+            var lineC = above ? P.fvgALine : (below ? P.fvgBLine : P.fvgCLine);
             g.fillStyle = fillC;
             g.fillRect(startX, top, w - padR - startX, hgt);
             g.strokeStyle = lineC;
             g.lineWidth = 1;
             g.strokeRect(startX + 0.5, top + 0.5, w - padR - startX - 1, Math.max(1, hgt - 1));
-            g.fillStyle = '#2e2e2e';
+            g.fillStyle = P.label;
             g.font = '8px sans-serif';
             g.textAlign = 'left';
             if (hgt > 9) g.fillText(gap.dir === 'up' ? 'FVG+' : 'FVG-', startX + 2, top + 8);
@@ -1303,7 +1325,7 @@
         bars.forEach(function (b, i) {
             var up = b.c >= b.o;
             var x = xAt(i);
-            g.strokeStyle = '#000000';
+            g.strokeStyle = P.mark;
             g.lineWidth = 1;
             g.beginPath();
             g.moveTo(x, yAt(b.h));
@@ -1312,22 +1334,22 @@
             var yo = yAt(b.o), yc = yAt(b.c);
             var top = Math.min(yo, yc), hgt = Math.max(1.4, Math.abs(yc - yo));
             if (up) {
-                g.fillStyle = '#bdbdbd';
+                g.fillStyle = P.upFill;
                 g.fillRect(x - bw / 2, top, bw, hgt);
-                g.strokeStyle = '#7a7a7a';
+                g.strokeStyle = P.upLine;
                 g.lineWidth = 1;
                 g.strokeRect(x - bw / 2, top, bw, hgt);
             } else {
-                g.fillStyle = '#000000';
+                g.fillStyle = P.mark;
                 g.fillRect(x - bw / 2, top, bw, hgt);
             }
         });
 
-        g.strokeStyle = '#111111';
+        g.strokeStyle = P.line;
         g.lineWidth = 1;
         g.beginPath(); g.moveTo(padL, yCRH); g.lineTo(w - padR, yCRH); g.stroke();
         g.beginPath(); g.moveTo(padL, yCRL); g.lineTo(w - padR, yCRL); g.stroke();
-        g.fillStyle = '#111111';
+        g.fillStyle = P.line;
         g.font = '8.5px sans-serif';
         g.textAlign = 'left';
         var tfTag = daily ? '1D' : '4H';
@@ -1349,7 +1371,7 @@
         }
         sweepHits.forEach(function (hit) {
             var x = xAt(hit.i);
-            g.fillStyle = '#000000';
+            g.fillStyle = P.mark;
             if (hit.high) {
                 var ty = yAt(bars[hit.i].h) - 3;
                 g.beginPath();
@@ -1369,7 +1391,7 @@
         });
         g.font = '8px sans-serif';
         g.textAlign = 'center';
-        g.fillStyle = '#000000';
+        g.fillStyle = P.mark;
         if (lastHigh >= 0) {
             g.fillText('SWEEP', xAt(lastHigh), yAt(bars[lastHigh].h) - 11);
         }
@@ -1379,13 +1401,13 @@
             if (!clash) g.fillText('SWEEP', lx, ly);
         }
 
-        g.fillStyle = '#9a9a9a';
+        g.fillStyle = P.dim;
         g.font = '9px sans-serif';
         g.textAlign = 'left';
         g.fillText(radarTime(bars[0].t), padL, h - 7);
         g.textAlign = 'right';
         g.fillText(radarTime(bars[bars.length - 1].t), w - padR, h - 7);
-        g.fillStyle = '#111111';
+        g.fillStyle = P.line;
         g.textAlign = 'left';
         g.fillText(tfTag, padL, padT - 6);
     }
