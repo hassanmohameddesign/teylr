@@ -797,6 +797,8 @@
     var RADAR_CACHE_KEY = 'teylr.candles.v1';
     var RADAR_SRC = 'https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/GC%3DF';
     var RADAR_FRESH_MS = 5 * 60 * 1000;
+    var chartZoom = 0;
+    var chartShift = 0;
     var crtTf = '240';
     try { crtTf = localStorage.getItem('teylr.crtTf') || '240'; } catch (e) { crtTf = '240'; }
     if (crtTf !== '1d' && crtTf !== '240' && crtTf !== '15') crtTf = '240';
@@ -1279,7 +1281,11 @@
             g.fillText('مفيش شموع لسه على الفريم ده', w / 2, h / 2);
             return;
         }
-        var bars = all.slice(daily ? -30 : (crtTf === '15' ? -90 : -60));
+        var defN = daily ? 30 : (crtTf === '15' ? 90 : 60);
+        var nWant = Math.min(all.length, chartZoom || defN);
+        var endIdx = Math.max(nWant, all.length - Math.min(chartShift, all.length - nWant));
+        var bars = all.slice(endIdx - nWant, endIdx);
+        var stepDen = bars.length;
         var padR = 88, padL = 8, padT = 18, padB = 22;
         var min = Infinity, max = -Infinity;
         bars.forEach(function (b) { if (b.l < min) min = b.l; if (b.h > max) max = b.h; });
@@ -1424,12 +1430,132 @@
         g.fillStyle = P.line;
         g.textAlign = 'left';
         g.fillText(tfTag, padL, padT - 6);
+
+        if (!cv.__panWired) {
+            cv.__panWired = true;
+            cv.style.touchAction = 'pan-y';
+            var dragX = null;
+            cv.addEventListener('pointerdown', function (e) { dragX = e.clientX; });
+            cv.addEventListener('pointerup', function () { dragX = null; });
+            cv.addEventListener('pointerleave', function () { dragX = null; });
+            cv.addEventListener('pointermove', function (e) {
+                if (dragX === null) return;
+                var dx = e.clientX - dragX;
+                var per = cv.clientWidth / Math.max(1, chartZoom || 60);
+                if (Math.abs(dx) < per) return;
+                var moved = Math.round(dx / per);
+                dragX = e.clientX;
+                var total = (radarReadCache() && (crtTf === '1d' ? radarReadCache().bars1d : (crtTf === '15' ? radarReadCache().bars15 : radarReadCache().bars4)) || []).length;
+                var n = chartZoom || (crtTf === '1d' ? 30 : (crtTf === '15' ? 90 : 60));
+                chartShift = Math.max(0, Math.min(total - n, chartShift + moved));
+                drawLevelChart();
+            });
+            cv.addEventListener('wheel', function (e) {
+                e.preventDefault();
+                var total = (radarReadCache() && (crtTf === '1d' ? radarReadCache().bars1d : (crtTf === '15' ? radarReadCache().bars15 : radarReadCache().bars4)) || []).length;
+                var base = chartZoom || (crtTf === '1d' ? 30 : (crtTf === '15' ? 90 : 60));
+                var next = Math.round(base * (e.deltaY > 0 ? 1.2 : 0.83));
+                chartZoom = Math.max(15, Math.min(Math.max(15, total), next));
+                chartShift = Math.min(chartShift, Math.max(0, total - chartZoom));
+                drawLevelChart();
+            }, { passive: false });
+        }
+    }
+
+
+    function ltrTime(ts) {
+        var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var d = new Date(ts * 1000);
+        if (isNaN(d.getTime())) return '';
+        return d.getDate() + ' ' + M[d.getMonth()] + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+    function dayWord(ts) {
+        var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var d = new Date(ts * 1000);
+        var now = new Date();
+        if (d.toDateString() === now.toDateString()) return 'النهاردة';
+        var y = new Date(now.getTime() - 86400000);
+        if (d.toDateString() === y.toDateString()) return 'امبارح';
+        return 'من يوم ' + d.getDate() + ' ' + M[d.getMonth()];
+    }
+    function tfBars() {
+        var c = radarReadCache();
+        if (!c) return null;
+        var b = crtTf === '1d' ? c.bars1d : (crtTf === '15' ? c.bars15 : c.bars4);
+        return b && b.length > 5 ? b : null;
+    }
+    function renderConditionsPanel() {
+        var box = $('condPanel');
+        if (!box) return;
+        var bars = tfBars();
+        var tfName = crtTf === '1d' ? 'اليومي' : (crtTf === '15' ? '١٥ دقيقة' : '٤ ساعات');
+        if (!bars) {
+            box.innerHTML = '<div class="cond-head">شروط الفريم · ' + tfName + '</div><div class="cond-row">مفيش شموع على الفريم ده لسه.</div>';
+            return;
+        }
+        var n = bars.length;
+        var prev = bars[n - 2], last = bars[n - 1];
+        var crh = prev.h, crl = prev.l;
+        var price = last.c;
+        var rows = [];
+
+        var sweep = null;
+        for (var i = Math.max(0, n - 24); i < n; i++) {
+            var b = bars[i];
+            if (b.h > crh && b.c < crh) { sweep = { kind: 'above', level: crh, wick: b.h, close: b.c, t: b.t }; }
+            else if (b.l < crl && b.c > crl) { sweep = { kind: 'below', level: crl, wick: b.l, close: b.c, t: b.t }; }
+        }
+        var breakOut = null;
+        for (var j = n - 1; j >= Math.max(0, n - 24); j--) {
+            if (bars[j].c > crh) { breakOut = { dir: 'above', price: bars[j].c, t: bars[j].t }; break; }
+            if (bars[j].c < crl) { breakOut = { dir: 'below', price: bars[j].c, t: bars[j].t }; break; }
+        }
+        var gaps = fvgList(bars);
+        var near = null;
+        gaps.forEach(function (g) {
+            var d = price < g.lo ? (g.lo - price) : (price > g.hi ? (price - g.hi) : 0);
+            if (!near || d < near.d) near = { g: g, d: d };
+        });
+
+        function ok(v) { return v ? '<span class="cond-yes">متحقق</span>' : '<span class="cond-no">مش متحقق</span>'; }
+
+        rows.push({ k: 'سحب سيولة', v: ok(!!sweep), d: sweep
+            ? (sweep.kind === 'above'
+                ? 'ذيل وصل <bdi dir="ltr">' + fmt(sweep.wick, 2) + '</bdi> فوق CRH <bdi dir="ltr">' + fmt(sweep.level, 2) + '</bdi> وقفل <bdi dir="ltr">' + fmt(sweep.close, 2) + '</bdi> · <bdi dir="ltr">' + ltrTime(sweep.t) + '</bdi> · ' + dayWord(sweep.t)
+                : 'ذيل وصل <bdi dir="ltr">' + fmt(sweep.wick, 2) + '</bdi> تحت CRL <bdi dir="ltr">' + fmt(sweep.level, 2) + '</bdi> وقفل <bdi dir="ltr">' + fmt(sweep.close, 2) + '</bdi> · <bdi dir="ltr">' + ltrTime(sweep.t) + '</bdi> · ' + dayWord(sweep.t))
+            : 'مفيش شمعة سحبت فوق CRH أو تحت CRL وقفلت جوه في آخر ٢٤ شمعة.' });
+        rows.push({ k: 'إغلاق بره المدى', v: ok(!!breakOut), d: breakOut
+            ? 'آخر إغلاق ' + (breakOut.dir === 'above' ? 'فوق CRH' : 'تحت CRL') + ' عند <bdi dir="ltr">' + fmt(breakOut.price, 2) + '</bdi> · <bdi dir="ltr">' + ltrTime(breakOut.t) + '</bdi> · ' + dayWord(breakOut.t)
+            : 'مفيش إغلاق فوق CRH ولا تحت CRL في آخر ٢٤ شمعة.' });
+        rows.push({ k: 'فجوة سعرية مفتوحة', v: ok(!!near), d: near
+            ? '<bdi dir="ltr">' + fmt(near.g.lo, 2) + ' – ' + fmt(near.g.hi, 2) + '</bdi> · ' + (near.d === 0 ? 'السعر جوه الفجوة دلوقتي' : 'السعر بعيد عنها <bdi dir="ltr">' + fmt(near.d, 2) + '</bdi> نقطة') + ' · اتعملت <bdi dir="ltr">' + ltrTime(near.g.t) + '</bdi> · ' + dayWord(near.g.t)
+            : 'مفيش فجوة لسه ما اتغطتش في آخر ٨٠ شمعة.' });
+
+        var distCRH = price - crh, distCRL = price - crl;
+        var inside = price <= crh && price >= crl;
+        rows.push({ k: 'السعر دلوقتي', v: '<bdi dir="ltr">' + fmt(price, 2) + '</bdi>', d: 'آخر شمعة <bdi dir="ltr">' + ltrTime(last.t) + '</bdi> · ' + dayWord(last.t) });
+
+        var pos = inside
+            ? 'السعر لسه جوه المدى بين CRL <bdi dir="ltr">' + fmt(crl, 2) + '</bdi> و CRH <bdi dir="ltr">' + fmt(crh, 2) + '</bdi>'
+            : (price > crh
+                ? 'السعر فوق CRH <bdi dir="ltr">' + fmt(crh, 2) + '</bdi> بفرق <bdi dir="ltr">' + fmt(distCRH, 2) + '</bdi> نقطة'
+                : 'السعر تحت CRL <bdi dir="ltr">' + fmt(crl, 2) + '</bdi> بفرق <bdi dir="ltr">' + fmt(Math.abs(distCRL), 2) + '</bdi> نقطة');
+
+        var metCount = (sweep ? 1 : 0) + (breakOut ? 1 : 0) + (near ? 1 : 0);
+        var html = '<div class="cond-head">شروط الفريم · ' + tfName + ' — <bdi dir="ltr">' + metCount + '/3</bdi> متحققة</div>';
+        html += '<div class="cond-row cond-pos">' + pos + '</div>';
+        rows.forEach(function (r) {
+            html += '<div class="cond-row"><div class="cond-k">' + r.k + '</div><div class="cond-v">' + r.v + '</div><div class="cond-d">' + r.d + '</div></div>';
+        });
+        html += '<div class="cond-note">الأرقام دي من الشموع نفسها: السعر والوقت والمسافة. مفيش هنا دخول ولا وقف ولا هدف ولا نصيحة.</div>';
+        box.innerHTML = html;
     }
 
     function renderRead() {
         renderBias();
         renderConditions();
         drawLevelChart();
+        renderConditionsPanel();
     }
 
     /* ---------- review text ---------- */
@@ -1736,6 +1862,7 @@
                 } else {
                     drawLevelChart();
                 }
+                renderConditionsPanel();
             });
         }
 
