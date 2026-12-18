@@ -799,7 +799,7 @@
     var RADAR_FRESH_MS = 5 * 60 * 1000;
     var crtTf = '240';
     try { crtTf = localStorage.getItem('teylr.crtTf') || '240'; } catch (e) { crtTf = '240'; }
-    if (crtTf !== '1d' && crtTf !== '240') crtTf = '240';
+    if (crtTf !== '1d' && crtTf !== '240' && crtTf !== '15') crtTf = '240';
     var SYMBOLS = { XAUUSD: 'GC=F', EURUSD: 'EURUSD=X', GBPUSD: 'GBPUSD=X', USDJPY: 'USDJPY=X' };
     var radarBusy = false;
     var radarState = { error: null };
@@ -1222,6 +1222,17 @@
             return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
         } catch (e) { return ''; }
     }
+    function axisLabel(ts, tf) {
+        var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var d = new Date(ts * 1000);
+        if (isNaN(d.getTime())) return '';
+        var s = d.getDate() + ' ' + M[d.getMonth()];
+        if (tf === '15') {
+            s += ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        }
+        return s;
+    }
+
     function chartPalette() {
         if (currentTheme() === 'dark') {
             return {
@@ -1256,7 +1267,8 @@
         var P = chartPalette();
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
         var daily = crtTf === '1d';
-        var all = cache && (daily ? cache.bars1d : cache.bars4) ? (daily ? cache.bars1d : cache.bars4) : null;
+        var srcBars = crtTf === '1d' ? (cache && cache.bars1d) : (crtTf === '15' ? (cache && cache.bars15) : (cache && cache.bars4));
+        var all = srcBars && srcBars.length ? srcBars : null;
 
         g.fillStyle = P.bg;
         g.fillRect(0, 0, w, h);
@@ -1264,10 +1276,10 @@
             g.fillStyle = P.dim;
             g.font = '12px sans-serif';
             g.textAlign = 'center';
-            g.fillText(daily ? 'شموع اليومي لسه ما وصلتش' : 'مفيش شموع لسه', w / 2, h / 2);
+            g.fillText('مفيش شموع لسه على الفريم ده', w / 2, h / 2);
             return;
         }
-        var bars = all.slice(daily ? -30 : -60);
+        var bars = all.slice(daily ? -30 : (crtTf === '15' ? -90 : -60));
         var padR = 88, padL = 8, padT = 18, padB = 22;
         var min = Infinity, max = -Infinity;
         bars.forEach(function (b) { if (b.l < min) min = b.l; if (b.h > max) max = b.h; });
@@ -1352,7 +1364,7 @@
         g.fillStyle = P.line;
         g.font = '8.5px sans-serif';
         g.textAlign = 'left';
-        var tfTag = daily ? '1D' : '4H';
+        var tfTag = daily ? '1D' : (crtTf === '15' ? '15m' : '4H');
         g.fillText(tfTag + ' CRH ' + fmt(crh, 2), w - padR + 3, yCRH + 3);
         g.fillText(tfTag + ' CRL ' + fmt(crl, 2), w - padR + 3, yCRL + 3);
 
@@ -1403,10 +1415,12 @@
 
         g.fillStyle = P.dim;
         g.font = '9px sans-serif';
+        g.direction = 'ltr';
         g.textAlign = 'left';
-        g.fillText(radarTime(bars[0].t), padL, h - 7);
+        g.fillText(axisLabel(bars[0].t, crtTf), padL, h - 7);
         g.textAlign = 'right';
-        g.fillText(radarTime(bars[bars.length - 1].t), w - padR, h - 7);
+        g.fillText(axisLabel(bars[bars.length - 1].t, crtTf), w - padR, h - 7);
+        g.direction = 'inherit';
         g.fillStyle = P.line;
         g.textAlign = 'left';
         g.fillText(tfTag, padL, padT - 6);
@@ -1687,6 +1701,12 @@
             save();
             renderAlert();
         });
+
+        /* auto refresh candles */
+        setInterval(function () {
+            if (document.hidden) return;
+            loadRadar(true);
+        }, 60000);
 
         /* crt timeframe */
         var crtRow = $('crtTfRow');
