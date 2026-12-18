@@ -1653,6 +1653,8 @@
                 [].forEach.call(crtRow.querySelectorAll('.chip'), function (chip) {
                     chip.classList.toggle('is-on', chip === b);
                 });
+                var c = radarReadCache();
+                if (crtTf === '1d' && !(c && c.bars1d && c.bars1d.length)) loadRadar(true);
                 drawLevelChart();
             });
         }
