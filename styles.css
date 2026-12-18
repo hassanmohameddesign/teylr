@@ -568,6 +568,41 @@ body[data-view="analysts"] .dock { display: none; }
 .cond-note { font-size: 11px; color: var(--ink-3); line-height: 1.6; margin-top: 8px; }
 
 /* today panel above the chart timeframe buttons */
+/* ---------- pre-trade check ---------- */
+.check-panel { margin-top: 10px; }
+.chk-hint { margin: 8px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--ink-3); }
+.chk-head { display: flex; align-items: baseline; gap: 8px; padding: 9px 10px; border: 1px solid var(--hairline); border-radius: 12px 12px 0 0; background: var(--sand); }
+.chk-head b { font-size: 14px; }
+.chk-sub { font-size: 10.5px; color: var(--ink-3); }
+.chk-rows { list-style: none; margin: 0; padding: 0; border: 1px solid var(--hairline); border-top: 0; border-radius: 0 0 12px 12px; background: var(--page); font-variant-numeric: tabular-nums; }
+.chk-row { display: flex; align-items: baseline; gap: 8px; padding: 7px 10px; font-size: 12px; line-height: 1.6; }
+.chk-row + .chk-row { border-top: 1px solid var(--hairline); }
+.chk-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; margin-top: 5px; }
+.chk-row.is-ok .chk-dot { background: var(--teal); }
+.chk-row.is-no .chk-dot { background: var(--red); }
+.chk-name { font-weight: 600; flex: 0 0 auto; }
+.chk-val { color: var(--ink-2); margin-inline-start: auto; text-align: end; }
+.chk-row.is-ok .chk-val b { color: var(--teal); }
+.chk-row.is-no .chk-val b { color: var(--red); }
+.chk-risk { margin-top: 8px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--sand); padding: 9px 10px; font-size: 11.5px; line-height: 1.9; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.chk-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.chk-line > span:first-child { color: var(--ink-3); font-size: 10.5px; letter-spacing: 0.05em; }
+.chk-line b { font-size: 13px; color: var(--ink); }
+.chk-flags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.chk-flag { font-size: 10.5px; padding: 3px 8px; border-radius: 8px; border: 1px solid var(--hairline); }
+.chk-flag.is-ok { color: var(--teal); border-color: var(--teal); }
+.chk-flag.is-no { color: var(--red); border-color: var(--red); }
+.chk-note { margin: 8px 0 0; font-size: 10.5px; line-height: 1.7; color: var(--ink-3); }
+
+/* ---------- discipline log ---------- */
+.disc-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--hairline); font-variant-numeric: tabular-nums; }
+.disc-k { font-size: 11px; color: var(--ink-3); min-width: 52px; }
+.disc-row b { font-size: 17px; }
+.disc-row:not(.is-bad) b { color: var(--teal); }
+.disc-row.is-bad b { color: var(--red); }
+.disc-sub { font-size: 11px; color: var(--ink-2); margin-inline-start: auto; }
+.disc-note { margin: 8px 0 0; font-size: 10.5px; line-height: 1.7; color: var(--ink-3); }
+
 /* ---------- live spot vs futures ---------- */
 .spot-panel { margin: 10px 0 0; border: 1px solid var(--hairline); border-radius: 12px; background: var(--page); padding: 10px 12px; font-variant-numeric: tabular-nums; }
 .spot-row { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; }
