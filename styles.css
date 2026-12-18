@@ -17,6 +17,13 @@
 
 html, body { margin: 0; }
 
+/* keep the phone column comfortable, but use the screen on a laptop */
+.page { max-width: 760px; margin-inline: auto; }
+.topbar, .appnav, .dock, .install-hint, .alert-banner { max-width: 760px; margin-inline: auto; }
+@media (min-width: 820px) {
+    .page { padding-inline: 8px; }
+}
+
 body {
     background: var(--sand);
     color: var(--ink);
@@ -568,6 +575,39 @@ body[data-view="analysts"] .dock { display: none; }
 .cond-note { font-size: 11px; color: var(--ink-3); line-height: 1.6; margin-top: 8px; }
 
 /* today panel above the chart timeframe buttons */
+/* ---------- indicators matrix ---------- */
+.ind-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.ind-head b { font-size: 13px; }
+.ind-sub { font-size: 10.5px; color: var(--ink-3); }
+.ind-hint { font-size: 11.5px; color: var(--ink-3); margin: 6px 0; }
+.ind-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--hairline); border-radius: 12px; background: var(--page); }
+.ind-table { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.ind-table th, .ind-table td { padding: 7px 6px; text-align: center; border-bottom: 1px solid var(--hairline); }
+.ind-table thead th { font-size: 10.5px; font-weight: 600; color: var(--ink-3); letter-spacing: 0.04em; }
+.ind-table tbody tr:last-child th, .ind-table tbody tr:last-child td { border-bottom: 0; }
+.ind-name-col { text-align: start; font-weight: 600; font-size: 11.5px; color: var(--ink-2); white-space: nowrap; }
+.ind-cell { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 8px; border: 1px solid var(--hairline); background: var(--sand); color: var(--ink-2); font: inherit; cursor: pointer; }
+.ind-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); }
+.ind-cell.is-up { color: var(--teal); border-color: var(--teal); }
+.ind-cell.is-up .ind-dot { background: var(--teal); }
+.ind-cell.is-down { color: var(--red); border-color: var(--red); }
+.ind-cell.is-down .ind-dot { background: var(--red); }
+.ind-cell.is-na { color: var(--ink-3); }
+.ind-cons th { border-top: 1px solid var(--hairline); }
+.ind-cons-cell { display: inline-block; padding: 3px 8px; border-radius: 8px; font-size: 10.5px; border: 1px solid var(--hairline); }
+.ind-cons-cell.is-up { color: var(--teal); border-color: var(--teal); background: var(--teal-wash); }
+.ind-cons-cell.is-down { color: var(--red); border-color: var(--red); background: var(--red-wash); }
+.ind-cons-cell.is-na { color: var(--ink-3); }
+.ind-detail { margin-top: 8px; font-size: 11px; line-height: 1.7; color: var(--ink-2); min-height: 18px; }
+.ind-atr { margin-top: 12px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--sand); padding: 8px 10px; }
+.ind-atr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+.ind-atr-table { font-size: 11px; }
+.ind-cfg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 11px; color: var(--ink-2); }
+.ind-cfg-k { font-size: 10.5px; letter-spacing: 0.05em; color: var(--ink-3); }
+.ind-cfg label { display: inline-flex; align-items: center; gap: 4px; }
+.ind-cfg input { width: 46px; padding: 4px 6px; border: 1px solid var(--hairline); border-radius: 8px; background: var(--page); color: var(--ink); font: inherit; text-align: center; }
+.ind-note { margin: 8px 0 0; font-size: 10.5px; line-height: 1.7; color: var(--ink-3); }
+
 /* ---------- pre-trade check ---------- */
 .check-panel { margin-top: 10px; }
 .chk-hint { margin: 8px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--ink-3); }
@@ -601,6 +641,8 @@ body[data-view="analysts"] .dock { display: none; }
 .disc-row:not(.is-bad) b { color: var(--teal); }
 .disc-row.is-bad b { color: var(--red); }
 .disc-sub { font-size: 11px; color: var(--ink-2); margin-inline-start: auto; }
+.disc-row.is-none b { color: var(--ink-2); }
+.disc-total { margin-top: 8px; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .disc-note { margin: 8px 0 0; font-size: 10.5px; line-height: 1.7; color: var(--ink-3); }
 
 /* ---------- live spot vs futures ---------- */
