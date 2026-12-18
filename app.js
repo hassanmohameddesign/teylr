@@ -1660,8 +1660,19 @@
                     chip.classList.toggle('is-on', chip === b);
                 });
                 var c = radarReadCache();
-                if (crtTf === '1d' && !(c && c.bars1d && c.bars1d.length)) loadRadar(true);
-                drawLevelChart();
+                if (crtTf === '1d' && !(c && c.bars1d && c.bars1d.length)) {
+                    drawLevelChart();
+                    radarFetch('1d', '6mo').then(function (bars1d) {
+                        var cc = radarReadCache() || { fetchedAt: Date.now(), bars15: [], bars4: [] };
+                        cc.bars1d = bars1d;
+                        radarWriteCache(cc);
+                        drawLevelChart();
+                    }).catch(function () {
+                        drawLevelChart();
+                    });
+                } else {
+                    drawLevelChart();
+                }
             });
         }
 
