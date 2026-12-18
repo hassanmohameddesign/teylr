@@ -797,6 +797,9 @@
     var RADAR_CACHE_KEY = 'teylr.candles.v1';
     var RADAR_SRC = 'https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/GC%3DF';
     var RADAR_FRESH_MS = 5 * 60 * 1000;
+    var crtTf = '240';
+    try { crtTf = localStorage.getItem('teylr.crtTf') || '240'; } catch (e) { crtTf = '240'; }
+    if (crtTf !== '1d' && crtTf !== '240') crtTf = '240';
     var SYMBOLS = { XAUUSD: 'GC=F', EURUSD: 'EURUSD=X', GBPUSD: 'GBPUSD=X', USDJPY: 'USDJPY=X' };
     var radarBusy = false;
     var radarState = { error: null };
@@ -871,6 +874,25 @@
         var m = Infinity;
         for (var i = Math.max(0, from); i < to && i < bars.length; i++) if (bars[i].l < m) m = bars[i].l;
         return m;
+    }
+    function fvgList(bars) {
+        var n = bars.length;
+        if (n < 10) return [];
+        var gaps = [];
+        for (var i = Math.max(0, n - 80); i < n - 2; i++) {
+            var a = bars[i], c = bars[i + 2];
+            if (c.l > a.h) gaps.push({ dir: 'up', lo: a.h, hi: c.l, t: c.t, idx: i });
+            else if (c.h < a.l) gaps.push({ dir: 'down', lo: c.h, hi: a.l, t: c.t, idx: i });
+        }
+        var live = [];
+        gaps.forEach(function (g) {
+            var touched = false;
+            for (var j = g.idx + 3; j < n; j++) {
+                if (bars[j].l <= g.hi && bars[j].h >= g.lo) { touched = true; break; }
+            }
+            if (!touched) live.push(g);
+        });
+        return live;
     }
     function findFvg(bars) {
         var n = bars.length;
@@ -1002,18 +1024,349 @@
         radarBusy = true;
         radarState.error = null;
         renderRadar();
-        Promise.all([radarFetch('15m', '5d'), radarFetch('60m', '30d')]).then(function (res) {
-            var bars15 = res[0], bars4 = toFourHour(res[1]);
+        Promise.all([radarFetch('15m', '5d'), radarFetch('60m', '30d'), radarFetch('1d', '6mo')]).then(function (res) {
+            var bars15 = res[0], bars4 = toFourHour(res[1]), bars1d = res[2] || [];
             if (!bars15.length || !bars4.length) throw new Error('مفيش شموع في الرد');
-            radarWriteCache({ fetchedAt: Date.now(), bars15: bars15, bars4: bars4 });
+            radarWriteCache({ fetchedAt: Date.now(), bars15: bars15, bars4: bars4, bars1d: bars1d });
             radarBusy = false;
             renderRadar();
+            renderRead();
             checkAlert(bars15);
         }).catch(function (e) {
             radarBusy = false;
             radarState.error = 'جربت أجيب الشموع ومعرفتش (' + (e && e.message ? e.message : 'خطأ') + ').';
             renderRadar();
         });
+    }
+
+    /* ---------- market read ---------- */
+    function pivotPoints(bars, lb) {
+        var highs = [], lows = [];
+        if (!bars || bars.length < lb * 2 + 2) return { highs: highs, lows: lows };
+        for (var i = lb; i < bars.length - lb; i++) {
+            var isH = true, isL = true;
+            for (var j = 1; j <= lb; j++) {
+                if (!(bars[i].h > bars[i - j].h && bars[i].h > bars[i + j].h)) isH = false;
+                if (!(bars[i].l < bars[i - j].l && bars[i].l < bars[i + j].l)) isL = false;
+                if (!isH && !isL) break;
+            }
+            if (isH) highs.push({ t: bars[i].t, p: bars[i].h });
+            if (isL) lows.push({ t: bars[i].t, p: bars[i].l });
+        }
+        return { highs: highs, lows: lows };
+    }
+    function biasFrom(bars) {
+        if (!bars || bars.length < 30) return { dir: 'none', title: 'مش واضح', text: 'مفيش شموع كفاية على الأربع ساعات عشان أحدد الهيكل.' };
+        var p = pivotPoints(bars, 2);
+        var H = p.highs.slice(-2), L = p.lows.slice(-2);
+        if (H.length < 2 || L.length < 2) {
+            return { dir: 'none', title: 'مش واضح', text: 'القمم والقيعان اللي في الشموع الحالية مش كفاية لتحديد الهيكل.' };
+        }
+        var hUp = H[1].p > H[0].p, lUp = L[1].p > L[0].p;
+        var dir = hUp && lUp ? 'up' : (!hUp && !lUp ? 'down' : 'mixed');
+        var title = dir === 'up' ? 'صاعد' : (dir === 'down' ? 'هابط' : 'مش واضح');
+        var txt = 'آخر قمتين: ' + fmt(H[0].p, 2) + ' (' + radarTime(H[0].t) + ') و' + fmt(H[1].p, 2) + ' (' + radarTime(H[1].t) + '). ' +
+                  'آخر قاعين: ' + fmt(L[0].p, 2) + ' (' + radarTime(L[0].t) + ') و' + fmt(L[1].p, 2) + ' (' + radarTime(L[1].t) + '). ' +
+                  (dir === 'up' ? 'القمم والقيعان بيتحركوا لفوق مع بعض، فالهيكل صاعد.' :
+                   dir === 'down' ? 'القمم والقيعان بيتحركوا لتحت مع بعض، فالهيكل هابط.' :
+                   'القمم والقيعان مش ماشيين في نفس الاتجاه، فالهيكل مختلط ومفيش تحيز واضح.');
+        return { dir: dir, title: title, text: txt, highs: H, lows: L };
+    }
+    function renderBias() {
+        var box = $('biasBody');
+        if (!box) return;
+        var cache = radarReadCache();
+        box.innerHTML = '';
+        var head = document.createElement('div');
+        head.className = 'read-bias';
+        var b = document.createElement('b');
+        var tag = document.createElement('span');
+        tag.textContent = 'هيكل الأربع ساعات';
+        head.appendChild(b); head.appendChild(tag);
+        box.appendChild(head);
+        var p = document.createElement('p');
+        p.className = 'read-line';
+        box.appendChild(p);
+        if (!cache || !cache.bars4) {
+            b.textContent = 'لسه مفيش شموع';
+            p.textContent = 'دوس «حدّث الشموع» في الرادار تحت، وبعدها الهيكل هيتحسب من الشموع.';
+            return;
+        }
+        var bias = biasFrom(cache.bars4);
+        if (bias.dir === 'up') head.className = 'read-bias is-up';
+        if (bias.dir === 'down') head.className = 'read-bias is-down';
+        b.textContent = bias.title;
+        p.textContent = bias.text;
+        var note = document.createElement('p');
+        note.className = 'caption';
+        note.textContent = 'ده وصف لهيكل الشموع اللي فات، مش توقع ولا توصية شراء أو بيع.';
+        box.appendChild(note);
+    }
+    function renderConditions() {
+        var box = $('conditionsBody');
+        if (!box) return;
+        box.innerHTML = '';
+        var cache = radarReadCache();
+        if (!cache || !cache.bars15 || !cache.bars4) return;
+        var rows = [
+            ['فجوة · 15د', findFvg(cache.bars15).ok],
+            ['سحب · 15د', findSweep(cache.bars15).ok],
+            ['إزاحة · 15د', findDisplacement(cache.bars15).ok],
+            ['فجوة · 4س', findFvg(cache.bars4).ok],
+            ['سحب · 4س', findSweep(cache.bars4).ok],
+            ['إزاحة · 4س', findDisplacement(cache.bars4).ok]
+        ];
+        var met = rows.filter(function (r) { return r[1]; }).length;
+        var head = document.createElement('p');
+        head.className = 'read-line';
+        head.textContent = met + ' من 6 شروط متحققة دلوقتي.';
+        box.appendChild(head);
+        var grid = document.createElement('div');
+        grid.className = 'cond-grid';
+        rows.forEach(function (r) {
+            var d = document.createElement('div');
+            d.className = 'cond' + (r[1] ? ' is-on' : '');
+            var t = document.createElement('span');
+            t.textContent = r[0];
+            var v = document.createElement('b');
+            v.textContent = r[1] ? 'متحقق' : 'مش متحقق';
+            d.appendChild(t); d.appendChild(v);
+            grid.appendChild(d);
+        });
+        box.appendChild(grid);
+        var act = document.createElement('div');
+        act.className = 'actions';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn ghost small';
+        btn.textContent = 'افتح الرادار كامل';
+        btn.addEventListener('click', function () {
+            var sec = $('radarSection');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        act.appendChild(btn);
+        box.appendChild(act);
+    }
+    function renderBrief(data) {
+        var box = $('briefBody');
+        if (!box) return;
+        box.innerHTML = '';
+        var head = document.createElement('p');
+        head.className = 'chart-label';
+        head.textContent = 'القراية اليومية';
+        box.appendChild(head);
+        if (!data || !data.date) {
+            var p0 = document.createElement('p');
+            p0.className = 'read-line';
+            p0.textContent = 'مفيش قراية مكتوبة لسه. بتتحدث كل صباح.';
+            box.appendChild(p0);
+            return;
+        }
+        var dateLine = document.createElement('p');
+        dateLine.className = 'brief-date';
+        var stale = data.date !== todayKey();
+        dateLine.textContent = 'قراية يوم ' + data.date + (stale ? ' — دي من يوم فات، مش النهاردة' : '');
+        if (stale) dateLine.style.color = 'var(--red)';
+        box.appendChild(dateLine);
+        (data.items || []).forEach(function (item) {
+            var row = document.createElement('div');
+            row.className = 'brief-item';
+            var t = document.createElement('span');
+            t.className = 'brief-time';
+            t.textContent = item.time || '';
+            var body = document.createElement('span');
+            body.textContent = (item.title || '') + (item.note ? ' — ' + item.note : '');
+            row.appendChild(t); row.appendChild(body);
+            box.appendChild(row);
+        });
+        if (data.analysts && data.analysts.text) {
+            var a = document.createElement('p');
+            a.className = 'read-line';
+            a.textContent = 'المحللين: ' + data.analysts.text;
+            if (data.analysts.source) {
+                var link = document.createElement('a');
+                link.href = data.analysts.source;
+                link.target = '_blank';
+                link.rel = 'noopener';
+                link.textContent = ' المصدر';
+                link.style.color = 'var(--teal)';
+                a.appendChild(link);
+            }
+            box.appendChild(a);
+        }
+        if (data.read) {
+            var r = document.createElement('p');
+            r.className = 'read-line';
+            r.textContent = data.read;
+            box.appendChild(r);
+        }
+    }
+    function loadBrief() {
+        fetch('./brief.json', { cache: 'no-store' }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        }).then(function (data) {
+            renderBrief(data);
+        }).catch(function () {
+            renderBrief(null);
+        });
+    }
+    function cssVar(name) {
+        try {
+            return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        } catch (e) { return ''; }
+    }
+    function drawLevelChart() {
+        var cv = $('levelChart');
+        if (!cv) return;
+        var cache = radarReadCache();
+        var dpr = window.devicePixelRatio || 1;
+        var w = cv.clientWidth || 330;
+        var h = 320;
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(h * dpr);
+        var g = cv.getContext('2d');
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var daily = crtTf === '1d';
+        var all = cache && (daily ? cache.bars1d : cache.bars4) ? (daily ? cache.bars1d : cache.bars4) : null;
+
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, w, h);
+        if (!all || all.length < 8) {
+            g.fillStyle = '#9a9a9a';
+            g.font = '12px sans-serif';
+            g.textAlign = 'center';
+            g.fillText(daily ? 'شموع اليومي لسه ما وصلتش' : 'مفيش شموع لسه', w / 2, h / 2);
+            return;
+        }
+        var bars = all.slice(daily ? -30 : -60);
+        var padR = 88, padL = 8, padT = 18, padB = 22;
+        var min = Infinity, max = -Infinity;
+        bars.forEach(function (b) { if (b.l < min) min = b.l; if (b.h > max) max = b.h; });
+        var pad = (max - min) * 0.14 || 1;
+        min -= pad; max += pad;
+        var plotW = w - padL - padR;
+        var step = plotW / bars.length;
+        function xAt(i) { return padL + (i + 0.5) * step; }
+        function yAt(v) { return padT + (max - v) / (max - min) * (h - padT - padB); }
+
+        var prev = bars[bars.length - 2];
+        var crh = prev.h, crl = prev.l;
+        var yCRH = yAt(crh), yCRL = yAt(crl);
+
+        g.fillStyle = '#ffdde3';
+        g.fillRect(padL, padT, w - padR - padL, Math.max(0, yCRH - padT));
+        g.fillStyle = '#dcdddf';
+        g.fillRect(padL, yCRL, w - padR - padL, Math.max(0, (h - padB) - yCRL));
+        g.fillStyle = '#efefed';
+        g.fillRect(padL, yCRH, w - padR - padL, Math.max(1, yCRL - yCRH));
+
+        g.save();
+        g.strokeStyle = '#f1f1f1';
+        g.setLineDash([1, 3]);
+        g.lineWidth = 1;
+        for (var gx = padL; gx < w - padR; gx += 34) {
+            g.beginPath(); g.moveTo(gx, padT); g.lineTo(gx, h - padB); g.stroke();
+        }
+        for (var gy = padT; gy < h - padB; gy += 40) {
+            g.beginPath(); g.moveTo(padL, gy); g.lineTo(w - padR, gy); g.stroke();
+        }
+        g.restore();
+
+        var gaps = fvgList(bars);
+        gaps.forEach(function (gap) {
+            var y1 = yAt(gap.hi), y2 = yAt(gap.lo);
+            var top = Math.min(y1, y2), hgt = Math.max(2, Math.abs(y2 - y1));
+            var startX = xAt(Math.max(0, gap.idx));
+            var above = gap.lo >= crh;
+            var below = gap.hi <= crl;
+            g.fillStyle = above ? '#f2c2cd' : (below ? '#c9cacd' : '#e4e4e1');
+            g.fillRect(startX, top, w - padR - startX, hgt);
+            g.fillStyle = '#6b6b6b';
+            g.font = '8px sans-serif';
+            g.textAlign = 'left';
+            if (hgt > 7) g.fillText(gap.dir === 'up' ? 'FVG+' : 'FVG-', startX + 2, top + 8);
+        });
+
+        var bw = Math.max(1.6, step * 0.6);
+        bars.forEach(function (b, i) {
+            var up = b.c >= b.o;
+            var x = xAt(i);
+            g.strokeStyle = '#000000';
+            g.lineWidth = 1;
+            g.beginPath();
+            g.moveTo(x, yAt(b.h));
+            g.lineTo(x, yAt(b.l));
+            g.stroke();
+            var yo = yAt(b.o), yc = yAt(b.c);
+            var top = Math.min(yo, yc), hgt = Math.max(1.4, Math.abs(yc - yo));
+            if (up) {
+                g.fillStyle = '#bdbdbd';
+                g.fillRect(x - bw / 2, top, bw, hgt);
+                g.strokeStyle = '#7a7a7a';
+                g.lineWidth = 1;
+                g.strokeRect(x - bw / 2, top, bw, hgt);
+            } else {
+                g.fillStyle = '#000000';
+                g.fillRect(x - bw / 2, top, bw, hgt);
+            }
+        });
+
+        g.strokeStyle = '#111111';
+        g.lineWidth = 1;
+        g.beginPath(); g.moveTo(padL, yCRH); g.lineTo(w - padR, yCRH); g.stroke();
+        g.beginPath(); g.moveTo(padL, yCRL); g.lineTo(w - padR, yCRL); g.stroke();
+        g.fillStyle = '#111111';
+        g.font = '8.5px sans-serif';
+        g.textAlign = 'left';
+        var tfTag = daily ? '1D' : '4H';
+        g.fillText(tfTag + ' CRH ' + fmt(crh, 2), w - padR + 3, yCRH + 3);
+        g.fillText(tfTag + ' CRL ' + fmt(crl, 2), w - padR + 3, yCRL + 3);
+
+        var marks = 0;
+        for (var i = Math.max(0, bars.length - 24); i < bars.length; i++) {
+            var b = bars[i];
+            var sweepHigh = b.h > crh && b.c < crh;
+            var sweepLow = b.l < crl && b.c > crl;
+            if (!sweepHigh && !sweepLow) continue;
+            marks++;
+            var x = xAt(i);
+            g.fillStyle = '#000000';
+            g.font = '8px sans-serif';
+            g.textAlign = 'center';
+            if (sweepHigh) {
+                g.beginPath();
+                g.moveTo(x, yAt(b.h) - 2);
+                g.lineTo(x - 3, yAt(b.h) - 8);
+                g.lineTo(x + 3, yAt(b.h) - 8);
+                g.closePath(); g.fill();
+                g.fillText('SWEEP', x, yAt(b.h) - 11);
+            } else {
+                g.beginPath();
+                g.moveTo(x, yAt(b.l) + 2);
+                g.lineTo(x - 3, yAt(b.l) + 8);
+                g.lineTo(x + 3, yAt(b.l) + 8);
+                g.closePath(); g.fill();
+                g.fillText('SWEEP', x, yAt(b.l) + 17);
+            }
+            if (marks > 6) break;
+        }
+
+        g.fillStyle = '#9a9a9a';
+        g.font = '9px sans-serif';
+        g.textAlign = 'left';
+        g.fillText(radarTime(bars[0].t), padL, h - 7);
+        g.textAlign = 'right';
+        g.fillText(radarTime(bars[bars.length - 1].t), w - padR, h - 7);
+        g.fillStyle = '#111111';
+        g.textAlign = 'left';
+        g.fillText(tfTag, padL, padT - 6);
+    }
+
+    function renderRead() {
+        renderBias();
+        renderConditions();
+        drawLevelChart();
     }
 
     /* ---------- review text ---------- */
@@ -1205,6 +1558,7 @@
             applyTheme();
             mountChart(chartInterval);
             mountWatchlist();
+            drawLevelChart();
         });
         if (window.matchMedia) {
             var mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -1285,6 +1639,24 @@
             renderAlert();
         });
 
+        /* crt timeframe */
+        var crtRow = $('crtTfRow');
+        if (crtRow) {
+            [].forEach.call(crtRow.querySelectorAll('.chip'), function (chip) {
+                chip.classList.toggle('is-on', chip.getAttribute('data-crt') === crtTf);
+            });
+            crtRow.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-crt]');
+                if (!b) return;
+                crtTf = b.getAttribute('data-crt');
+                try { localStorage.setItem('teylr.crtTf', crtTf); } catch (err) {}
+                [].forEach.call(crtRow.querySelectorAll('.chip'), function (chip) {
+                    chip.classList.toggle('is-on', chip === b);
+                });
+                drawLevelChart();
+            });
+        }
+
         /* install */
         var installEvent = null;
         window.addEventListener('beforeinstallprompt', function (event) {
@@ -1337,6 +1709,8 @@
     wire();
     renderAll();
     renderRadar();
+    renderRead();
+    loadBrief();
     renderToday();
     renderStats();
     renderAlert();
