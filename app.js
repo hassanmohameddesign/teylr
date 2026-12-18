@@ -803,6 +803,7 @@
     try { crtTf = localStorage.getItem('teylr.crtTf') || '240'; } catch (e) { crtTf = '240'; }
     if (crtTf !== '1d' && crtTf !== '240' && crtTf !== '15') crtTf = '240';
     var SYMBOLS = { XAUUSD: 'GC=F', EURUSD: 'EURUSD=X', GBPUSD: 'GBPUSD=X', USDJPY: 'USDJPY=X' };
+    var refreshMs = 60000;
     var radarBusy = false;
     var radarState = { error: null };
 
@@ -1037,11 +1038,13 @@
             if (!bars15.length || !bars4.length) throw new Error('مفيش شموع في الرد');
             radarWriteCache({ fetchedAt: Date.now(), bars15: bars15, bars4: bars4, bars1d: bars1d });
             radarBusy = false;
+            refreshMs = 60000;
             renderRadar();
             renderRead();
             checkAlert(bars15);
         }).catch(function (e) {
             radarBusy = false;
+            refreshMs = 120000;
             radarState.error = 'جربت أجيب الشموع ومعرفتش (' + (e && e.message ? e.message : 'خطأ') + ').';
             renderRadar();
         });
@@ -1323,7 +1326,8 @@
         var gaps = fvgList(bars);
         gaps.forEach(function (gap) {
             var y1 = yAt(gap.hi), y2 = yAt(gap.lo);
-            var top = Math.min(y1, y2), hgt = Math.max(2, Math.abs(y2 - y1));
+            var rawH = Math.abs(y2 - y1);
+            var top = Math.min(y1, y2), hgt = Math.max(2, rawH);
             var startX = xAt(Math.max(0, gap.idx));
             var above = gap.lo >= crh;
             var below = gap.hi <= crl;
@@ -1331,13 +1335,15 @@
             var lineC = above ? P.fvgALine : (below ? P.fvgBLine : P.fvgCLine);
             g.fillStyle = fillC;
             g.fillRect(startX, top, w - padR - startX, hgt);
-            g.strokeStyle = lineC;
-            g.lineWidth = 1;
-            g.strokeRect(startX + 0.5, top + 0.5, w - padR - startX - 1, Math.max(1, hgt - 1));
+            if (rawH >= 3.5) {
+                g.strokeStyle = lineC;
+                g.lineWidth = 1;
+                g.strokeRect(startX + 0.5, top + 0.5, w - padR - startX - 1, Math.max(1, hgt - 1));
+            }
             g.fillStyle = P.label;
             g.font = '8px sans-serif';
             g.textAlign = 'left';
-            if (hgt > 9) g.fillText(gap.dir === 'up' ? 'FVG+' : 'FVG-', startX + 2, top + 8);
+            if (rawH >= 9) g.fillText(gap.dir === 'up' ? 'FVG+' : 'FVG-', startX + 2, top + 8);
         });
 
         var bw = Math.max(1.6, step * 0.6);
@@ -1411,13 +1417,22 @@
         g.font = '8px sans-serif';
         g.textAlign = 'center';
         g.fillStyle = P.mark;
+        function placeLabel(x, y) {
+            var lx2 = Math.min(x, w - padR - 24);
+            if (Math.abs(lx2 - x) > 0.5) g.textAlign = 'right'; else g.textAlign = 'center';
+            var ly2 = y;
+            if (Math.abs(ly2 - yCRH) < 11) ly2 = yCRH + (y <= yCRH ? -13 : 13);
+            if (Math.abs(ly2 - yCRL) < 11) ly2 = yCRL + (y <= yCRL ? -13 : 13);
+            g.fillText('SWEEP', lx2, ly2);
+            g.textAlign = 'center';
+        }
         if (lastHigh >= 0) {
-            g.fillText('SWEEP', xAt(lastHigh), yAt(bars[lastHigh].h) - 11);
+            placeLabel(xAt(lastHigh), yAt(bars[lastHigh].h) - 11);
         }
         if (lastLow >= 0) {
             var lx = xAt(lastLow), ly = yAt(bars[lastLow].l) + 17;
             var clash = lastHigh >= 0 && Math.abs(lx - xAt(lastHigh)) < 26 && Math.abs(ly - (yAt(bars[lastHigh].h) - 11)) < 13;
-            if (!clash) g.fillText('SWEEP', lx, ly);
+            if (!clash) placeLabel(lx, ly);
         }
 
         g.fillStyle = P.dim;
@@ -1829,11 +1844,13 @@
             renderAlert();
         });
 
-        /* auto refresh candles */
-        setInterval(function () {
-            if (document.hidden) return;
-            loadRadar(true);
-        }, 60000);
+        /* auto refresh candles (backs off to 2 min if the proxy refuses) */
+        (function scheduleRefresh() {
+            setTimeout(function () {
+                if (!document.hidden) loadRadar(true);
+                scheduleRefresh();
+            }, refreshMs);
+        })();
 
         /* crt timeframe */
         var crtRow = $('crtTfRow');
