@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="تيّلر">
 <link rel="icon" href="./icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=14">
+<link rel="stylesheet" href="./styles.css?v=20">
 </head>
 <body>
 <header class="topbar">
@@ -27,12 +27,6 @@
 <div class="install-hint" id="installHint" hidden>
     <span>التطبيق جاهز يتثبت على شاشتك.</span>
     <button type="button" class="btn primary small" id="installBtn">أضف التطبيق</button>
-</div>
-<div class="watch-strip" id="watchStrip">
-    <div class="watch-widget" id="watchWidget"></div>
-    <div class="watch-fallback" id="watchFallback" hidden>
-        <span>XAUUSD</span><span>EURUSD</span><span>GBPUSD</span><span>USDJPY</span>
-    </div>
 </div>
 <div class="alert-banner" id="alertBanner" hidden></div>
 <main class="page">
@@ -87,21 +81,7 @@
 
     <section class="card" id="chartSection">
         <h2>الشارت</h2>
-        <p class="body-text">شارت TradingView على الذهب. زرار الفريم تحت بيغيّر الشارت بين 4 ساعات (فريم البايس) و15 دقيقة (فريم الدخول). الفوليوم والفوليوم بروفايل من زرار Indicators جوه الشارت لو مش ظاهرين.</p>
-        <div class="tf-row" id="tfRow" role="group" aria-label="الفريم">
-            <button type="button" class="chip is-on" data-tf="240">4 ساعات</button>
-            <button type="button" class="chip" data-tf="60">ساعة</button>
-            <button type="button" class="chip" data-tf="15">15 دقيقة</button>
-        </div>
-        <div class="chart-box">
-            <div class="tv-chart" id="tvChart"></div>
-            <div class="chart-offline" id="chartOffline" hidden>
-                <b>مفيش نت دلوقتي</b>
-                <p>الشارت محتاج اتصال. باقي التطبيق شغال عادي من غير نت.</p>
-                <button type="button" class="btn ghost" id="chartRetry">جرّب تاني</button>
-            </div>
-        </div>
-        <p class="chart-label">شارت تيّر: مدى الشمعة السابقة (CRH / CRL)، الفجوات، والسحب — مش توصية</p>
+        <p class="body-text">الشارت ده مرسوم من شموع الذهب نفسها اللي الرادار بيقراها، مفيش شارت تاني في الصفحة. زرار الفريم بيغيّر بين 4 ساعات (فريم البايس) و15 دقيقة (فريم الدخول) ويومي. تحت الشموع فوليوم وماكد محسوبين من نفس الشموع.</p>
         <div class="today-panel" id="todayPanel" aria-live="polite"></div>
         <div class="tf-row" id="crtTfRow" role="group" aria-label="فريم شارت تيّر">
             <button type="button" class="chip" data-crt="15">15 دقيقة</button>
@@ -109,11 +89,12 @@
             <button type="button" class="chip" data-crt="1d">يومي</button>
         </div>
         <div class="levels-wrap">
-            <canvas id="levelChart" height="300"></canvas>
+            <canvas id="levelChart" height="540"></canvas>
         </div>
+        <p class="chart-label">شارت تيّر: مدى الشمعة السابقة (CRH / CRL)، الفجوات، السحب، الفوليوم والماكد — مش توصية</p>
         <div class="cond-panel" id="condPanel" aria-live="polite"></div>
-        <p class="caption">الشارت ده مرسوم من نفس شموع الرادار. الخطين CRH وCRL هما قمة وقاع الشمعة السابقة على الفريم اللي تختاره، والمنطقة بينهم مظللة. المستطيلات المظللة الفاتحة هي الفجوات السعرية اللي لسه ما اتغطتش. علامة «سحب» بتظهر لما السعر يطلع فوق CRH أو ينزل تحت CRL ويرجع يقفل جوه المدى. مفيش أي سهم شراء أو بيع هنا.</p>
-        <p class="caption">الشارت من TradingView على رمز OANDA:XAUUSD. المؤشرات (فوليوم، فوليوم بروفايل، أي حاجة) من زرار Indicators في شريط الشارت. لو سعر البروكر بتاعك فرق بسيط عن الشارت، ده طبيعي بين مزودين مختلفين.</p>
+        <p class="caption">الخطين CRH وCRL هما قمة وقاع الشمعة السابقة على الفريم اللي تختاره، والمنطقة بينهم مظللة. المستطيلات المظللة هي الفجوات السعرية اللي لسه ما اتغطتش. علامة «سحب» بتظهر لما السعر يطلع فوق CRH أو ينزل تحت CRL ويرجع يقفل جوه المدى. الفوليوم بالأعمدة تحت الشموع، والماكد بإعداداته المعتادة 12 و26 و9 مع خط الإشارة والهستوجرام. مفيش أي سهم شراء أو بيع هنا.</p>
+        <p class="caption">الأسعار من عقود الذهب الآجلة (GC=F) من فيد ياهو، مش من سعر بروكر FundedNext بالظبط. الفوليوم والماكد محسوبين من نفس الشموع دي، فأي فرق بينهم وبين منصة تانية سببه اختلاف مصدر الشموع مش حساب غلط.</p>
     </section>
 
     <section class="card" id="accountSection">
@@ -330,6 +311,6 @@
 </div>
 
 <script src="./analysts.js?v=17"></script>
-<script src="./app.js?v=18"></script>
+<script src="./app.js?v=19"></script>
 </body>
 </html>
