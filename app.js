@@ -681,117 +681,7 @@
         renderAlert();
     }
 
-    /* ---------- watchlist ---------- */
-    function mountWatchlist() {
-        var host = $('watchWidget');
-        if (!host) return;
-        var fallback = $('watchFallback');
-        var embed = 'https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
-        var cfg = {
-            symbols: [
-                { proName: 'TVC:GOLD', title: 'XAUUSD' },
-                { proName: 'OANDA:EURUSD', title: 'EURUSD' },
-                { proName: 'OANDA:GBPUSD', title: 'GBPUSD' },
-                { proName: 'OANDA:USDJPY', title: 'USDJPY' }
-            ],
-            showSymbolLogo: false,
-            isTransparent: true,
-            displayMode: 'compact',
-            colorTheme: chartTheme(),
-            locale: 'en'
-        };
-        host.innerHTML = '';
-        if (fallback) fallback.hidden = true;
-        var wrap = document.createElement('div');
-        wrap.className = 'tradingview-widget-container';
-        var inner = document.createElement('div');
-        inner.className = 'tradingview-widget-container__widget';
-        wrap.appendChild(inner);
-        var script = document.createElement('script');
-        script.type = 'text/javascript';
-        script.async = true;
-        script.src = embed;
-        script.textContent = JSON.stringify(cfg);
-        wrap.appendChild(script);
-        host.appendChild(wrap);
-        window.setTimeout(function () {
-            if (!host.querySelector('iframe') && fallback) {
-                fallback.hidden = false;
-                host.hidden = true;
-            }
-        }, 9000);
-    }
-
-    /* ---------- chart ---------- */
-    var chartLibLoading = false;
-    var chartInterval = '240';
-
-    function showChartOffline(show) {
-        var box = $('chartOffline');
-        if (box) box.hidden = !show;
-    }
-
-    function markTimeframe() {
-        var row = $('tfRow');
-        if (!row) return;
-        [].forEach.call(row.querySelectorAll('.chip'), function (chip) {
-            chip.classList.toggle('is-on', chip.getAttribute('data-tf') === chartInterval);
-        });
-    }
-
-    function createWidget(interval) {
-        var host = $('tvChart');
-        if (!host || !window.TradingView) return;
-        host.innerHTML = '';
-        new window.TradingView.widget({
-            container_id: 'tvChart',
-            autosize: true,
-            symbol: 'OANDA:XAUUSD',
-            interval: String(interval),
-            timezone: 'Africa/Cairo',
-            theme: chartTheme(),
-            style: '1',
-            locale: 'en',
-            toolbar_bg: chartTheme() === 'dark' ? '#1b1716' : '#f6f2ef',
-            enable_publishing: false,
-            withdateranges: true,
-            hide_side_toolbar: false,
-            allow_symbol_change: true,
-            details: false,
-            studies: ['STD;Volume', 'STD;VPVR', 'STD;MACD']
-        });
-        window.setTimeout(function () {
-            if (!host.querySelector('iframe')) showChartOffline(true);
-        }, 8000);
-    }
-
-    function mountChart(interval) {
-        if (interval) chartInterval = String(interval);
-        markTimeframe();
-        var host = $('tvChart');
-        if (!host) return;
-        if (!navigator.onLine) { showChartOffline(true); return; }
-        showChartOffline(false);
-        if (window.TradingView) { createWidget(chartInterval); return; }
-        if (chartLibLoading) return;
-        chartLibLoading = true;
-        var script = document.createElement('script');
-        script.src = 'https://s3.tradingview.com/tv.js';
-        script.async = true;
-        script.onload = function () {
-            chartLibLoading = false;
-            try {
-                createWidget(chartInterval);
-            } catch (e) {
-                showChartOffline(true);
-            }
-        };
-        script.onerror = function () {
-            chartLibLoading = false;
-            showChartOffline(true);
-        };
-        document.head.appendChild(script);
-    }
+    /* ---------- chart (drawn only, no external widget) ---------- */
 
     /* ---------- radar ---------- */
     var RADAR_CACHE_KEY = 'teylr.candles.v1';
@@ -832,7 +722,8 @@
         for (var k = 0; k < res.timestamp.length; k++) {
             var o = q.open[k], h = q.high[k], l = q.low[k], c = q.close[k];
             if (o == null || h == null || l == null || c == null) continue;
-            out.push({ t: res.timestamp[k], o: o, h: h, l: l, c: c });
+            var vol = q.volume ? q.volume[k] : null;
+            out.push({ t: res.timestamp[k], o: o, h: h, l: l, c: c, v: (vol == null ? null : vol) });
         }
         return out;
     }
@@ -858,11 +749,12 @@
             var bucket = Math.floor(b.t / 14400) * 14400;
             if (!cur || cur.t !== bucket) {
                 if (cur) out.push(cur);
-                cur = { t: bucket, o: b.o, h: b.h, l: b.l, c: b.c };
+                cur = { t: bucket, o: b.o, h: b.h, l: b.l, c: b.c, v: (b.v == null ? null : b.v) };
             } else {
                 if (b.h > cur.h) cur.h = b.h;
                 if (b.l < cur.l) cur.l = b.l;
                 cur.c = b.c;
+                if (b.v != null) cur.v = (cur.v || 0) + b.v;
             }
         });
         if (cur) out.push(cur);
@@ -1362,7 +1254,8 @@
                 fvgA: '#5a2a35', fvgALine: '#7d3a48',
                 fvgB: '#3f3c3b', fvgBLine: '#565250',
                 fvgC: '#302b2a', fvgCLine: '#474241',
-                label: '#e8e2dc', mark: '#f2ece7', upFill: '#e6ded8', upLine: '#f7f1ec', line: '#f2ece7'
+                label: '#e8e2dc', mark: '#f2ece7', upFill: '#e6ded8', upLine: '#f7f1ec', line: '#f2ece7',
+                volUp: '#5f8f80', volDown: '#94595c', macdLine: '#e8e2dc', macdSig: '#9c948f'
             };
         }
         return {
@@ -1371,8 +1264,40 @@
             fvgA: '#f0a2b3', fvgALine: '#d97e93',
             fvgB: '#b3b5b9', fvgBLine: '#8e9095',
             fvgC: '#d6d6d1', fvgCLine: '#b5b5ae',
-            label: '#2e2e2e', mark: '#000000', upFill: '#bdbdbd', upLine: '#7a7a7a', line: '#111111'
+            label: '#2e2e2e', mark: '#000000', upFill: '#bdbdbd', upLine: '#7a7a7a', line: '#111111',
+            volUp: '#93b8ac', volDown: '#dda7ad', macdLine: '#2e2e2e', macdSig: '#9a9a9a'
         };
+    }
+
+    function emaSeries(vals, period) {
+        var k = 2 / (period + 1), out = [], prev = null;
+        for (var i = 0; i < vals.length; i++) {
+            var v = vals[i];
+            if (v == null || !isFinite(v)) { out.push(prev); continue; }
+            prev = (prev == null) ? v : (v * k + prev * (1 - k));
+            out.push(prev);
+        }
+        return out;
+    }
+
+    function macdSeries(bars) {
+        var closes = bars.map(function (b) { return b.c; });
+        var e12 = emaSeries(closes, 12), e26 = emaSeries(closes, 26);
+        var line = closes.map(function (_, i) {
+            return (e12[i] == null || e26[i] == null) ? null : (e12[i] - e26[i]);
+        });
+        var sig = emaSeries(line, 9);
+        var hist = line.map(function (m, i) {
+            return (m == null || sig[i] == null) ? null : (m - sig[i]);
+        });
+        return { line: line, sig: sig, hist: hist };
+    }
+
+    function volShort(v) {
+        if (v == null || !isFinite(v)) return '';
+        if (v >= 1e6) return (v / 1e6).toFixed(1) + 'M';
+        if (v >= 1e3) return (v / 1e3).toFixed(1) + 'K';
+        return String(Math.round(v));
     }
 
     function drawLevelChart() {
@@ -1381,7 +1306,7 @@
         var cache = radarReadCache();
         var dpr = window.devicePixelRatio || 1;
         var w = cv.clientWidth || 330;
-        var h = 320;
+        var h = cv.clientHeight || 540;
         cv.width = Math.round(w * dpr);
         cv.height = Math.round(h * dpr);
         var g = cv.getContext('2d');
@@ -1405,8 +1330,17 @@
         var endIdx = Math.max(nWant, all.length - Math.min(chartShift, all.length - nWant));
         var startIdx = endIdx - nWant;
         var bars = all.slice(startIdx, endIdx);
-        var stepDen = bars.length;
-        var padR = 88, padL = 8, padT = 18, padB = 22;
+
+        /* three stacked panes: price, volume, macd */
+        var padR = 88, padL = 8, padT = 16, padB = 20, gap = 14;
+        var avail = h - padT - padB;
+        var volH = Math.round(avail * 0.13);
+        var macdH = Math.round(avail * 0.22);
+        var priceH = avail - volH - macdH - gap * 2;
+        var priceBot = padT + priceH;
+        var volTop = priceBot + gap, volBot = volTop + volH;
+        var macdTop = volBot + gap, macdBot = h - padB;
+
         var liveLast = all[all.length - 2];
         var liveCRH = liveLast.h, liveCRL = liveLast.l;
         var min = liveCRL, max = liveCRH;
@@ -1416,38 +1350,38 @@
         var plotW = w - padL - padR;
         var step = plotW / bars.length;
         function xAt(i) { return padL + (i + 0.5) * step; }
-        function yAt(v) { return padT + (max - v) / (max - min) * (h - padT - padB); }
+        function yAt(v) { return padT + (max - v) / (max - min) * priceH; }
 
         var crh = liveCRH, crl = liveCRL;
         var yCRH = yAt(crh), yCRL = yAt(crl);
 
         g.fillStyle = P.premium;
-        g.fillRect(padL, padT, w - padR - padL, Math.max(0, yCRH - padT));
+        g.fillRect(padL, padT, plotW, Math.max(0, yCRH - padT));
         g.fillStyle = P.discount;
-        g.fillRect(padL, yCRL, w - padR - padL, Math.max(0, (h - padB) - yCRL));
+        g.fillRect(padL, yCRL, plotW, Math.max(0, priceBot - yCRL));
         g.fillStyle = P.range;
-        g.fillRect(padL, yCRH, w - padR - padL, Math.max(1, yCRL - yCRH));
+        g.fillRect(padL, yCRH, plotW, Math.max(1, yCRL - yCRH));
 
         g.save();
         g.strokeStyle = P.grid;
         g.setLineDash([1, 3]);
         g.lineWidth = 1;
         for (var gx = padL; gx < w - padR; gx += 34) {
-            g.beginPath(); g.moveTo(gx, padT); g.lineTo(gx, h - padB); g.stroke();
+            g.beginPath(); g.moveTo(gx, padT); g.lineTo(gx, priceBot); g.stroke();
         }
-        for (var gy = padT; gy < h - padB; gy += 40) {
+        for (var gy = padT; gy < priceBot; gy += 40) {
             g.beginPath(); g.moveTo(padL, gy); g.lineTo(w - padR, gy); g.stroke();
         }
         g.restore();
 
         var gaps = fvgList(bars);
-        gaps.forEach(function (gap) {
-            var y1 = yAt(gap.hi), y2 = yAt(gap.lo);
+        gaps.forEach(function (gapObj) {
+            var y1 = yAt(gapObj.hi), y2 = yAt(gapObj.lo);
             var rawH = Math.abs(y2 - y1);
             var top = Math.min(y1, y2), hgt = Math.max(2, rawH);
-            var startX = xAt(Math.max(0, gap.idx));
-            var above = gap.lo >= crh;
-            var below = gap.hi <= crl;
+            var startX = xAt(Math.max(0, gapObj.idx));
+            var above = gapObj.lo >= crh;
+            var below = gapObj.hi <= crl;
             var fillC = above ? P.fvgA : (below ? P.fvgB : P.fvgC);
             var lineC = above ? P.fvgALine : (below ? P.fvgBLine : P.fvgCLine);
             g.fillStyle = fillC;
@@ -1460,7 +1394,7 @@
             g.fillStyle = P.label;
             g.font = '8px sans-serif';
             g.textAlign = 'left';
-            if (rawH >= 9) g.fillText(gap.dir === 'up' ? 'FVG+' : 'FVG-', startX + 2, top + 8);
+            if (rawH >= 9) g.fillText(gapObj.dir === 'up' ? 'FVG+' : 'FVG-', startX + 2, top + 8);
         });
 
         var bw = Math.max(1.6, step * 0.6);
@@ -1487,6 +1421,88 @@
             }
         });
 
+        /* ---- volume pane ---- */
+        var volMax = 0, volAny = false;
+        bars.forEach(function (b) {
+            if (b.v != null && isFinite(b.v)) { volAny = true; if (b.v > volMax) volMax = b.v; }
+        });
+        g.save();
+        g.strokeStyle = P.grid;
+        g.setLineDash([1, 3]);
+        g.lineWidth = 1;
+        g.beginPath(); g.moveTo(padL, volBot); g.lineTo(w - padR, volBot); g.stroke();
+        g.restore();
+        g.fillStyle = P.dim;
+        g.font = '8px sans-serif';
+        g.textAlign = 'left';
+        g.direction = 'ltr';
+        g.fillText('VOL', padL + 1, volTop + 8);
+        if (volAny && volMax > 0) {
+            bars.forEach(function (b, i) {
+                if (b.v == null || !isFinite(b.v) || b.v <= 0) return;
+                var vh = Math.max(1, (b.v / volMax) * (volH - 10));
+                g.fillStyle = (b.c >= b.o) ? P.volUp : P.volDown;
+                g.fillRect(xAt(i) - bw / 2, volBot - vh, bw, vh);
+            });
+            g.fillStyle = P.dim;
+            g.textAlign = 'right';
+            g.fillText(volShort(volMax), w - padR, volTop + 8);
+        } else {
+            g.fillStyle = P.dim;
+            g.textAlign = 'center';
+            g.fillText('الفوليوم لسه مش في الفيد', padL + plotW / 2, volTop + volH / 2 + 3);
+        }
+        g.direction = 'inherit';
+
+        /* ---- macd pane ---- */
+        var ms = macdSeries(all);
+        var vis = [];
+        for (var k2 = startIdx; k2 < endIdx; k2++) {
+            vis.push({ line: ms.line[k2], sig: ms.sig[k2], hist: ms.hist[k2] });
+        }
+        var maxAbs = 0;
+        vis.forEach(function (m) {
+            [m.line, m.sig, m.hist].forEach(function (v) {
+                if (v != null && isFinite(v) && Math.abs(v) > maxAbs) maxAbs = Math.abs(v);
+            });
+        });
+        var midM = (macdTop + macdBot) / 2;
+        function yM(v) { return midM - (maxAbs ? (v / maxAbs) : 0) * (macdH / 2 - 5); }
+        g.save();
+        g.strokeStyle = P.grid;
+        g.setLineDash([2, 3]);
+        g.lineWidth = 1;
+        g.beginPath(); g.moveTo(padL, midM); g.lineTo(w - padR, midM); g.stroke();
+        g.restore();
+        if (maxAbs > 0) {
+            vis.forEach(function (m, i) {
+                if (m.hist == null || !isFinite(m.hist)) return;
+                var y1 = yM(m.hist);
+                g.fillStyle = (m.hist >= 0) ? P.volUp : P.volDown;
+                g.fillRect(xAt(i) - bw / 2, Math.min(midM, y1), bw, Math.max(1, Math.abs(y1 - midM)));
+            });
+            [['line', P.macdLine, 1.3], ['sig', P.macdSig, 1]].forEach(function (spec) {
+                g.strokeStyle = spec[1];
+                g.lineWidth = spec[2];
+                g.beginPath();
+                var started = false;
+                vis.forEach(function (m, i) {
+                    var v = m[spec[0]];
+                    if (v == null || !isFinite(v)) { started = false; return; }
+                    if (!started) { g.moveTo(xAt(i), yM(v)); started = true; }
+                    else g.lineTo(xAt(i), yM(v));
+                });
+                g.stroke();
+            });
+        }
+        g.fillStyle = P.dim;
+        g.font = '8px sans-serif';
+        g.textAlign = 'left';
+        g.direction = 'ltr';
+        g.fillText('MACD 12 26 9', padL + 1, macdTop + 8);
+        g.direction = 'inherit';
+
+        /* ---- previous-candle range lines ---- */
         g.strokeStyle = P.line;
         g.lineWidth = 1;
         g.beginPath(); g.moveTo(padL, yCRH); g.lineTo(w - padR, yCRH); g.stroke();
@@ -1494,9 +1510,11 @@
         g.fillStyle = P.line;
         g.font = '8.5px sans-serif';
         g.textAlign = 'left';
+        g.direction = 'ltr';
         var tfTag = daily ? '1D' : (crtTf === '15' ? '15m' : '4H');
         g.fillText(tfTag + ' CRH ' + fmt(crh, 2), w - padR + 3, yCRH + 3);
         g.fillText(tfTag + ' CRL ' + fmt(crl, 2), w - padR + 3, yCRL + 3);
+        g.direction = 'inherit';
 
         /* previous-day high/low of the current day (15m view) */
         if (crtTf === '15') {
@@ -1592,9 +1610,9 @@
         g.font = '9px sans-serif';
         g.direction = 'ltr';
         g.textAlign = 'left';
-        g.fillText(axisLabel(bars[0].t, crtTf), padL, h - 7);
+        g.fillText(axisLabel(bars[0].t, crtTf), padL, h - 6);
         g.textAlign = 'right';
-        g.fillText(axisLabel(bars[bars.length - 1].t, crtTf), w - padR, h - 7);
+        g.fillText(axisLabel(bars[bars.length - 1].t, crtTf), w - padR, h - 6);
         g.direction = 'inherit';
         g.fillStyle = P.line;
         g.textAlign = 'left';
@@ -2041,8 +2059,6 @@
             store.theme = currentTheme() === 'dark' ? 'light' : 'dark';
             save();
             applyTheme();
-            mountChart(chartInterval);
-            mountWatchlist();
             drawLevelChart();
         });
         if (window.matchMedia) {
@@ -2050,8 +2066,7 @@
             var onScheme = function () {
                 if (store.theme === 'auto') {
                     applyTheme();
-                    mountChart(chartInterval);
-                    mountWatchlist();
+                    drawLevelChart();
                 }
             };
             if (mq.addEventListener) mq.addEventListener('change', onScheme);
@@ -2184,17 +2199,6 @@
             if (bar) bar.hidden = true;
         });
 
-        /* timeframes */
-        $('tfRow').addEventListener('click', function (e) {
-            var b = e.target.closest('[data-tf]');
-            if (!b) return;
-            mountChart(b.getAttribute('data-tf'));
-        });
-
-        window.addEventListener('offline', function () { showChartOffline(true); });
-        window.addEventListener('online', function () { showChartOffline(false); mountChart(chartInterval); });
-        $('chartRetry').addEventListener('click', function () { showChartOffline(false); mountChart(chartInterval); });
-
         $('reviewBtn').addEventListener('click', openReview);
         $('reviewClose').addEventListener('click', closeReview);
         $('reviewCopy').addEventListener('click', copyReview);
@@ -2222,8 +2226,6 @@
     renderStats();
     renderAlert();
     loadRadar();
-    mountChart();
-    mountWatchlist();
 
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
