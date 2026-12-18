@@ -6,10 +6,10 @@
     var CACHE_KEY = 'teylr.ind.v1';
     var CFG_KEY = 'teylr.macd.v1';
     var TF = [
-        { id: '5m', label: '٥ دقايق', interval: '5m', range: '5d' },
-        { id: '15m', label: '١٥ دقيقة', interval: '15m', range: '5d' },
+        { id: '5m', label: 'خمس دقايق', interval: '5m', range: '5d' },
+        { id: '15m', label: 'ربع ساعة', interval: '15m', range: '5d' },
         { id: '1h', label: 'ساعة', interval: '60m', range: '60d' },
-        { id: '4h', label: '٤ ساعات', interval: '60m', range: '60d' }
+        { id: '4h', label: 'أربع ساعات', interval: '60m', range: '60d' }
     ];
 
     function $(id) { return document.getElementById(id); }
@@ -210,7 +210,7 @@
         rowsByName = cols['15m'] || cols['5m'];
         if (!rowsByName) { box.innerHTML = '<p class="ind-hint">مفيش شموع كفاية لسه.</p>'; return; }
 
-        var html = '<div class="ind-head"><b>تقاطع المؤشرات</b><span class="ind-sub">كل خلية بتقول المؤشر بيقرا إيه دلوقتي على الفريم ده. الضغط عليها بيوريك الرقم.</span></div>';
+        var html = '<div class="ind-head"><b>تقاطع المؤشرات</b><span class="ind-sub">كل خلية بتقول اتجاه المؤشر على الفريم ده، واضغط عليها تشوف الرقم اللي وراها.</span></div>';
         html += '<div class="ind-scroll"><table class="ind-table"><thead><tr><th class="ind-name-col">المؤشر</th>';
         TF.forEach(function (tf) { html += '<th>' + tf.label + '</th>'; });
         html += '</tr></thead><tbody>';
@@ -231,10 +231,10 @@
         TF.forEach(function (tf) {
             var c = cols[tf.id];
             if (!c) { html += '<td><span class="ind-cons-cell is-na">—</span></td>'; return; }
-            var up = 0, down = 0;
-            c.forEach(function (x) { if (x.r) { if (x.r.bull) up++; else down++; } });
+            var up = 0, down = 0, na = 0;
+            c.forEach(function (x) { if (!x.r) na++; else if (x.r.bull) up++; else down++; });
             var cls = up > down ? 'is-up' : (down > up ? 'is-down' : 'is-na');
-            html += '<td><span class="ind-cons-cell ' + cls + '">' + up + ' صاعد · ' + down + ' هابط</span></td>';
+            html += '<td><span class="ind-cons-cell ' + cls + '">' + up + ' صاعد · ' + down + ' هابط' + (na ? ' · ' + na + ' مش واضح' : '') + '</span></td>';
         });
         html += '</tr></tbody></table></div>';
         html += '<div class="ind-detail" id="indDetail">دوس على أي خلية تشوف الرقم اللي وراها.</div>';
