@@ -56,24 +56,23 @@
 </div>
 <div class="alert-banner" id="alertBanner" hidden></div>
 <main class="page page-chart" id="viewChart" hidden>
-    <section class="card tv-card" id="tvSection">
+    <details class="tv-card tv-fold" id="tvSection"><summary>شارت تريدنج فيو المدمج</summary>
+    <section class="card tv-inner">
         <div class="tv-head">
             <h2>الشارت</h2>
             <span class="tv-sym" dir="ltr">XAUUSD · OANDA · 4H</span>
         </div>
         <div id="tvChart" class="tv-chart"></div>
         <p class="caption">شارت تريدنج فيو مدمج، بيملا الشاشة، وبتقدر تسحب وتزوّم وتفتح الأدوات من جواه. الفريم الافتراضي 4 ساعات وبتغيّره من فوق. أي مؤشر تضيفه من مكتبة تريدنج فيو بيفضل محفوظ على الجهاز ده.</p>
-    </section>
+    </section></details>
     <section class="card" id="chartSection">
         <h2>شارت تيّر (CRT)</h2>
-        <p class="body-text">الشارت ده مرسوم من شموع الذهب نفسها اللي الرادار بيقراها، مفيش شارت تاني في الصفحة. زرار الفريم بيغيّر بين 4 ساعات (فريم البايس) و15 دقيقة (فريم الدخول) ويومي. تحت الشموع فوليوم وماكد محسوبين من نفس الشموع.</p>
-        <div class="spot-panel" id="spotPanel" aria-live="polite"></div>
-        <div class="tf-row" id="crtTfRow" role="group" aria-label="فريم شارت تيّر">
-            <button type="button" class="chip" data-crt="15">15 دقيقة</button>
-            <button type="button" class="chip is-on" data-crt="240">4 ساعات</button>
-            <button type="button" class="chip" data-crt="1d">يومي</button>
-        </div>
         <div class="levels-wrap">
+            <div class="tf-row" id="crtTfRow" role="group" aria-label="فريم شارت تيّر">
+                <button type="button" class="chip" data-crt="15">15 دقيقة</button>
+                <button type="button" class="chip is-on" data-crt="240">4 ساعات</button>
+                <button type="button" class="chip" data-crt="1d">يومي</button>
+            </div>
             <canvas id="levelChart" height="600"></canvas>
             <div class="zoom-btns" role="group" aria-label="تكبير وتصغير الشارت">
                 <button type="button" class="zoom-btn" id="zoomIn" aria-label="كبّر الشارت">+</button>
@@ -81,6 +80,7 @@
                 <button type="button" class="zoom-btn" id="lineTool" aria-label="ارسم خط اتجاه">╱</button>
             </div>
         </div>
+        <div class="spot-panel" id="spotPanel" aria-live="polite"></div>
         <div class="state-wrap" id="stateCard">
             <h3 class="state-h">حالة السيت أب</h3>
             <div id="stateBody"></div>
@@ -519,6 +519,6 @@
     document.head.appendChild(s);
 })();
 </script>
-<script defer src="./app.js?v=67"></script>
+<script defer src="./app.js?v=69"></script>
 </body>
 </html>
