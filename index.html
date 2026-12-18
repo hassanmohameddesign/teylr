@@ -493,7 +493,9 @@
                 theme: 'dark',
                 style: '1',
                 locale: 'ar',
-                autosize: true,
+                autosize: false,
+                width: '100%',
+                height: Math.max(420, (window.innerHeight || 800) - 190),
                 hide_side_toolbar: false,
                 allow_symbol_change: true,
                 withdateranges: true,
@@ -510,6 +512,6 @@
     document.head.appendChild(s);
 })();
 </script>
-<script src="./app.js?v=50"></script>
+<script src="./app.js?v=51"></script>
 </body>
 </html>
