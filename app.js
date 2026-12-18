@@ -973,7 +973,16 @@
                   (dir === 'up' ? 'القمم والقيعان بيتحركوا لفوق مع بعض، فالهيكل صاعد.' :
                    dir === 'down' ? 'القمم والقيعان بيتحركوا لتحت مع بعض، فالهيكل هابط.' :
                    'القمم والقيعان مش ماشيين في نفس الاتجاه، فالهيكل مختلط ومفيش تحيز واضح.');
-        return { dir: dir, title: title, text: txt, highs: H, lows: L };
+        var lastH = H[1].p, lastL = L[1].p;
+        var change;
+        if (dir === 'up') {
+            change = 'اللي بيغيّر القراية: إغلاق شمعة ٤ ساعات تحت <bdi dir="ltr">' + fmt(lastL, 2) + '</bdi> (آخر قاع) يخلي آخر قاع أوطى من اللي قبله، وساعتها القمم والقيعان مش هيبقوا ماشيين في نفس الاتجاه.';
+        } else if (dir === 'down') {
+            change = 'اللي بيغيّر القراية: إغلاق شمعة ٤ ساعات فوق <bdi dir="ltr">' + fmt(lastH, 2) + '</bdi> (آخر قمة) يخلي آخر قمة أعلى من اللي قبلها، وساعتها القمم والقيعان مش هيبقوا ماشيين في نفس الاتجاه.';
+        } else {
+            change = 'اللي بيغيّر القراية: إغلاق شمعة ٤ ساعات فوق <bdi dir="ltr">' + fmt(lastH, 2) + '</bdi> يخلي آخر قمة أعلى من اللي قبلها، أو إغلاق تحت <bdi dir="ltr">' + fmt(lastL, 2) + '</bdi> يخلي آخر قاع أوطى من اللي قبله.';
+        }
+        return { dir: dir, title: title, text: txt, change: change, highs: H, lows: L };
     }
     function renderBias() {
         var box = $('biasBody');
@@ -1000,6 +1009,12 @@
         if (bias.dir === 'down') head.className = 'read-bias is-down';
         b.textContent = bias.title;
         p.textContent = bias.text;
+        if (bias.change) {
+            var chg = document.createElement('p');
+            chg.className = 'read-line read-change';
+            chg.innerHTML = bias.change;
+            box.appendChild(chg);
+        }
         var note = document.createElement('p');
         note.className = 'caption';
         note.textContent = 'ده وصف لهيكل الشموع اللي فات، مش توقع ولا توصية شراء أو بيع.';
@@ -1050,6 +1065,35 @@
         act.appendChild(btn);
         box.appendChild(act);
     }
+    var briefData = null;
+
+    function daySummary(bars) {
+        if (!bars || !bars.length) return [];
+        var map = {}, order = [];
+        bars.forEach(function (b) {
+            var k = dayKey(b.t);
+            if (!map[k]) {
+                map[k] = { key: k, o: b.o, h: b.h, l: b.l, c: b.c };
+                order.push(k);
+            } else {
+                var d = map[k];
+                if (b.h > d.h) d.h = b.h;
+                if (b.l < d.l) d.l = b.l;
+                d.c = b.c;
+            }
+        });
+        return order.map(function (k) { return map[k]; }).reverse();
+    }
+
+    function avgRange(bars, n) {
+        if (!bars || bars.length < 5) return 0;
+        var use = bars.slice(-Math.min(n, bars.length - 1), -1);
+        if (!use.length) return 0;
+        var sum = 0;
+        use.forEach(function (b) { sum += (b.h - b.l); });
+        return sum / use.length;
+    }
+
     function renderBrief(data) {
         var box = $('briefBody');
         if (!box) return;
@@ -1122,21 +1166,24 @@
             });
             return d;
         }
-        if (data.priceNow) {
+        /* كل أرقام السعر هنا محسوبة من نفس الشموع اللي الشارت بيرسمها، مش مكتوبة في brief.json */
+        var stB = todayStats();
+        if (stB) {
             var pn = document.createElement('p');
             pn.className = 'read-line';
-            pn.innerHTML = '<b>السعر دلوقتي:</b> <bdi dir="ltr">' + data.priceNow + '</bdi>';
+            pn.innerHTML = '<b>السعر دلوقتي:</b> <bdi dir="ltr">' + fmt(stB.price, 2) + '</bdi> <span class="tp-sub">(' + ltrTime(stB.lastT) + ' · آخر شمعة ١٥ دقيقة)</span>';
             box.appendChild(pn);
         }
-        if (data.today || data.yesterday) {
+        var cacheB = radarReadCache();
+        var daysB = daySummary(cacheB && cacheB.bars15);
+        if (daysB.length) {
             var rowsT = [];
-            if (data.today) {
-                rowsT.push(line([{ t: 'النهاردة' }, { x: ' افتتاح ' + data.today.open + ' · أعلى ' + data.today.high + ' · أوطى ' + data.today.low + ' · المدى ' + data.today.range + ' نقطة' + (data.today.usualRange ? ' (المعتاد حوالي ' + data.today.usualRange + ')' : '') }]));
+            var usualB = avgRange(cacheB && cacheB.bars1d, 14);
+            rowsT.push(line([{ t: 'النهاردة' }, { x: ' افتتاح ' + fmt(daysB[0].o, 2) + ' · أعلى ' + fmt(daysB[0].h, 2) + ' · أوطى ' + fmt(daysB[0].l, 2) + ' · المدى ' + fmt(daysB[0].h - daysB[0].l, 2) + ' نقطة' + (usualB ? ' (متوسط مدى آخر ١٤ يوم ' + fmt(usualB, 2) + ')' : '') }]));
+            if (daysB[1]) {
+                rowsT.push(line([{ t: 'امبارح' }, { x: ' افتتاح ' + fmt(daysB[1].o, 2) + ' · أعلى ' + fmt(daysB[1].h, 2) + ' · أوطى ' + fmt(daysB[1].l, 2) + ' · إغلاق ' + fmt(daysB[1].c, 2) }]));
             }
-            if (data.yesterday) {
-                rowsT.push(line([{ t: 'امبارح' }, { x: ' افتتاح ' + data.yesterday.open + ' · أعلى ' + data.yesterday.high + ' · أوطى ' + data.yesterday.low + ' · إغلاق ' + data.yesterday.close }]));
-            }
-            block('شمعة النهاردة وامبارح', rowsT);
+            block('شمعة النهاردة وامبارح — من نفس الشموع', rowsT);
         }
         block('الجلسات', (data.sessions || []).map(function (x) {
             return line([{ t: x.time || '' }, { x: (x.title ? x.title + ': ' : '') + (x.note || '') }]);
@@ -1223,9 +1270,11 @@
             if (!r.ok) throw new Error('HTTP ' + r.status);
             return r.json();
         }).then(function (data) {
+            briefData = data;
             renderBrief(data);
             renderAnalysts(data && data.analysts);
         }).catch(function () {
+            briefData = null;
             renderBrief(null);
             renderAnalysts(null);
         });
@@ -1300,6 +1349,40 @@
         return String(Math.round(v));
     }
 
+    function zoomDefault() { return crtTf === '1d' ? 30 : (crtTf === '15' ? 90 : 60); }
+    function zoomTotal() {
+        var c = radarReadCache();
+        if (!c) return 0;
+        var src = crtTf === '1d' ? c.bars1d : (crtTf === '15' ? c.bars15 : c.bars4);
+        return src ? src.length : 0;
+    }
+    function setZoom(next) {
+        var total = zoomTotal();
+        if (!total) return;
+        chartZoom = Math.max(12, Math.min(Math.max(12, total), Math.round(next)));
+        chartShift = Math.min(chartShift, Math.max(0, total - chartZoom));
+        drawLevelChart();
+    }
+    function zoomBy(f) {
+        setZoom((chartZoom || zoomDefault()) * f);
+    }
+    function panBy(moved) {
+        var total = zoomTotal();
+        var n = chartZoom || zoomDefault();
+        chartShift = Math.max(0, Math.min(Math.max(0, total - n), chartShift + moved));
+        drawLevelChart();
+    }
+
+    function niceStep(span, px, minPx) {
+        var slots = Math.max(2, Math.floor(px / minPx));
+        var raw = span / slots;
+        if (!(raw > 0)) return 1;
+        var mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+        var norm = raw / mag;
+        var mult = norm <= 1 ? 1 : (norm <= 2 ? 2 : (norm <= 2.5 ? 2.5 : (norm <= 5 ? 5 : 10)));
+        return mult * mag;
+    }
+
     function drawLevelChart() {
         var cv = $('levelChart');
         if (!cv) return;
@@ -1325,14 +1408,14 @@
             g.fillText('مفيش شموع لسه على الفريم ده', w / 2, h / 2);
             return;
         }
-        var defN = daily ? 30 : (crtTf === '15' ? 90 : 60);
+        var defN = zoomDefault();
         var nWant = Math.min(all.length, chartZoom || defN);
         var endIdx = Math.max(nWant, all.length - Math.min(chartShift, all.length - nWant));
         var startIdx = endIdx - nWant;
         var bars = all.slice(startIdx, endIdx);
 
-        /* three stacked panes: price, volume, macd */
-        var padR = 88, padL = 8, padT = 16, padB = 20, gap = 14;
+        /* panes: price, volume, macd */
+        var padR = 56, padL = 6, padT = 34, padB = 18, gap = 12;
         var avail = h - padT - padB;
         var volH = Math.round(avail * 0.13);
         var macdH = Math.round(avail * 0.22);
@@ -1341,26 +1424,31 @@
         var volTop = priceBot + gap, volBot = volTop + volH;
         var macdTop = volBot + gap, macdBot = h - padB;
 
+        /* fit the price scale to the visible candles, pulling in the range levels only when close */
+        var lo = Infinity, hi = -Infinity;
+        bars.forEach(function (b) { if (b.l < lo) lo = b.l; if (b.h > hi) hi = b.h; });
         var liveLast = all[all.length - 2];
-        var liveCRH = liveLast.h, liveCRL = liveLast.l;
-        var min = liveCRL, max = liveCRH;
-        bars.forEach(function (b) { if (b.l < min) min = b.l; if (b.h > max) max = b.h; });
-        var pad = (max - min) * 0.14 || 1;
-        min -= pad; max += pad;
+        var crh = liveLast.h, crl = liveLast.l;
+        var span0 = Math.max(hi - lo, 0.5);
+        [crh, crl].forEach(function (v) {
+            if (v > hi && v - hi <= span0 * 0.6) hi = v;
+            if (v < lo && lo - v <= span0 * 0.6) lo = v;
+        });
+        var pad = (hi - lo) * 0.08 || 0.5;
+        var min = lo - pad, max = hi + pad;
         var plotW = w - padL - padR;
         var step = plotW / bars.length;
         function xAt(i) { return padL + (i + 0.5) * step; }
         function yAt(v) { return padT + (max - v) / (max - min) * priceH; }
 
-        var crh = liveCRH, crl = liveCRL;
         var yCRH = yAt(crh), yCRL = yAt(crl);
 
         g.fillStyle = P.premium;
-        g.fillRect(padL, padT, plotW, Math.max(0, yCRH - padT));
+        g.fillRect(padL, padT, plotW, Math.max(0, Math.min(priceBot, yCRH) - padT));
         g.fillStyle = P.discount;
-        g.fillRect(padL, yCRL, plotW, Math.max(0, priceBot - yCRL));
+        g.fillRect(padL, Math.max(padT, yCRL), plotW, Math.max(0, priceBot - Math.max(padT, yCRL)));
         g.fillStyle = P.range;
-        g.fillRect(padL, yCRH, plotW, Math.max(1, yCRL - yCRH));
+        g.fillRect(padL, Math.max(padT, yCRH), plotW, Math.max(1, Math.min(priceBot, yCRL) - Math.max(padT, yCRH)));
 
         g.save();
         g.strokeStyle = P.grid;
@@ -1368,9 +1456,6 @@
         g.lineWidth = 1;
         for (var gx = padL; gx < w - padR; gx += 34) {
             g.beginPath(); g.moveTo(gx, padT); g.lineTo(gx, priceBot); g.stroke();
-        }
-        for (var gy = padT; gy < priceBot; gy += 40) {
-            g.beginPath(); g.moveTo(padL, gy); g.lineTo(w - padR, gy); g.stroke();
         }
         g.restore();
 
@@ -1421,7 +1506,7 @@
             }
         });
 
-        /* ---- volume pane ---- */
+        /* ---- volume ---- */
         var volMax = 0, volAny = false;
         bars.forEach(function (b) {
             if (b.v != null && isFinite(b.v)) { volAny = true; if (b.v > volMax) volMax = b.v; }
@@ -1454,7 +1539,7 @@
         }
         g.direction = 'inherit';
 
-        /* ---- macd pane ---- */
+        /* ---- macd ---- */
         var ms = macdSeries(all);
         var vis = [];
         for (var k2 = startIdx; k2 < endIdx; k2++) {
@@ -1502,39 +1587,94 @@
         g.fillText('MACD 12 26 9', padL + 1, macdTop + 8);
         g.direction = 'inherit';
 
-        /* ---- previous-candle range lines ---- */
-        g.strokeStyle = P.line;
+        /* ---- price scale on the right ---- */
+        var axisX = w - padR;
+        g.save();
+        g.strokeStyle = P.grid;
         g.lineWidth = 1;
-        g.beginPath(); g.moveTo(padL, yCRH); g.lineTo(w - padR, yCRH); g.stroke();
-        g.beginPath(); g.moveTo(padL, yCRL); g.lineTo(w - padR, yCRL); g.stroke();
-        g.fillStyle = P.line;
+        g.beginPath(); g.moveTo(axisX, padT); g.lineTo(axisX, macdBot); g.stroke();
+        g.restore();
+        var tickStep = niceStep(max - min, priceH, 30);
         g.font = '8.5px sans-serif';
         g.textAlign = 'left';
         g.direction = 'ltr';
-        var tfTag = daily ? '1D' : (crtTf === '15' ? '15m' : '4H');
-        g.fillText(tfTag + ' CRH ' + fmt(crh, 2), w - padR + 3, yCRH + 3);
-        g.fillText(tfTag + ' CRL ' + fmt(crl, 2), w - padR + 3, yCRL + 3);
+        var tickV = Math.ceil(min / tickStep) * tickStep;
+        for (; tickV <= max + 1e-9; tickV += tickStep) {
+            var ty = yAt(tickV);
+            if (ty < padT - 2 || ty > priceBot + 2) continue;
+            g.save();
+            g.strokeStyle = P.grid;
+            g.setLineDash([1, 3]);
+            g.beginPath(); g.moveTo(padL, ty); g.lineTo(axisX, ty); g.stroke();
+            g.restore();
+            g.fillStyle = P.dim;
+            g.fillText(fmt(tickV, 2), axisX + 4, ty + 3);
+        }
         g.direction = 'inherit';
 
-        /* previous-day high/low of the current day (15m view) */
+        /* ---- current price tag ---- */
+        var lastClose = all[all.length - 1].c;
+        if (lastClose >= min && lastClose <= max) {
+            var yP = yAt(lastClose);
+            g.save();
+            g.strokeStyle = P.dim;
+            g.setLineDash([2, 3]);
+            g.lineWidth = 1;
+            g.beginPath(); g.moveTo(padL, yP); g.lineTo(axisX, yP); g.stroke();
+            g.restore();
+            var tagTxt = fmt(lastClose, 2);
+            g.font = '9px sans-serif';
+            g.direction = 'ltr';
+            g.textAlign = 'left';
+            var tw = g.measureText(tagTxt).width;
+            g.fillStyle = P.mark;
+            g.fillRect(axisX + 1, yP - 7, Math.min(padR - 2, tw + 8), 14);
+            g.fillStyle = P.bg;
+            g.fillText(tagTxt, axisX + 5, yP + 3.5);
+            g.direction = 'inherit';
+        }
+
+        /* ---- range levels, kept off the axis ---- */
+        g.strokeStyle = P.line;
+        g.lineWidth = 1;
+        g.beginPath(); g.moveTo(padL, yCRH); g.lineTo(axisX, yCRH); g.stroke();
+        g.beginPath(); g.moveTo(padL, yCRL); g.lineTo(axisX, yCRL); g.stroke();
+        g.font = '8.5px sans-serif';
+        g.direction = 'ltr';
+        g.textAlign = 'right';
+        function levelChip(xRight, y, text, color) {
+            var tw2 = g.measureText(text).width;
+            var bx = xRight - tw2 - 6;
+            g.fillStyle = P.bg;
+            g.globalAlpha = 0.92;
+            g.fillRect(bx, y - 7, tw2 + 6, 13);
+            g.globalAlpha = 1;
+            g.strokeStyle = color;
+            g.lineWidth = 1;
+            g.strokeRect(bx + 0.5, y - 6.5, tw2 + 5, 12);
+            g.fillStyle = color;
+            g.fillText(text, xRight - 3, y + 3);
+        }
+        levelChip(axisX - 4, yCRH, 'CRH ' + fmt(crh, 2), P.line);
+        levelChip(axisX - 4, yCRL, 'CRL ' + fmt(crl, 2), P.line);
+        g.direction = 'inherit';
+
+        /* previous-day high/low of the current day */
         if (crtTf === '15') {
             var st15 = todayStats();
             if (st15 && st15.pdh !== null) {
-                var span15 = max - min;
                 [{ v: st15.pdh, name: 'PDH', sw: st15.sweptHigh }, { v: st15.pdl, name: 'PDL', sw: st15.sweptLow }].forEach(function (L) {
-                    if (L.v < min - span15 * 0.12 || L.v > max + span15 * 0.12) return;
+                    if (L.v < min || L.v > max) return;
                     var y = yAt(L.v);
                     g.save();
                     g.strokeStyle = P.dim;
                     g.setLineDash([4, 3]);
                     g.lineWidth = 1;
-                    g.beginPath(); g.moveTo(padL, y); g.lineTo(w - padR, y); g.stroke();
+                    g.beginPath(); g.moveTo(padL, y); g.lineTo(axisX, y); g.stroke();
                     g.restore();
-                    g.fillStyle = P.dim;
                     g.font = '8px sans-serif';
-                    g.textAlign = 'left';
                     g.direction = 'ltr';
-                    g.fillText(L.name + ' ' + fmt(L.v, 2), w - padR + 3, y + 3);
+                    levelChip(axisX - 4, y, L.name + ' ' + fmt(L.v, 2), P.dim);
                     g.direction = 'inherit';
                     if (L.sw) {
                         for (var q = startIdx; q < endIdx; q++) {
@@ -1552,6 +1692,7 @@
             }
         }
 
+        /* ---- sweeps ---- */
         var marks = 0, lastHigh = -1, lastLow = -1;
         var sweepHits = [];
         for (var i = Math.max(0, bars.length - 24); i < bars.length; i++) {
@@ -1589,7 +1730,7 @@
         g.textAlign = 'center';
         g.fillStyle = P.mark;
         function placeLabel(x, y) {
-            var lx2 = Math.min(x, w - padR - 24);
+            var lx2 = Math.min(x, axisX - 26);
             if (Math.abs(lx2 - x) > 0.5) g.textAlign = 'right'; else g.textAlign = 'center';
             var ly2 = y;
             if (Math.abs(ly2 - yCRH) < 11) ly2 = yCRH + (y <= yCRH ? -13 : 13);
@@ -1606,46 +1747,85 @@
             if (!clash) placeLabel(lx, ly);
         }
 
+        /* ---- axis captions ---- */
         g.fillStyle = P.dim;
         g.font = '9px sans-serif';
         g.direction = 'ltr';
         g.textAlign = 'left';
-        g.fillText(axisLabel(bars[0].t, crtTf), padL, h - 6);
+        g.fillText(axisLabel(bars[0].t, crtTf), padL, h - 5);
         g.textAlign = 'right';
-        g.fillText(axisLabel(bars[bars.length - 1].t, crtTf), w - padR, h - 6);
+        g.fillText(axisLabel(bars[bars.length - 1].t, crtTf), axisX, h - 5);
+        var tfTag = daily ? '1D' : (crtTf === '15' ? '15m' : '4H');
+        g.fillText(tfTag, axisX, 20);
         g.direction = 'inherit';
-        g.fillStyle = P.line;
-        g.textAlign = 'left';
-        g.fillText(tfTag, padL, padT - 6);
 
         if (!cv.__panWired) {
             cv.__panWired = true;
             cv.style.touchAction = 'pan-y';
             var dragX = null;
-            cv.addEventListener('pointerdown', function (e) { dragX = e.clientX; });
+            cv.addEventListener('pointerdown', function (e) {
+                if (e.pointerType && e.pointerType !== 'mouse') return;
+                dragX = e.clientX;
+            });
             cv.addEventListener('pointerup', function () { dragX = null; });
             cv.addEventListener('pointerleave', function () { dragX = null; });
             cv.addEventListener('pointermove', function (e) {
+                if (e.pointerType && e.pointerType !== 'mouse') return;
                 if (dragX === null) return;
                 var dx = e.clientX - dragX;
-                var per = cv.clientWidth / Math.max(1, chartZoom || 60);
+                var per = cv.clientWidth / Math.max(1, chartZoom || zoomDefault());
                 if (Math.abs(dx) < per) return;
                 var moved = Math.round(dx / per);
                 dragX = e.clientX;
-                var total = (radarReadCache() && (crtTf === '1d' ? radarReadCache().bars1d : (crtTf === '15' ? radarReadCache().bars15 : radarReadCache().bars4)) || []).length;
-                var n = chartZoom || (crtTf === '1d' ? 30 : (crtTf === '15' ? 90 : 60));
-                chartShift = Math.max(0, Math.min(total - n, chartShift + moved));
-                drawLevelChart();
+                panBy(moved);
             });
             cv.addEventListener('wheel', function (e) {
                 e.preventDefault();
-                var total = (radarReadCache() && (crtTf === '1d' ? radarReadCache().bars1d : (crtTf === '15' ? radarReadCache().bars15 : radarReadCache().bars4)) || []).length;
-                var base = chartZoom || (crtTf === '1d' ? 30 : (crtTf === '15' ? 90 : 60));
-                var next = Math.round(base * (e.deltaY > 0 ? 1.2 : 0.83));
-                chartZoom = Math.max(15, Math.min(Math.max(15, total), next));
-                chartShift = Math.min(chartShift, Math.max(0, total - chartZoom));
-                drawLevelChart();
+                zoomBy(e.deltaY > 0 ? 1.2 : 0.83);
             }, { passive: false });
+
+            var touchX = null, accum = 0, pinchStart = 0, pinchBase = 0;
+            cv.addEventListener('touchstart', function (e) {
+                if (e.touches.length >= 2) {
+                    touchX = null;
+                    pinchStart = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    pinchBase = chartZoom || zoomDefault();
+                } else if (e.touches.length === 1) {
+                    touchX = e.touches[0].clientX;
+                    accum = 0;
+                    pinchStart = 0;
+                }
+            }, { passive: true });
+            cv.addEventListener('touchmove', function (e) {
+                if (e.touches.length >= 2 && pinchStart > 0) {
+                    e.preventDefault();
+                    var d = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    if (d > 8) setZoom(pinchBase * (pinchStart / d));
+                    return;
+                }
+                if (e.touches.length === 1 && touchX !== null) {
+                    var dx = e.touches[0].clientX - touchX;
+                    touchX = e.touches[0].clientX;
+                    var per = cv.clientWidth / Math.max(1, chartZoom || zoomDefault());
+                    accum += dx;
+                    var moved = accum > 0 ? Math.floor(accum / per) : Math.ceil(accum / per);
+                    if (moved !== 0) {
+                        accum -= moved * per;
+                        panBy(moved);
+                    }
+                }
+            }, { passive: false });
+            cv.addEventListener('touchend', function (e) {
+                if (!e.touches.length) { touchX = null; pinchStart = 0; accum = 0; }
+                else if (e.touches.length === 1) { touchX = e.touches[0].clientX; accum = 0; pinchStart = 0; }
+            });
+            cv.addEventListener('touchcancel', function () { touchX = null; pinchStart = 0; accum = 0; });
         }
     }
 
@@ -1864,12 +2044,53 @@
         box.innerHTML = html;
     }
 
+    function scenarioLevels() {
+        var cache = radarReadCache();
+        if (!cache) return null;
+        var src = crtTf === '1d' ? cache.bars1d : (crtTf === '15' ? cache.bars15 : cache.bars4);
+        if (!src || src.length < 3) return null;
+        var prev = src[src.length - 2], last = src[src.length - 1];
+        var price = last.c;
+        var ups = [{ v: prev.h, name: 'قمة الشمعة اللي فاتت' }];
+        var dns = [{ v: prev.l, name: 'قاع الشمعة اللي فاتت' }];
+        var st = todayStats();
+        if (st && st.pdh !== null) {
+            ups.push({ v: st.pdh, name: 'قمة اليوم اللي فات' });
+            dns.push({ v: st.pdl, name: 'قاع اليوم اللي فات' });
+        }
+        var up = ups.filter(function (x) { return x.v > price; }).sort(function (a, b) { return a.v - b.v; })[0] || null;
+        var down = dns.filter(function (x) { return x.v < price; }).sort(function (a, b) { return b.v - a.v; })[0] || null;
+        return { price: price, up: up, down: down };
+    }
+
+    function renderScenario() {
+        var box = $('scenarioPanel');
+        if (!box) return;
+        var s = scenarioLevels();
+        var tfName = crtTf === '1d' ? 'اليومي' : (crtTf === '15' ? '١٥ دقيقة' : '٤ ساعات');
+        if (!s) {
+            box.innerHTML = '<div class="sc-head">السيناريو · ' + tfName + '</div><div class="sc-row">مفيش شموع كافية على الفريم ده لسه.</div>';
+            return;
+        }
+        var html = '<div class="sc-head">السيناريو · ' + tfName + '</div>';
+        html += '<div class="sc-block"><b>لو لفوق</b><p>' + (s.up
+            ? 'محتاج إغلاق شمعة فوق <bdi dir="ltr">' + fmt(s.up.v, 2) + '</bdi> (' + s.up.name + ')، وبعدها يفضل يتداول فوقه. لو قفل تاني تحته، الشرط ده مش قايم.'
+            : 'مفيش مستوى مرسوم فوق السعر على الفريم ده، فمفيش شرط مكتوب للجانب ده دلوقتي.') + '</p></div>';
+        html += '<div class="sc-block"><b>لو لتحت</b><p>' + (s.down
+            ? 'محتاج إغلاق شمعة تحت <bdi dir="ltr">' + fmt(s.down.v, 2) + '</bdi> (' + s.down.name + ')، وبعدها يفضل يتداول تحته. لو قفل تاني فوقه، الشرط ده مش قايم.'
+            : 'مفيش مستوى مرسوم تحت السعر على الفريم ده، فمفيش شرط مكتوب للجانب ده دلوقتي.') + '</p></div>';
+        html += '<div class="sc-note">الشروط دي مبنية على المستويات المرسومة على الشارت. مفيش ترجيح لجانب على التاني، ومفيش احتمال ولا دخول ولا وقف ولا هدف.</div>';
+        box.innerHTML = html;
+    }
+
     function renderRead() {
         renderBias();
         renderConditions();
         drawLevelChart();
         renderTodayPanel();
         renderConditionsPanel();
+        renderScenario();
+        if (briefData) renderBrief(briefData);
     }
 
     /* ---------- review text ---------- */
@@ -2176,6 +2397,7 @@
                     drawLevelChart();
                 }
                 renderConditionsPanel();
+                renderScenario();
             });
         }
 
@@ -2198,6 +2420,10 @@
             var bar = $('installHint');
             if (bar) bar.hidden = true;
         });
+
+        var zin = $('zoomIn'), zout = $('zoomOut');
+        if (zin) zin.addEventListener('click', function () { zoomBy(0.75); });
+        if (zout) zout.addEventListener('click', function () { zoomBy(1.33); });
 
         $('reviewBtn').addEventListener('click', openReview);
         $('reviewClose').addEventListener('click', closeReview);
