@@ -358,6 +358,7 @@ body {
 .dock .btn { width: 100%; max-width: 528px; display: block; margin: 0 auto; }
 body:not([data-view="trades"]) .dock { display: none; }
 .dock { bottom: calc(64px + env(safe-area-inset-bottom)); }
+body[data-view="trades"] .page { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
 .btn.review { background: var(--teal); color: #10201c; min-height: 48px; font-size: 15px; }
 
 /* review sheet */
