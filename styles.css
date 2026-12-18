@@ -357,7 +357,8 @@ body {
 }
 .dock .btn { width: 100%; max-width: 528px; display: block; margin: 0 auto; }
 body:not([data-view="trades"]) .dock { display: none; }
-.dock { bottom: calc(64px + env(safe-area-inset-bottom)); }
+/* the review button sits inline at the end of صفقاتي, never floating over the form */
+.dock { position: static; background: transparent; border: 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); max-width: 760px; margin: 0 auto; }
 body[data-view="trades"] .page { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
 .btn.review { background: var(--teal); color: #10201c; min-height: 48px; font-size: 15px; }
 
