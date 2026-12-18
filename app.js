@@ -1215,56 +1215,200 @@
             return line([{ t: x.price || '' }, { x: x.note ? ' ' + x.note : '' }]);
         }));
     }
+    var DIR_WORD = { up: 'صاعد', down: 'هابط', wait: 'مستني' };
+
+    function shortDate(d) {
+        var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var parts = String(d || '').split('-');
+        if (parts.length !== 3) return String(d || '');
+        var mi = parseInt(parts[1], 10) - 1;
+        return parseInt(parts[2], 10) + ' ' + (M[mi] || '');
+    }
+
     function renderAnalysts(a) {
         var box = $('analystsBody');
         if (!box) return;
         box.innerHTML = '';
         if (!a || !a.items || !a.items.length) {
-            box.innerHTML = '<p class="read-line">مفيش حد مكتوب عنه لسه. بيتحدث من brief.json.</p>';
+            box.innerHTML = '<p class="read-line">مفيش تحليلات مكتوبة لسه. بتتحدث من brief.json.</p>';
             return;
         }
+        var items = a.items;
+        var nUp = 0, nDown = 0, nWait = 0;
+        items.forEach(function (it) {
+            if (it.dir === 'up') nUp++;
+            else if (it.dir === 'down') nDown++;
+            else nWait++;
+        });
+        var total = items.length;
+        var pct = function (n) { return total ? (n / total * 100) : 0; };
+
         if (a.note) {
             var n = document.createElement('p');
             n.className = 'caption';
             n.textContent = a.note;
             box.appendChild(n);
         }
-        a.items.forEach(function (it) {
-            var card = document.createElement('div');
-            card.className = 'analyst-card';
+        var tally = document.createElement('div');
+        tally.className = 'an-tally';
+        tally.innerHTML =
+            '<div class="an-nums">' +
+                '<div class="an-num"><b>' + total + '</b><span>تحليل</span></div>' +
+                '<div class="an-num is-up"><b>' + nUp + '</b><span>صاعد</span></div>' +
+                '<div class="an-num is-down"><b>' + nDown + '</b><span>هابط</span></div>' +
+                '<div class="an-num is-wait"><b>' + nWait + '</b><span>مستني</span></div>' +
+            '</div>' +
+            '<div class="an-bar">' +
+                '<span class="an-seg is-up" style="width:' + pct(nUp) + '%"></span>' +
+                '<span class="an-seg is-wait" style="width:' + pct(nWait) + '%"></span>' +
+                '<span class="an-seg is-down" style="width:' + pct(nDown) + '%"></span>' +
+            '</div>' +
+            '<p class="an-tally-note">ده عدّ لتحليلات منشورة بأسماء أصحابها. مش احتمال ولا نسبة نجاح، ومش ترتيب ولا ترجيح.</p>';
+        box.appendChild(tally);
+
+        var filters = document.createElement('div');
+        filters.className = 'an-filters';
+        filters.id = 'anFilters';
+        [['all', 'الكل'], ['up', 'صاعد'], ['down', 'هابط'], ['wait', 'مستني'], ['school', 'ونفس مدرستي']].forEach(function (f, i) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'chip' + (i === 0 ? ' is-on' : '');
+            b.setAttribute('data-f', f[0]);
+            b.textContent = f[1];
+            filters.appendChild(b);
+        });
+        box.appendChild(filters);
+
+        var count = document.createElement('p');
+        count.className = 'an-count';
+        count.id = 'anCount';
+        count.textContent = 'بيظهر ' + total + ' من ' + total;
+        box.appendChild(count);
+
+        var list = document.createElement('div');
+        list.className = 'an-list';
+        list.id = 'anList';
+        list.setAttribute('data-filter', 'all');
+
+        items.forEach(function (it, idx) {
+            var card = document.createElement('article');
+            card.className = 'an-card' + (it.school ? ' is-school' : '');
+            card.setAttribute('data-dir', it.dir || 'wait');
+            card.setAttribute('data-school', it.school ? '1' : '0');
+
             var top = document.createElement('div');
-            top.className = 'analyst-top';
+            top.className = 'an-top';
+            var num = document.createElement('span');
+            num.className = 'an-num-tag';
+            num.textContent = (idx + 1);
             var nm = document.createElement('b');
+            nm.className = 'an-name';
             nm.textContent = it.name || '';
-            var dt = document.createElement('span');
-            dt.className = 'analyst-date';
-            dt.textContent = it.date || '';
-            top.appendChild(nm); top.appendChild(dt);
+            var badge = document.createElement('span');
+            badge.className = 'an-badge is-' + (it.dir || 'wait');
+            badge.textContent = DIR_WORD[it.dir] || 'مستني';
+            top.appendChild(num); top.appendChild(nm); top.appendChild(badge);
             card.appendChild(top);
+
+            var meta = document.createElement('div');
+            meta.className = 'an-meta';
+            var plat = document.createElement('span');
+            plat.className = 'an-plat';
+            plat.textContent = it.platform || '';
+            var dt = document.createElement('span');
+            dt.textContent = shortDate(it.date);
+            var tag = document.createElement('span');
+            tag.className = 'an-school-tag' + (it.school ? ' is-on' : '');
+            tag.textContent = it.school ? 'نفس المدرسة' : 'مدرسة تانية';
+            meta.appendChild(plat); meta.appendChild(dt); meta.appendChild(tag);
+            card.appendChild(meta);
+
             var sum = document.createElement('p');
-            sum.className = 'analyst-sum';
+            sum.className = 'an-sum';
             sum.textContent = it.summary || '';
             card.appendChild(sum);
+
+            if (it.levels && it.levels.length) {
+                var lv = document.createElement('div');
+                lv.className = 'an-levels';
+                it.levels.forEach(function (x) {
+                    var s = document.createElement('span');
+                    s.className = 'an-level';
+                    s.textContent = x;
+                    lv.appendChild(s);
+                });
+                card.appendChild(lv);
+            }
+
+            if (it.confirm || it.invalid) {
+                var dl = document.createElement('dl');
+                dl.className = 'an-cond';
+                if (it.confirm) {
+                    var d1 = document.createElement('div');
+                    d1.innerHTML = '<dt>التأكيد</dt><dd>' + it.confirm + '</dd>';
+                    dl.appendChild(d1);
+                }
+                if (it.invalid) {
+                    var d2 = document.createElement('div');
+                    d2.className = 'is-invalid';
+                    d2.innerHTML = '<dt>الإلغاء</dt><dd>' + it.invalid + '</dd>';
+                    dl.appendChild(d2);
+                }
+                card.appendChild(dl);
+            }
+
+            if (it.note) {
+                var nt = document.createElement('p');
+                nt.className = 'an-note';
+                nt.textContent = it.note;
+                card.appendChild(nt);
+            }
+
             if (it.image && window.ANALYST_IMAGES && ANALYST_IMAGES[it.image]) {
                 var img = document.createElement('img');
-                img.className = 'analyst-img';
+                img.className = 'an-img';
                 img.loading = 'lazy';
+                img.decoding = 'async';
                 img.alt = 'شارت ' + (it.name || '');
                 img.src = ANALYST_IMAGES[it.image];
                 card.appendChild(img);
+            } else if (!it.note) {
+                var noImg = document.createElement('p');
+                noImg.className = 'an-note';
+                noImg.textContent = 'مفيش صورة شارت منشورة مع التحليل ده.';
+                card.appendChild(noImg);
             }
+
             if (it.link) {
                 var a2 = document.createElement('a');
-                a2.className = 'analyst-link';
+                a2.className = 'an-link';
                 a2.href = it.link;
                 a2.target = '_blank';
                 a2.rel = 'noopener';
-                a2.textContent = 'البوست الأصلي على TradingView';
+                a2.textContent = 'البوست الأصلي على ' + (it.platform || 'المصدر');
                 card.appendChild(a2);
             }
-            box.appendChild(card);
+            list.appendChild(card);
+        });
+        box.appendChild(list);
+
+        filters.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-f]');
+            if (!b) return;
+            var f = b.getAttribute('data-f');
+            [].forEach.call(filters.querySelectorAll('.chip'), function (c) {
+                c.classList.toggle('is-on', c === b);
+            });
+            list.setAttribute('data-filter', f);
+            var shown = 0;
+            [].forEach.call(list.querySelectorAll('.an-card'), function (c) {
+                var ok = f === 'all' ? true : (f === 'school' ? c.getAttribute('data-school') === '1' : c.getAttribute('data-dir') === f);
+                if (ok) shown++;
+            });
+            count.textContent = 'بيظهر ' + shown + ' من ' + total;
         });
     }
+
     function loadBrief() {
         fetch('./brief.json', { cache: 'no-store' }).then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -1589,6 +1733,9 @@
 
         /* ---- price scale on the right ---- */
         var axisX = w - padR;
+        var lastClose = all[all.length - 1].c;
+        var hasTag = lastClose >= min && lastClose <= max;
+        var yTag = hasTag ? yAt(lastClose) : -999;
         g.save();
         g.strokeStyle = P.grid;
         g.lineWidth = 1;
@@ -1607,20 +1754,19 @@
             g.setLineDash([1, 3]);
             g.beginPath(); g.moveTo(padL, ty); g.lineTo(axisX, ty); g.stroke();
             g.restore();
+            if (hasTag && Math.abs(ty - yTag) < 9) continue;
             g.fillStyle = P.dim;
             g.fillText(fmt(tickV, 2), axisX + 4, ty + 3);
         }
         g.direction = 'inherit';
 
-        /* ---- current price tag ---- */
-        var lastClose = all[all.length - 1].c;
-        if (lastClose >= min && lastClose <= max) {
-            var yP = yAt(lastClose);
+        /* ---- current price tag: its own lane at the far right ---- */
+        if (hasTag) {
             g.save();
             g.strokeStyle = P.dim;
             g.setLineDash([2, 3]);
             g.lineWidth = 1;
-            g.beginPath(); g.moveTo(padL, yP); g.lineTo(axisX, yP); g.stroke();
+            g.beginPath(); g.moveTo(padL, yTag); g.lineTo(axisX, yTag); g.stroke();
             g.restore();
             var tagTxt = fmt(lastClose, 2);
             g.font = '9px sans-serif';
@@ -1628,68 +1774,95 @@
             g.textAlign = 'left';
             var tw = g.measureText(tagTxt).width;
             g.fillStyle = P.mark;
-            g.fillRect(axisX + 1, yP - 7, Math.min(padR - 2, tw + 8), 14);
+            g.fillRect(axisX + 1, yTag - 7, Math.min(padR - 2, tw + 8), 14);
             g.fillStyle = P.bg;
-            g.fillText(tagTxt, axisX + 5, yP + 3.5);
+            g.fillText(tagTxt, axisX + 5, yTag + 3.5);
             g.direction = 'inherit';
         }
 
-        /* ---- range levels, kept off the axis ---- */
+        /* ---- level boxes: one column, left of the tag lane, nudged apart ---- */
+        var st15 = crtTf === '15' ? todayStats() : null;
+        var lvls = [
+            { v: crh, text: 'CRH ' + fmt(crh, 2), color: P.line },
+            { v: crl, text: 'CRL ' + fmt(crl, 2), color: P.line }
+        ];
+        if (st15 && st15.pdh !== null) {
+            if (st15.pdh >= min && st15.pdh <= max) lvls.push({ v: st15.pdh, text: 'PDH ' + fmt(st15.pdh, 2), color: P.dim });
+            if (st15.pdl >= min && st15.pdl <= max) lvls.push({ v: st15.pdl, text: 'PDL ' + fmt(st15.pdl, 2), color: P.dim });
+        }
+        lvls.forEach(function (L) { L.y0 = yAt(L.v); });
+        lvls.sort(function (a, b) { return a.y0 - b.y0; });
+        var boxH = 15;
+        var stack = [];
+        lvls.forEach(function (L) {
+            var y = L.y0;
+            if (stack.length) {
+                var prevL = stack[stack.length - 1];
+                if (y < prevL.y + boxH) y = prevL.y + boxH;
+            }
+            stack.push({ v: L.v, text: L.text, color: L.color, y0: L.y0, y: y });
+        });
+        if (stack.length) {
+            var over = stack[stack.length - 1].y - (priceBot - 6);
+            if (over > 0) stack.forEach(function (L) { L.y -= over; });
+            var under = (padT + 6) - stack[0].y;
+            if (under > 0) stack.forEach(function (L) { L.y += under; });
+        }
+
         g.strokeStyle = P.line;
         g.lineWidth = 1;
         g.beginPath(); g.moveTo(padL, yCRH); g.lineTo(axisX, yCRH); g.stroke();
         g.beginPath(); g.moveTo(padL, yCRL); g.lineTo(axisX, yCRL); g.stroke();
+
         g.font = '8.5px sans-serif';
         g.direction = 'ltr';
         g.textAlign = 'right';
-        function levelChip(xRight, y, text, color) {
-            var tw2 = g.measureText(text).width;
-            var bx = xRight - tw2 - 6;
+        stack.forEach(function (L) {
+            if (Math.abs(L.y - L.y0) > 0.6) {
+                g.save();
+                g.strokeStyle = L.color;
+                g.globalAlpha = 0.6;
+                g.lineWidth = 1;
+                g.beginPath(); g.moveTo(axisX - 4, L.y); g.lineTo(axisX - 4, L.y0); g.stroke();
+                g.restore();
+            }
+            var tw2 = g.measureText(L.text).width;
+            var bx = axisX - 8 - tw2 - 6;
             g.fillStyle = P.bg;
-            g.globalAlpha = 0.92;
-            g.fillRect(bx, y - 7, tw2 + 6, 13);
+            g.globalAlpha = 0.94;
+            g.fillRect(bx, L.y - 7, tw2 + 8, 14);
             g.globalAlpha = 1;
-            g.strokeStyle = color;
+            g.strokeStyle = L.color;
             g.lineWidth = 1;
-            g.strokeRect(bx + 0.5, y - 6.5, tw2 + 5, 12);
-            g.fillStyle = color;
-            g.fillText(text, xRight - 3, y + 3);
-        }
-        levelChip(axisX - 4, yCRH, 'CRH ' + fmt(crh, 2), P.line);
-        levelChip(axisX - 4, yCRL, 'CRL ' + fmt(crl, 2), P.line);
+            g.strokeRect(bx + 0.5, L.y - 6.5, tw2 + 7, 13);
+            g.fillStyle = L.color;
+            g.fillText(L.text, axisX - 12, L.y + 3);
+        });
         g.direction = 'inherit';
 
-        /* previous-day high/low of the current day */
-        if (crtTf === '15') {
-            var st15 = todayStats();
-            if (st15 && st15.pdh !== null) {
-                [{ v: st15.pdh, name: 'PDH', sw: st15.sweptHigh }, { v: st15.pdl, name: 'PDL', sw: st15.sweptLow }].forEach(function (L) {
-                    if (L.v < min || L.v > max) return;
-                    var y = yAt(L.v);
-                    g.save();
-                    g.strokeStyle = P.dim;
-                    g.setLineDash([4, 3]);
-                    g.lineWidth = 1;
-                    g.beginPath(); g.moveTo(padL, y); g.lineTo(axisX, y); g.stroke();
-                    g.restore();
-                    g.font = '8px sans-serif';
-                    g.direction = 'ltr';
-                    levelChip(axisX - 4, y, L.name + ' ' + fmt(L.v, 2), P.dim);
-                    g.direction = 'inherit';
-                    if (L.sw) {
-                        for (var q = startIdx; q < endIdx; q++) {
-                            if (all[q].t === L.sw.t) {
-                                var sx2 = xAt(q - startIdx);
-                                g.fillStyle = P.mark;
-                                g.beginPath();
-                                g.arc(sx2, y, 2.6, 0, Math.PI * 2);
-                                g.fill();
-                                break;
-                            }
-                        }
+        /* dashed previous-day lines and their sweep dots */
+        if (st15 && st15.pdh !== null) {
+            [{ v: st15.pdh, sw: st15.sweptHigh }, { v: st15.pdl, sw: st15.sweptLow }].forEach(function (L) {
+                if (L.v < min || L.v > max) return;
+                var y = yAt(L.v);
+                g.save();
+                g.strokeStyle = P.dim;
+                g.setLineDash([4, 3]);
+                g.lineWidth = 1;
+                g.beginPath(); g.moveTo(padL, y); g.lineTo(axisX, y); g.stroke();
+                g.restore();
+                if (!L.sw) return;
+                for (var q = startIdx; q < endIdx; q++) {
+                    if (all[q].t === L.sw.t) {
+                        var sx2 = xAt(q - startIdx);
+                        g.fillStyle = P.mark;
+                        g.beginPath();
+                        g.arc(sx2, y, 2.6, 0, Math.PI * 2);
+                        g.fill();
+                        break;
                     }
-                });
-            }
+                }
+            });
         }
 
         /* ---- sweeps ---- */
