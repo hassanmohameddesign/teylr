@@ -1211,6 +1211,120 @@
             r.textContent = data.read;
             box.appendChild(r);
         }
+        function block(title, rows) {
+            if (!rows || !rows.length) return;
+            var h = document.createElement('p');
+            h.className = 'brief-sub';
+            h.textContent = title;
+            box.appendChild(h);
+            rows.forEach(function (x) { box.appendChild(x); });
+        }
+        function line(parts) {
+            var d = document.createElement('div');
+            d.className = 'brief-item';
+            parts.forEach(function (p, i) {
+                var sp = document.createElement('span');
+                if (i === 0 && p.t) sp.className = 'brief-time';
+                sp.textContent = p.t || p.x || '';
+                d.appendChild(sp);
+            });
+            return d;
+        }
+        if (data.priceNow) {
+            var pn = document.createElement('p');
+            pn.className = 'read-line';
+            pn.innerHTML = '<b>السعر دلوقتي:</b> <bdi dir="ltr">' + data.priceNow + '</bdi>';
+            box.appendChild(pn);
+        }
+        if (data.today || data.yesterday) {
+            var rowsT = [];
+            if (data.today) {
+                rowsT.push(line([{ t: 'النهاردة' }, { x: ' افتتاح ' + data.today.open + ' · أعلى ' + data.today.high + ' · أوطى ' + data.today.low + ' · المدى ' + data.today.range + ' نقطة' + (data.today.usualRange ? ' (المعتاد حوالي ' + data.today.usualRange + ')' : '') }]));
+            }
+            if (data.yesterday) {
+                rowsT.push(line([{ t: 'امبارح' }, { x: ' افتتاح ' + data.yesterday.open + ' · أعلى ' + data.yesterday.high + ' · أوطى ' + data.yesterday.low + ' · إغلاق ' + data.yesterday.close }]));
+            }
+            block('شمعة النهاردة وامبارح', rowsT);
+        }
+        block('الجلسات', (data.sessions || []).map(function (x) {
+            return line([{ t: x.time || '' }, { x: (x.title ? x.title + ': ' : '') + (x.note || '') }]);
+        }));
+        block('المحركات', (data.drivers || []).map(function (x) {
+            var d = document.createElement('div');
+            d.className = 'brief-item';
+            var sp = document.createElement('span');
+            sp.textContent = x.text || '';
+            d.appendChild(sp);
+            if (x.source) {
+                var a = document.createElement('a');
+                a.href = x.source;
+                a.target = '_blank';
+                a.rel = 'noopener';
+                a.textContent = ' المصدر';
+                a.style.color = 'var(--teal)';
+                d.appendChild(a);
+            }
+            return d;
+        }));
+        block('أحداث النهاردة', (data.events || []).map(function (x) {
+            return line([{ t: x.time || '' }, { x: x.text || '' }]);
+        }));
+        block('مستويات فوق', (data.levelsAbove || []).map(function (x) {
+            return line([{ t: x.price || '' }, { x: x.note ? ' ' + x.note : '' }]);
+        }));
+        block('مستويات تحت', (data.levelsBelow || []).map(function (x) {
+            return line([{ t: x.price || '' }, { x: x.note ? ' ' + x.note : '' }]);
+        }));
+    }
+    function renderAnalysts(a) {
+        var box = $('analystsBody');
+        if (!box) return;
+        box.innerHTML = '';
+        if (!a || !a.items || !a.items.length) {
+            box.innerHTML = '<p class="read-line">مفيش حد مكتوب عنه لسه. بيتحدث من brief.json.</p>';
+            return;
+        }
+        if (a.note) {
+            var n = document.createElement('p');
+            n.className = 'caption';
+            n.textContent = a.note;
+            box.appendChild(n);
+        }
+        a.items.forEach(function (it) {
+            var card = document.createElement('div');
+            card.className = 'analyst-card';
+            var top = document.createElement('div');
+            top.className = 'analyst-top';
+            var nm = document.createElement('b');
+            nm.textContent = it.name || '';
+            var dt = document.createElement('span');
+            dt.className = 'analyst-date';
+            dt.textContent = it.date || '';
+            top.appendChild(nm); top.appendChild(dt);
+            card.appendChild(top);
+            var sum = document.createElement('p');
+            sum.className = 'analyst-sum';
+            sum.textContent = it.summary || '';
+            card.appendChild(sum);
+            if (it.image && window.ANALYST_IMAGES && ANALYST_IMAGES[it.image]) {
+                var img = document.createElement('img');
+                img.className = 'analyst-img';
+                img.loading = 'lazy';
+                img.alt = 'شارت ' + (it.name || '');
+                img.src = ANALYST_IMAGES[it.image];
+                card.appendChild(img);
+            }
+            if (it.link) {
+                var a2 = document.createElement('a');
+                a2.className = 'analyst-link';
+                a2.href = it.link;
+                a2.target = '_blank';
+                a2.rel = 'noopener';
+                a2.textContent = 'البوست الأصلي على TradingView';
+                card.appendChild(a2);
+            }
+            box.appendChild(card);
+        });
     }
     function loadBrief() {
         fetch('./brief.json', { cache: 'no-store' }).then(function (r) {
@@ -1218,8 +1332,10 @@
             return r.json();
         }).then(function (data) {
             renderBrief(data);
+            renderAnalysts(data && data.analysts);
         }).catch(function () {
             renderBrief(null);
+            renderAnalysts(null);
         });
     }
     function cssVar(name) {
