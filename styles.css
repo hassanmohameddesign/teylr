@@ -603,3 +603,13 @@ body {
 .tp-v { font-size: 11.5px; line-height: 1.8; color: var(--ink-2); }
 .tp-v b { color: var(--ink); }
 .tp-note { font-size: 11px; color: var(--ink-3); line-height: 1.6; margin-top: 8px; }
+
+/* brief blocks */
+.brief-sub { font-size: 12px; font-weight: 600; margin: 10px 0 4px; }
+/* analyst cards */
+.analyst-card { border: 1px solid var(--hairline); border-radius: 12px; padding: 10px 12px; margin-top: 10px; background: var(--sand); }
+.analyst-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12.5px; }
+.analyst-date { font-size: 11px; color: var(--ink-3); }
+.analyst-sum { font-size: 12px; line-height: 1.75; color: var(--ink-2); margin: 6px 0; }
+.analyst-img { width: 100%; height: auto; border-radius: 8px; display: block; margin: 6px 0; border: 1px solid var(--hairline); }
+.analyst-link { font-size: 11.5px; color: var(--teal); text-decoration: none; }
