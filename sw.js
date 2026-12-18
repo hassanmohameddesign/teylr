@@ -1,10 +1,11 @@
 /* Teylr service worker: keeps the app shell on the device so it opens offline. */
-var CACHE = 'teylr-v18';
+var CACHE = 'teylr-v19';
 var ASSETS = [
     './',
     './index.html',
     './styles.css',
     './app.js',
+    './analysts.js',
     './manifest.webmanifest',
     './brief.json',
     './icon-192.png',
