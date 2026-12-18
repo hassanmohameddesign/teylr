@@ -870,3 +870,23 @@ body[data-view="trades"] .page { padding-bottom: calc(160px + env(safe-area-inse
 .an-watch-lv { font-size: 13px; line-height: 1.8; font-variant-numeric: tabular-nums; }
 .an-watch-mt { font-size: 11.5px; color: var(--ink-2); margin-top: 4px; }
 .an-watch-nt { margin: 6px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink); }
+
+#tvChart { height: calc(100dvh - 190px) !important; min-height: 420px; }
+#tvChart iframe { width: 100% !important; height: 100% !important; }
+
+/* حالة نموذج الدخول: أول سطر في خلاصة */
+.sum-verdict {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    margin: 0 0 10px;
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    background: var(--surface-2, rgba(255,255,255,0.03));
+}
+.sum-verdict.is-full { border-color: var(--teal); }
+.sv-k { font-size: 11px; letter-spacing: 0.04em; color: var(--ink-2); font-weight: 700; }
+.sv-v { font-size: 16px; line-height: 1.5; font-weight: 700; }
+.sum-verdict.is-full .sv-v { color: var(--teal); }
+.sv-n { font-size: 11.5px; line-height: 1.7; color: var(--ink-2); }
