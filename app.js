@@ -113,6 +113,7 @@
                     if (data.theme === 'light' || data.theme === 'dark' || data.theme === 'auto') store.theme = data.theme;
                     if (data.today && typeof data.today === 'object') store.today = data.today;
                     if (data.alert && typeof data.alert === 'object') store.alert = data.alert;
+                    if (Array.isArray(data.trades)) store.trades = data.trades;
                 }
             }
             setSave('saved');
@@ -1225,6 +1226,15 @@
         return parseInt(parts[2], 10) + ' ' + (M[mi] || '');
     }
 
+    function majorityLine(nUp, nDown, nWait, total) {
+        var top = Math.max(nUp, nDown, nWait);
+        var tied = (nUp === top ? 1 : 0) + (nDown === top ? 1 : 0) + (nWait === top ? 1 : 0);
+        if (tied > 1) return 'مفيش أغلبية واضحة: ' + nUp + ' صاعد و' + nDown + ' هابط و' + nWait + ' مستني، من ' + total + '.';
+        if (top === nUp) return 'الأغلبية في اللي منشور: ' + nUp + ' من ' + total + ' شايفين صاعد.';
+        if (top === nDown) return 'الأغلبية في اللي منشور: ' + nDown + ' من ' + total + ' شايفين هابط.';
+        return 'الأغلبية في اللي منشور: ' + nWait + ' من ' + total + ' مستنيين.';
+    }
+
     function renderAnalysts(a) {
         var box = $('analystsBody');
         if (!box) return;
@@ -1263,6 +1273,7 @@
                 '<span class="an-seg is-wait" style="width:' + pct(nWait) + '%"></span>' +
                 '<span class="an-seg is-down" style="width:' + pct(nDown) + '%"></span>' +
             '</div>' +
+            '<p class="an-major">' + majorityLine(nUp, nDown, nWait, total) + '</p>' +
             '<p class="an-tally-note">ده عدّ لتحليلات منشورة بأسماء أصحابها. مش احتمال ولا نسبة نجاح، ومش ترتيب ولا ترجيح.</p>';
         box.appendChild(tally);
 
@@ -2263,7 +2274,172 @@
         renderTodayPanel();
         renderConditionsPanel();
         renderScenario();
+        renderTrades();
         if (briefData) renderBrief(briefData);
+    }
+
+    /* ---------- trades dashboard ---------- */
+    var trDir = 'buy';
+
+    function tradesList() {
+        if (!Array.isArray(store.trades)) store.trades = [];
+        return store.trades;
+    }
+    function equityNow() {
+        var base = initialNum();
+        store.rows.forEach(function (r) { if (r.kind === 'trade') base += (Number(r.result) || 0); });
+        return base;
+    }
+    function livePrice() {
+        var st = todayStats();
+        return st ? st.price : null;
+    }
+    function tradeCalc(t, price) {
+        var dir = t.dir === 'sell' ? -1 : 1;
+        var pts = (price - t.entry) * dir;
+        var riskPts = Math.abs(t.entry - t.stop);
+        return {
+            pts: pts,
+            money: pts * CONTRACT_OZ * t.lots,
+            toStop: Math.abs(price - t.stop),
+            toTarget: Math.abs(t.target - price),
+            riskPts: riskPts,
+            riskMoney: riskPts * CONTRACT_OZ * t.lots,
+            r: riskPts > 0 ? pts / riskPts : null
+        };
+    }
+    function ptsTxt(v) { return (v >= 0 ? '+' : '−') + fmt(Math.abs(v), 2); }
+    function moneySigned(v) { return (v >= 0 ? '+$' : '−$') + fmt(Math.abs(v), 2); }
+
+    function renderTrades() {
+        var openBox = $('trOpen'), closedBox = $('trClosed'), strip = $('trStrip');
+        if (!openBox || !closedBox || !strip) return;
+        var list = tradesList();
+        var open = list.filter(function (t) { return !t.closedAt; });
+        var closed = list.filter(function (t) { return t.closedAt; });
+        var price = livePrice();
+
+        var openRisk = 0, openPts = 0, openMoney = 0;
+        open.forEach(function (t) {
+            var c = tradeCalc(t, price === null ? t.entry : price);
+            openRisk += c.riskMoney;
+            openPts += c.pts;
+            openMoney += c.money;
+        });
+        var eq = equityNow();
+        var riskPct = eq > 0 ? (openRisk / eq * 100) : 0;
+        var closedPts = 0, wins = 0, losses = 0;
+        closed.forEach(function (t) {
+            var pts = (t.exit - t.entry) * (t.dir === 'sell' ? -1 : 1);
+            closedPts += pts;
+            if (pts > 0) wins++;
+            else if (pts < 0) losses++;
+        });
+
+        strip.innerHTML =
+            '<div class="tr-stat"><b>' + open.length + '</b><span>صفقة مفتوحة</span></div>' +
+            '<div class="tr-stat"><b>' + fmt(riskPct, 1) + '%</b><span>مخاطرة مفتوحة من الحساب</span></div>' +
+            '<div class="tr-stat"><b><bdi dir="ltr">' + ptsTxt(closedPts) + '</bdi></b><span>صافي نقط المقفول</span></div>' +
+            '<div class="tr-stat"><b><bdi dir="ltr">' + wins + ' / ' + losses + '</bdi></b><span>كسبان / خسران (مقفول)</span></div>';
+
+        if (!open.length) {
+            openBox.innerHTML = '<p class="tr-empty">مفيش صفقات مفتوحة. سجّل صفقة من الفورم فوق.</p>';
+        } else {
+            var html = '';
+            open.forEach(function (t) {
+                var c = tradeCalc(t, price === null ? t.entry : price);
+                html += '<div class="tr-row ' + (t.dir === 'sell' ? 'is-sell' : 'is-buy') + '">' +
+                    '<div class="tr-head"><b>' + (t.sym || 'XAUUSD') + ' · ' + (t.dir === 'sell' ? 'بيع' : 'شراء') + '</b>' +
+                    '<span class="tr-pnl ' + (c.money >= 0 ? 'is-up' : 'is-down') + '"><bdi dir="ltr">' + ptsTxt(c.pts) + '</bdi> نقطة · <bdi dir="ltr">' + moneySigned(c.money) + '</bdi></span></div>' +
+                    '<div class="tr-meta">دخول <bdi dir="ltr">' + fmt(t.entry, 2) + '</bdi> · وقف <bdi dir="ltr">' + fmt(t.stop, 2) + '</bdi> · هدف <bdi dir="ltr">' + fmt(t.target, 2) + '</bdi> · اللوت <bdi dir="ltr">' + fmt(t.lots, 2) + '</bdi></div>' +
+                    '<div class="tr-meta">السعر دلوقتي <bdi dir="ltr">' + (price === null ? '—' : fmt(price, 2)) + '</bdi> · للوقف <bdi dir="ltr">' + fmt(c.toStop, 2) + '</bdi> نقطة · للهدف <bdi dir="ltr">' + fmt(c.toTarget, 2) + '</bdi> نقطة · R <bdi dir="ltr">' + (c.r === null ? '—' : fmt(c.r, 2)) + '</bdi></div>' +
+                    '<div class="tr-meta">مخاطرة الصفقة لو ضرب الوقف <bdi dir="ltr">$' + fmt(c.riskMoney, 2) + '</bdi></div>' +
+                    '<div class="tr-actions"><button type="button" class="btn ghost small" data-close="' + t.id + '">اقفل عند السعر الحالي</button></div>' +
+                    '</div>';
+            });
+            openBox.innerHTML = html;
+        }
+
+        if (!closed.length) {
+            closedBox.innerHTML = '<p class="tr-empty">مفيش صفقات مقفولة لسه.</p>';
+        } else {
+            var ch = '';
+            closed.slice().reverse().forEach(function (t) {
+                var pts = (t.exit - t.entry) * (t.dir === 'sell' ? -1 : 1);
+                var money = pts * CONTRACT_OZ * t.lots;
+                ch += '<div class="tr-row ' + (t.dir === 'sell' ? 'is-sell' : 'is-buy') + '">' +
+                    '<div class="tr-head"><b>' + (t.sym || 'XAUUSD') + ' · ' + (t.dir === 'sell' ? 'بيع' : 'شراء') + '</b>' +
+                    '<span class="tr-pnl ' + (money >= 0 ? 'is-up' : 'is-down') + '"><bdi dir="ltr">' + ptsTxt(pts) + '</bdi> نقطة · <bdi dir="ltr">' + moneySigned(money) + '</bdi></span></div>' +
+                    '<div class="tr-meta">دخول <bdi dir="ltr">' + fmt(t.entry, 2) + '</bdi> · خروج <bdi dir="ltr">' + fmt(t.exit, 2) + '</bdi> · اللوت <bdi dir="ltr">' + fmt(t.lots, 2) + '</bdi> · ' + (t.closedAt ? radarTime(Math.round(t.closedAt / 1000)) : '') + '</div>' +
+                    '<div class="tr-actions"><button type="button" class="btn ghost small" data-del="' + t.id + '">امسح</button></div>' +
+                    '</div>';
+            });
+            closedBox.innerHTML = ch;
+        }
+    }
+
+    function addTrade() {
+        var state = $('trAddState');
+        var entry = num($('trEntry').value), stop = num($('trStop').value), target = num($('trTarget').value), lots = num($('trLots').value);
+        if (!isFinite(entry) || !isFinite(stop) || !isFinite(target) || !isFinite(lots) || entry <= 0 || stop <= 0 || target <= 0 || lots <= 0) {
+            if (state) state.textContent = 'اكتب الأربع أرقام كلهم.';
+            return;
+        }
+        if (trDir === 'buy' && !(stop < entry && target > entry)) {
+            if (state) state.textContent = 'في الشراء: الوقف تحت الدخول والهدف فوقه.';
+            return;
+        }
+        if (trDir === 'sell' && !(stop > entry && target < entry)) {
+            if (state) state.textContent = 'في البيع: الوقف فوق الدخول والهدف تحته.';
+            return;
+        }
+        tradesList().push({
+            id: uid(),
+            sym: ($('trSym') && $('trSym').value) || 'XAUUSD',
+            dir: trDir,
+            entry: entry, stop: stop, target: target, lots: lots,
+            openedAt: Date.now()
+        });
+        save();
+        $('trEntry').value = ''; $('trStop').value = ''; $('trTarget').value = ''; $('trLots').value = '';
+        if (state) state.textContent = 'اتضافت.';
+        renderTrades();
+    }
+
+    function closeTrade(id) {
+        var price = livePrice();
+        if (price === null) return;
+        tradesList().forEach(function (t) {
+            if (t.id === id && !t.closedAt) {
+                t.exit = price;
+                t.closedAt = Date.now();
+            }
+        });
+        save();
+        renderTrades();
+    }
+
+    function deleteTrade(id) {
+        store.trades = tradesList().filter(function (t) { return t.id !== id; });
+        save();
+        renderTrades();
+    }
+
+    /* ---------- views ---------- */
+    var VIEWS = { home: 'viewHome', trades: 'viewTrades', analysts: 'viewAnalysts' };
+
+    function showView(v) {
+        if (!VIEWS[v]) v = 'home';
+        Object.keys(VIEWS).forEach(function (k) {
+            var el = $(VIEWS[k]);
+            if (el) el.hidden = (k !== v);
+        });
+        [].forEach.call(document.querySelectorAll('.nav-btn'), function (b) {
+            b.classList.toggle('is-on', b.getAttribute('data-view') === v);
+        });
+        try { localStorage.setItem('teylr.view', v); } catch (e) {}
+        if (v === 'trades') renderTrades();
+        window.scrollTo(0, 0);
     }
 
     /* ---------- review text ---------- */
@@ -2594,6 +2770,39 @@
             if (bar) bar.hidden = true;
         });
 
+        var nav = $('appNav');
+        if (nav) {
+            nav.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-view]');
+                if (!b) return;
+                showView(b.getAttribute('data-view'));
+            });
+        }
+        var trDirRow = $('trDirRow');
+        if (trDirRow) {
+            trDirRow.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-trdir]');
+                if (!b) return;
+                trDir = b.getAttribute('data-trdir');
+                [].forEach.call(trDirRow.querySelectorAll('.chip'), function (c) {
+                    c.classList.toggle('is-on', c === b);
+                });
+            });
+        }
+        if ($('trAdd')) $('trAdd').addEventListener('click', addTrade);
+        if ($('trOpen')) {
+            $('trOpen').addEventListener('click', function (e) {
+                var b = e.target.closest('[data-close]');
+                if (b) closeTrade(b.getAttribute('data-close'));
+            });
+        }
+        if ($('trClosed')) {
+            $('trClosed').addEventListener('click', function (e) {
+                var b = e.target.closest('[data-del]');
+                if (b) deleteTrade(b.getAttribute('data-del'));
+            });
+        }
+
         var zin = $('zoomIn'), zout = $('zoomOut');
         if (zin) zin.addEventListener('click', function () { zoomBy(0.75); });
         if (zout) zout.addEventListener('click', function () { zoomBy(1.33); });
@@ -2625,6 +2834,10 @@
     renderStats();
     renderAlert();
     loadRadar();
+    renderTrades();
+    var startView = 'home';
+    try { startView = localStorage.getItem('teylr.view') || 'home'; } catch (e) {}
+    showView(startView);
 
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
