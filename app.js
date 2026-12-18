@@ -74,7 +74,15 @@
     function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
     /* ---------- state ---------- */
-    var store = { initial: '6000', rows: [], plan: [false, false, false, false, false, false, false], defaults: { dir: 'buy', riskPct: '1' } };
+    var store = {
+        initial: '6000',
+        rows: [],
+        plan: [false, false, false, false, false, false, false],
+        defaults: { dir: 'buy', riskPct: '1' },
+        theme: 'auto',
+        today: null,
+        alert: null
+    };
 
     var ui = {
         entry: '', stop: '', target: '',
@@ -102,6 +110,9 @@
                         if (data.defaults.dir === 'sell' || data.defaults.dir === 'buy') store.defaults.dir = data.defaults.dir;
                         if (typeof data.defaults.riskPct === 'string') store.defaults.riskPct = data.defaults.riskPct;
                     }
+                    if (data.theme === 'light' || data.theme === 'dark' || data.theme === 'auto') store.theme = data.theme;
+                    if (data.today && typeof data.today === 'object') store.today = data.today;
+                    if (data.alert && typeof data.alert === 'object') store.alert = data.alert;
                 }
             }
             setSave('saved');
@@ -117,6 +128,174 @@
         } catch (e) {
             setSave('failed');
         }
+    }
+
+
+    /* ---------- theme ---------- */
+    function systemDark() {
+        return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    }
+    function currentTheme() {
+        if (store.theme === 'light' || store.theme === 'dark') return store.theme;
+        return systemDark() ? 'dark' : 'light';
+    }
+    function chartTheme() { return currentTheme() === 'dark' ? 'dark' : 'light'; }
+    function applyTheme() {
+        var t = currentTheme();
+        document.documentElement.setAttribute('data-theme', t);
+        var btn = $('themeBtn');
+        if (btn) {
+            btn.textContent = t === 'dark' ? '☀' : '☾';
+            btn.setAttribute('aria-label', t === 'dark' ? 'بدّل للوضع النهاري' : 'بدّل للوضع الليلي');
+        }
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', t === 'dark' ? '#1b1716' : '#ffffff');
+    }
+
+    /* ---------- today plan ---------- */
+    function todayKey() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function ensureToday() {
+        if (!store.today || store.today.date !== todayKey() || !Array.isArray(store.today.levels)) {
+            store.today = { date: todayKey(), bias: 'none', levels: ['', '', ''], note: '' };
+        }
+    }
+    function renderToday() {
+        ensureToday();
+        var el = $('todayDate');
+        if (!el) return;
+        try {
+            el.textContent = new Date().toLocaleDateString('ar-EG', { day: '2-digit', month: 'long' });
+        } catch (e) { el.textContent = store.today.date; }
+        [].forEach.call($('todayBiasRow').querySelectorAll('.chip'), function (chip) {
+            chip.classList.toggle('is-on', chip.getAttribute('data-bias') === store.today.bias);
+        });
+        [1, 2, 3].forEach(function (i) {
+            var input = $('todayLevel' + i);
+            if (input && document.activeElement !== input) input.value = store.today.levels[i - 1] || '';
+        });
+        var note = $('todayNote');
+        if (note && document.activeElement !== note) note.value = store.today.note || '';
+    }
+
+    /* ---------- price alert ---------- */
+    function alertState() {
+        if (!store.alert || typeof store.alert !== 'object') {
+            store.alert = { level: '', dir: 'above', active: false, hitAt: 0, symbol: 'XAUUSD' };
+        }
+        if (store.alert.dir !== 'above' && store.alert.dir !== 'below') store.alert.dir = 'above';
+        if (!store.alert.symbol || !SYMBOLS[store.alert.symbol]) store.alert.symbol = 'XAUUSD';
+        return store.alert;
+    }
+    function renderAlert() {
+        var a = alertState();
+        var input = $('alertLevel');
+        if (input && document.activeElement !== input) input.value = a.level || '';
+        [].forEach.call($('alertDirRow').querySelectorAll('.chip'), function (chip) {
+            chip.classList.toggle('is-on', chip.getAttribute('data-alertdir') === a.dir);
+        });
+        [].forEach.call($('alertSymRow').querySelectorAll('.chip'), function (chip) {
+            chip.classList.toggle('is-on', chip.getAttribute('data-sym') === a.symbol);
+        });
+        var status = $('alertStatus');
+        if (status) {
+            status.innerHTML = '';
+            if (a.hitAt) {
+                status.appendChild(callout('التنبيه اتحقق', a.symbol + ' وصل ' + fmt(num(a.level), 2) + ' ' + (a.dir === 'above' ? 'أو فوقه' : 'أو تحته') + ' — ' + radarTime(a.hitAt / 1000), 'warning'));
+            } else if (a.active && num(a.level) > 0) {
+                var p = document.createElement('p');
+                p.className = 'caption';
+                p.textContent = 'مستني ' + a.symbol + ' يبقى ' + (a.dir === 'above' ? 'فوق' : 'تحت') + ' ' + fmt(num(a.level), 2) + '، وبيتأكد مع كل تحديث للشموع.';
+                status.appendChild(p);
+            }
+        }
+        var banner = $('alertBanner');
+        if (banner) {
+            if (a.hitAt) {
+                banner.innerHTML = '';
+                var b = document.createElement('b');
+                b.textContent = 'تنبيه السعر اتحقق';
+                var t = document.createElement('span');
+                t.textContent = a.symbol + ' عدّى ' + fmt(num(a.level), 2) + ' (' + (a.dir === 'above' ? 'فوق' : 'تحت') + ').';
+                banner.appendChild(b);
+                banner.appendChild(t);
+                banner.hidden = false;
+            } else {
+                banner.hidden = true;
+            }
+        }
+    }
+    function evaluateAlert(a, bars) {
+        if (!bars || !bars.length) return;
+        var level = num(a.level);
+        if (!(level > 0)) return;
+        var last = bars[bars.length - 1];
+        var hit = a.dir === 'above' ? last.c >= level : last.c <= level;
+        if (hit) {
+            a.active = false;
+            a.hitAt = Date.now();
+            save();
+        }
+        renderAlert();
+    }
+    function checkAlert(bars) {
+        var a = alertState();
+        if (!a.active) return;
+        if (a.symbol === 'XAUUSD') { evaluateAlert(a, bars); return; }
+        renderAlert();
+        radarFetchSymbol(a.symbol, '15m', '5d').then(function (bars2) {
+            evaluateAlert(a, bars2);
+        }).catch(function () { /* keep waiting quietly */ });
+    }
+
+    /* ---------- stats ---------- */
+    function logStats() {
+        var trades = store.rows.filter(function (r) { return r.kind === 'trade'; });
+        var wins = trades.filter(function (r) { return Number(r.result) > 0; });
+        var losses = trades.filter(function (r) { return Number(r.result) < 0; });
+        var decided = wins.length + losses.length;
+        var sum = function (arr) { return arr.reduce(function (t, r) { return t + Math.abs(Number(r.result) || 0); }, 0); };
+        var rrs = [];
+        trades.forEach(function (r) {
+            var e = num(r.entry), st = num(r.stop), tg = num(r.target);
+            if (e > 0 && st > 0 && tg > 0) {
+                var risk = Math.abs(e - st), reward = Math.abs(tg - e);
+                if (risk > 0) rrs.push(reward / risk);
+            }
+        });
+        var byDay = {};
+        trades.forEach(function (r) {
+            var k = (r.date && r.date.trim()) ? r.date.trim() : 'بدون تاريخ';
+            byDay[k] = (byDay[k] || 0) + (Number(r.result) || 0);
+        });
+        var best = null, worst = null;
+        Object.keys(byDay).forEach(function (k) {
+            if (best === null || byDay[k] > byDay[best]) best = k;
+            if (worst === null || byDay[k] < byDay[worst]) worst = k;
+        });
+        var streak = 0, streakSign = 0;
+        for (var i = trades.length - 1; i >= 0; i--) {
+            var v = Number(trades[i].result) || 0;
+            if (v === 0) continue;
+            var sign = v > 0 ? 1 : -1;
+            if (streakSign === 0) { streakSign = sign; streak = 1; }
+            else if (sign === streakSign) streak++;
+            else break;
+        }
+        return {
+            trades: trades.length,
+            wins: wins.length,
+            losses: losses.length,
+            winRate: decided ? (wins.length / decided) * 100 : 0,
+            avgWin: wins.length ? sum(wins) / wins.length : 0,
+            avgLoss: losses.length ? sum(losses) / losses.length : 0,
+            avgRR: rrs.length ? rrs.reduce(function (a, b) { return a + b; }, 0) / rrs.length : 0,
+            bestDay: best, bestValue: best ? byDay[best] : 0,
+            worstDay: worst, worstValue: worst ? byDay[worst] : 0,
+            streak: streak, streakSign: streakSign
+        };
     }
 
     /* ---------- account maths ---------- */
@@ -233,6 +412,64 @@
         list.appendChild(row('نمو الحساب', fmt(growth, 2) + '%'));
         list.appendChild(row('باقي لهدف الـ5 بالميّة', toFive > 0 ? money(toFive) : 'وصلت · اطلب المكافأة', 'is-teal'));
         list.appendChild(row('مكافأتك عند 70 بالميّة', money(reward)));
+        renderBars(initial, profit, acc);
+    }
+
+    function barItem(label, valueText, pct, red) {
+        var wrap = document.createElement('div');
+        wrap.className = 'bar-item';
+        var head = document.createElement('div');
+        head.className = 'bar-head';
+        var b = document.createElement('b');
+        b.textContent = label;
+        var v = document.createElement('span');
+        v.dir = 'ltr';
+        v.textContent = valueText;
+        head.appendChild(b); head.appendChild(v);
+        var track = document.createElement('div');
+        track.className = 'bar-track';
+        var fill = document.createElement('div');
+        fill.className = 'bar-fill' + (red ? ' is-red' : '');
+        fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+        track.appendChild(fill);
+        wrap.appendChild(head); wrap.appendChild(track);
+        return wrap;
+    }
+
+    function renderBars(initial, profit, acc) {
+        var box = $('accountBars');
+        if (!box) return;
+        box.innerHTML = '';
+        if (!(initial > 0)) return;
+        var fiveTarget = initial * 0.05;
+        var growthPct = fiveTarget > 0 ? (profit / fiveTarget) * 100 : 0;
+        var fullBuffer = initial * MLL_PCT;
+        var roomPct = fullBuffer > 0 ? (acc.room / fullBuffer) * 100 : 0;
+        box.appendChild(barItem('نحو هدف الـ5 بالميّة', fmt(growthPct, 0) + '% من ' + money(fiveTarget), growthPct, false));
+        box.appendChild(barItem('فاضل من الحد المتحرك', fmt(roomPct, 0) + '% · ' + money(acc.room), roomPct, roomPct <= 25));
+    }
+
+    function renderStats() {
+        var box = $('statsBody');
+        if (!box) return;
+        var s2 = logStats();
+        box.innerHTML = '';
+        if (!s2.trades) {
+            box.appendChild(callout('لسه مفيش صفقات', 'سجّل صفقاتك تحت، والإحصائيات هتتحسب منها لوحدها.', 'warning'));
+            return;
+        }
+        var grid = document.createElement('div');
+        grid.className = 'stats';
+        grid.appendChild(stat('عدد الصفقات', String(s2.trades), 'الصفقات المسجلة، بدون السحوبات'));
+        grid.appendChild(stat('كسبانة / خسرانة', s2.wins + ' / ' + s2.losses));
+        grid.appendChild(stat('نسبة الكسبانة', fmt(s2.winRate, 0) + '%', 'من الصفقات اللي نتيجتها مش صفر'));
+        grid.appendChild(stat('متوسط الربح', money(s2.avgWin), 'للصفقات الكسبانة بس'));
+        grid.appendChild(stat('متوسط الخسارة', money(s2.avgLoss), 'للصفقات الخسرانة بس'));
+        grid.appendChild(stat('متوسط العائد للمخاطرة', s2.avgRR ? '1 : ' + fmt(s2.avgRR, 2) : '—', 'من الدخول والوقف والهدف المسجلين'));
+        grid.appendChild(stat('أحسن يوم', s2.bestDay ? money(s2.bestValue) : '—', s2.bestDay || ''));
+        grid.appendChild(stat('أوحش يوم', s2.worstDay ? money(s2.worstValue) : '—', s2.worstDay || '', { bad: s2.worstValue < 0 }));
+        grid.appendChild(stat('السلسلة الحالية', s2.streak ? String(s2.streak) : '—', s2.streak ? (s2.streakSign > 0 ? 'صفقات كسبانة ورا بعض' : 'صفقات خسرانة ورا بعض') : ''));
+        box.appendChild(grid);
     }
 
     function renderCalc() {
@@ -356,6 +593,17 @@
             meta2.textContent = 'الرصيد بعدها ' + money(entry.equity) + ' · فاضل للحد ' + money(entry.room);
             wrap.appendChild(meta2);
 
+            var noteInput = document.createElement('input');
+            noteInput.type = 'text';
+            noteInput.className = 'input note-input';
+            noteInput.placeholder = 'ملاحظة على الصفقة';
+            noteInput.value = r.note || '';
+            noteInput.addEventListener('change', function () {
+                r.note = noteInput.value.trim();
+                save();
+            });
+            wrap.appendChild(noteInput);
+
             var del = document.createElement('button');
             del.type = 'button';
             del.className = 'log-remove';
@@ -429,6 +677,49 @@
         renderCalc();
         renderPlan();
         renderLog();
+        renderStats();
+        renderAlert();
+    }
+
+    /* ---------- watchlist ---------- */
+    function mountWatchlist() {
+        var host = $('watchWidget');
+        if (!host) return;
+        var fallback = $('watchFallback');
+        var embed = 'https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
+        var cfg = {
+            symbols: [
+                { proName: 'TVC:GOLD', title: 'XAUUSD' },
+                { proName: 'OANDA:EURUSD', title: 'EURUSD' },
+                { proName: 'OANDA:GBPUSD', title: 'GBPUSD' },
+                { proName: 'OANDA:USDJPY', title: 'USDJPY' }
+            ],
+            showSymbolLogo: false,
+            isTransparent: true,
+            displayMode: 'compact',
+            colorTheme: chartTheme(),
+            locale: 'en'
+        };
+        host.innerHTML = '';
+        if (fallback) fallback.hidden = true;
+        var wrap = document.createElement('div');
+        wrap.className = 'tradingview-widget-container';
+        var inner = document.createElement('div');
+        inner.className = 'tradingview-widget-container__widget';
+        wrap.appendChild(inner);
+        var script = document.createElement('script');
+        script.type = 'text/javascript';
+        script.async = true;
+        script.src = embed;
+        script.textContent = JSON.stringify(cfg);
+        wrap.appendChild(script);
+        host.appendChild(wrap);
+        window.setTimeout(function () {
+            if (!host.querySelector('iframe') && fallback) {
+                fallback.hidden = false;
+                host.hidden = true;
+            }
+        }, 9000);
     }
 
     /* ---------- chart ---------- */
@@ -458,16 +749,16 @@
             symbol: 'OANDA:XAUUSD',
             interval: String(interval),
             timezone: 'Africa/Cairo',
-            theme: 'light',
+            theme: chartTheme(),
             style: '1',
             locale: 'en',
-            toolbar_bg: '#f6f2ef',
+            toolbar_bg: chartTheme() === 'dark' ? '#1b1716' : '#f6f2ef',
             enable_publishing: false,
             withdateranges: true,
             hide_side_toolbar: false,
             allow_symbol_change: true,
             details: false,
-            studies: ['STD;Volume', 'STD;VPVR']
+            studies: ['STD;Volume', 'STD;VPVR', 'STD;MACD']
         });
         window.setTimeout(function () {
             if (!host.querySelector('iframe')) showChartOffline(true);
@@ -506,6 +797,7 @@
     var RADAR_CACHE_KEY = 'teylr.candles.v1';
     var RADAR_SRC = 'https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/GC%3DF';
     var RADAR_FRESH_MS = 5 * 60 * 1000;
+    var SYMBOLS = { XAUUSD: 'GC=F', EURUSD: 'EURUSD=X', GBPUSD: 'GBPUSD=X', USDJPY: 'USDJPY=X' };
     var radarBusy = false;
     var radarState = { error: null };
 
@@ -537,6 +829,15 @@
             out.push({ t: res.timestamp[k], o: o, h: h, l: l, c: c });
         }
         return out;
+    }
+    function radarFetchSymbol(sym, interval, range) {
+        var yahoo = SYMBOLS[sym] || SYMBOLS.XAUUSD;
+        var base = 'https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(yahoo);
+        return fetch(base + '?interval=' + interval + '&range=' + range, { cache: 'no-store' })
+            .then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.text();
+            }).then(parseChart);
     }
     function radarFetch(interval, range) {
         var url = RADAR_SRC + '?interval=' + interval + '&range=' + range;
@@ -707,6 +1008,7 @@
             radarWriteCache({ fetchedAt: Date.now(), bars15: bars15, bars4: bars4 });
             radarBusy = false;
             renderRadar();
+            checkAlert(bars15);
         }).catch(function (e) {
             radarBusy = false;
             radarState.error = 'جربت أجيب الشموع ومعرفتش (' + (e && e.message ? e.message : 'خطأ') + ').';
@@ -865,7 +1167,8 @@
                     note.appendChild(callout('ناقص', 'اكتب النتيجة بالدولار. ربح موجب وخسارة سالبة.', 'warning'));
                     return;
                 }
-                store.rows.push({ id: uid(), date: date, kind: 'trade', dir: ui.rowDir, entry: entry, stop: stop, target: target, result: result });
+                store.rows.push({ id: uid(), date: date, kind: 'trade', dir: ui.rowDir, entry: entry, stop: stop, target: target, result: result, note: ($('rowNote') ? $('rowNote').value.trim() : '') });
+                if ($('rowNote')) $('rowNote').value = '';
                 $('rowEntry').value = '';
                 $('rowStop').value = '';
                 $('rowTarget').value = '';
@@ -893,6 +1196,93 @@
             store.plan = STEPS.map(function () { return false; });
             save();
             renderPlan();
+        });
+
+        /* theme */
+        $('themeBtn').addEventListener('click', function () {
+            store.theme = currentTheme() === 'dark' ? 'light' : 'dark';
+            save();
+            applyTheme();
+            mountChart(chartInterval);
+            mountWatchlist();
+        });
+        if (window.matchMedia) {
+            var mq = window.matchMedia('(prefers-color-scheme: dark)');
+            var onScheme = function () {
+                if (store.theme === 'auto') {
+                    applyTheme();
+                    mountChart(chartInterval);
+                    mountWatchlist();
+                }
+            };
+            if (mq.addEventListener) mq.addEventListener('change', onScheme);
+            else if (mq.addListener) mq.addListener(onScheme);
+        }
+
+        /* today */
+        $('todayBiasRow').addEventListener('click', function (e) {
+            var b = e.target.closest('[data-bias]');
+            if (!b) return;
+            ensureToday();
+            store.today.bias = b.getAttribute('data-bias');
+            save();
+            renderToday();
+        });
+        [1, 2, 3].forEach(function (i) {
+            $('todayLevel' + i).addEventListener('input', function (e) {
+                ensureToday();
+                store.today.levels[i - 1] = e.target.value;
+                save();
+            });
+        });
+        $('todayNote').addEventListener('input', function (e) {
+            ensureToday();
+            store.today.note = e.target.value;
+            save();
+        });
+
+        /* price alert */
+        $('alertDirRow').addEventListener('click', function (e) {
+            var b = e.target.closest('[data-alertdir]');
+            if (!b) return;
+            alertState().dir = b.getAttribute('data-alertdir');
+            save();
+            renderAlert();
+        });
+        $('alertSymRow').addEventListener('click', function (e) {
+            var b = e.target.closest('[data-sym]');
+            if (!b) return;
+            alertState().symbol = b.getAttribute('data-sym');
+            save();
+            renderAlert();
+        });
+        $('alertSave').addEventListener('click', function () {
+            var a = alertState();
+            var level = num($('alertLevel').value);
+            if (!(level > 0)) {
+                $('alertStatus').innerHTML = '';
+                $('alertStatus').appendChild(callout('ناقص', 'اكتب مستوى سعري الأول.', 'warning'));
+                return;
+            }
+            a.level = String(level);
+            a.active = true;
+            a.hitAt = 0;
+            save();
+            renderAlert();
+            var cache = radarReadCache();
+            if (a.symbol === 'XAUUSD' && cache && cache.bars15) {
+                checkAlert(cache.bars15);
+            } else {
+                checkAlert(null);
+            }
+        });
+        $('alertClear').addEventListener('click', function () {
+            var a = alertState();
+            a.active = false;
+            a.hitAt = 0;
+            a.level = '';
+            save();
+            renderAlert();
         });
 
         /* install */
@@ -936,6 +1326,8 @@
 
     /* ---------- boot ---------- */
     load();
+    applyTheme();
+    ensureToday();
     renderStatic();
     $('initial').value = store.initial;
     $('riskPct').value = store.defaults.riskPct;
@@ -945,8 +1337,12 @@
     wire();
     renderAll();
     renderRadar();
+    renderToday();
+    renderStats();
+    renderAlert();
     loadRadar();
     mountChart();
+    mountWatchlist();
 
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
