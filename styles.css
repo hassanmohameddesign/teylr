@@ -568,6 +568,17 @@ body[data-view="analysts"] .dock { display: none; }
 .cond-note { font-size: 11px; color: var(--ink-3); line-height: 1.6; margin-top: 8px; }
 
 /* today panel above the chart timeframe buttons */
+/* ---------- live spot vs futures ---------- */
+.spot-panel { margin: 10px 0 0; border: 1px solid var(--hairline); border-radius: 12px; background: var(--page); padding: 10px 12px; font-variant-numeric: tabular-nums; }
+.spot-row { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; }
+.spot-row + .spot-row { border-top: 1px solid var(--hairline); }
+.spot-k { font-size: 10.5px; letter-spacing: 0.06em; color: var(--ink-3); font-weight: 600; min-width: 74px; }
+.spot-v { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+.spot-row.is-spot .spot-v { color: var(--teal); }
+.spot-t { margin-inline-start: auto; font-size: 10.5px; color: var(--ink-3); }
+.spot-basis { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hairline); font-size: 11.5px; color: var(--ink-2); }
+.spot-note { color: var(--ink-3); }
+
 .today-panel { border: 1px solid var(--hairline); border-radius: 12px; padding: 10px 12px; background: var(--sand); margin-bottom: 10px; }
 .tp-head { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
 .tp-sub { font-weight: 400; color: var(--ink-3); font-size: 11px; }
