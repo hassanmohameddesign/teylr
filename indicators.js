@@ -104,6 +104,25 @@
         return out;
     }
 
+    function indRsi(bars, p) {
+        p = p || 14;
+        if (bars.length < p + 2) return null;
+        var gain = 0, loss = 0, i;
+        for (i = 1; i <= p; i++) {
+            var d = bars[i].c - bars[i - 1].c;
+            if (d >= 0) gain += d; else loss -= d;
+        }
+        var ag = gain / p, al = loss / p;
+        for (i = p + 1; i < bars.length; i++) {
+            var dd = bars[i].c - bars[i - 1].c;
+            ag = (ag * (p - 1) + Math.max(dd, 0)) / p;
+            al = (al * (p - 1) + Math.max(-dd, 0)) / p;
+        }
+        if (ag + al === 0) return { bull: true, value: 50, extreme: false };
+        var rsi = 100 - (100 / (1 + ag / al));
+        return { bull: rsi > 50, value: rsi, extreme: (rsi > 70 || rsi < 30) };
+    }
+
     function indEma(bars, p) {
         if (bars.length < p + 2) return null;
         var e = emaSeries(bars.map(function (b) { return b.c; }), p);
@@ -184,12 +203,18 @@
         });
         rows.push({ key: 'st', name: 'سوبر تريند', r: st, detail: st ? 'الخط ' + fmt(st.value) : 'مفيش شموع كفاية' });
         rows.push({ key: 'rf', name: 'رينج فلتر', r: rf, detail: rf ? 'الخط ' + fmt(rf.value) : 'مفيش شموع كفاية' });
+        var rsi = indRsi(bars, 14);
+        rows.push({
+            key: 'rsi', name: 'RSI 14', r: rsi,
+            detail: rsi ? 'RSI = ' + fmt(rsi.value, 1) + (rsi.extreme ? (rsi.value > 70 ? ' · منطقة تشبع شراء' : ' · منطقة تشبع بيع') : '') : 'مفيش شموع كفاية'
+        });
         return rows;
     }
 
     function cell(r) {
         var word = r ? (r.bull ? 'صاعد' : 'هابط') : 'مش واضح';
         var cls = r ? (r.bull ? 'is-up' : 'is-down') : 'is-na';
+        if (r && r.extreme) cls += ' is-warn';
         return '<button type="button" class="ind-cell ' + cls + '"><span class="ind-dot"></span>' + word + '</button>';
     }
 
@@ -231,10 +256,11 @@
         TF.forEach(function (tf) {
             var c = cols[tf.id];
             if (!c) { html += '<td><span class="ind-cons-cell is-na">—</span></td>'; return; }
-            var up = 0, down = 0, na = 0;
-            c.forEach(function (x) { if (!x.r) na++; else if (x.r.bull) up++; else down++; });
+            var up = 0, down = 0, na = 0, ext = 0;
+            c.forEach(function (x) { if (!x.r) na++; else { if (x.r.bull) up++; else down++; if (x.r.extreme) ext++; } });
             var cls = up > down ? 'is-up' : (down > up ? 'is-down' : 'is-na');
-            html += '<td><span class="ind-cons-cell ' + cls + '">' + up + ' صاعد · ' + down + ' هابط' + (na ? ' · ' + na + ' مش واضح' : '') + '</span></td>';
+            html += '<td><span class="ind-cons-cell ' + cls + '">' + up + ' صاعد · ' + down + ' هابط' +
+                (na ? ' · ' + na + ' مش واضح' : '') + (ext ? ' · ' + ext + ' متطرف' : '') + '</span></td>';
         });
         html += '</tr></tbody></table></div>';
         html += '<div class="ind-detail" id="indDetail">دوس على أي خلية تشوف الرقم اللي وراها.</div>';
