@@ -1,10 +1,11 @@
 /* Teylr service worker: keeps the app shell on the device so it opens offline. */
-var CACHE = 'teylr-v31';
+var CACHE = 'teylr-v32';
 var ASSETS = [
     './',
     './index.html',
     './styles.css',
     './app.js',
+    './indicators.js',
     './analysts.js',
     './analysts2.js',
     './analysts3.js',
@@ -44,11 +45,17 @@ self.addEventListener('fetch', function (event) {
     var url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
 
+    /* navigations go to the network first, so a reload always gets the newest
+       index.html and with it the newest asset versions; the cache is the offline fallback */
     if (request.mode === 'navigate') {
         event.respondWith(
-            caches.match('./index.html').then(function (cached) {
-                return cached || fetch(request).catch(function () {
-                    return caches.match('./');
+            fetch(request, { cache: 'no-store' }).then(function (response) {
+                var copy = response.clone();
+                caches.open(CACHE).then(function (cache) { cache.put('./index.html', copy); });
+                return response;
+            }).catch(function () {
+                return caches.match('./index.html').then(function (cached) {
+                    return cached || caches.match('./');
                 });
             })
         );
