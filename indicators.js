@@ -37,6 +37,18 @@
     }
     function writeCache(o) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(o)); } catch (e) {} }
 
+    function appCandles() {
+        try {
+            var c = JSON.parse(localStorage.getItem('teylr.candles.v1') || 'null');
+            if (!c) return null;
+            var out = {};
+            if (c.bars15 && c.bars15.length) out['15m'] = c.bars15;
+            if (c.bars4 && c.bars4.length) out['4h'] = c.bars4;
+            if (c.bars1d && c.bars1d.length) out['1d'] = c.bars1d;
+            return out;
+        } catch (e) { return null; }
+    }
+
     function parseChart(text) {
         var i = text.indexOf('{"chart"');
         if (i < 0) throw new Error('الرد مش شموع');
@@ -315,6 +327,14 @@
         if (busy) return;
         var cache = readCache();
         if (!force && cache && cache.at && (Date.now() - cache.at) < 4 * 60 * 1000) { render(); return; }
+        /* لو app.js جاب الشموع خلاص، استخدمها فورًا من غير ما نضرب البروكسي تاني */
+        var pre = appCandles();
+        if (pre && pre['15m']) {
+            var have = (cache && cache.bars) ? cache.bars : {};
+            var merged = { '15m': pre['15m'], '4h': pre['4h'] || have['4h'], '1h': have['1h'], '5m': have['5m'] };
+            writeCache({ at: (cache && cache.at) || Date.now(), bars: merged });
+            render();
+        }
         busy = true;
         var jobs = {};
         TF.forEach(function (tf) {
@@ -323,7 +343,6 @@
         });
         var urls = [
             { interval: '5m', range: '5d' },
-            { interval: '15m', range: '5d' },
             { interval: '60m', range: '60d' }
         ];
         Promise.all(urls.map(function (u) {
@@ -334,10 +353,12 @@
                 .catch(function () { return null; });
         })).then(function (res) {
             var bars = {};
-            var five = res[0], fifteen = res[1], sixty = res[2];
+            var five = res[0], sixty = res[1];
+            var pre2 = appCandles() || {};
             if (five && five.length) bars['5m'] = five;
-            if (fifteen && fifteen.length) bars['15m'] = fifteen;
             if (sixty && sixty.length) { bars['1h'] = sixty; bars['4h'] = toFourHour(sixty); }
+            if (pre2['15m']) bars['15m'] = pre2['15m'];
+            if (!bars['4h'] && pre2['4h']) bars['4h'] = pre2['4h'];
             var old = readCache();
             if (!bars['15m'] && old && old.bars) bars['15m'] = old.bars['15m'];
             if (!bars['4h'] && old && old.bars) bars['4h'] = old.bars['4h'];
@@ -346,6 +367,10 @@
             writeCache({ at: Date.now(), bars: bars });
             busy = false;
             render();
+            var missing = TF.some(function (tf) { return !bars[tf.id]; });
+            if (missing) {
+                setTimeout(function () { load(true); }, 9000);
+            }
         }).catch(function () { busy = false; render(); });
     }
 
@@ -353,6 +378,15 @@
         if (!$('indPanel')) return;
         render();
         load(false);
+        var tries = 0;
+        var t = setInterval(function () {
+            if (document.hidden) return;
+            var c = readCache();
+            var has = c && c.bars && c.bars['15m'] && c.bars['4h'];
+            if (has || tries >= 8) { clearInterval(t); return; }
+            tries++;
+            load(true);
+        }, 15000);
         setInterval(function () { if (!document.hidden) load(true); }, 4 * 60 * 1000);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
