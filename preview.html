@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teylr preview</title>
+<meta name="description" content="حاسبة مخاطرة وخطة صفقة للذهب على حساب Stellar Instant. حسابك، اللوت، الحد المتحرك، وخطوات الدخول.">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="تيّلر">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="stylesheet" href="./styles.css?v=42">
+</head>
+<body>
+<header class="topbar">
+    <span class="topbar-title">تيّلر</span>
+    <div class="topbar-tools">
+        <button type="button" class="theme-btn" id="themeBtn" aria-label="الوضع الليلي">🌙</button>
+        <span class="save-dot" id="saveState" data-state="unknown">بيتحفظ على جهازك</span>
+    </div>
+</header>
+
+<nav class="appnav" id="appNav" aria-label="أقسام التطبيق">
+    <button type="button" class="nav-btn is-on" data-view="read" aria-current="page">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7"/><path d="M6.5 10v9.5h11V10"/></svg>
+        <span>الرئيسية</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="chart">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v14"/><rect x="7" y="8" width="3.2" height="7" rx="1"/><path d="M8.6 5.6v2.4M8.6 15v2.4"/><rect x="14" y="6" width="3.2" height="9" rx="1"/><path d="M15.6 4v2M15.6 15v2"/></svg>
+        <span>الشارت</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="indicators">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V9"/><path d="M8.7 18V5.5"/><path d="M13.3 18v-6"/><path d="M18 18v-9.5"/><path d="M3 20.5h18"/></svg>
+        <span>المؤشرات</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="conditions">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l8 4.2-8 4.2-8-4.2 8-4.2z"/><path d="M4 12.2l8 4.2 8-4.2"/><path d="M4 16.4l8 4.2 8-4.2"/></svg>
+        <span>الشروط</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="trades">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M3 12.5h18"/></svg>
+        <span>صفقاتي</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="analysts">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="2.6"/><path d="M4 19c0-2.8 2.2-4.6 5-4.6s5 1.8 5 4.6"/><circle cx="16.5" cy="8" r="2.1"/><path d="M15.4 14.6c2.6-.3 4.6 1.4 4.6 4.4"/></svg>
+        <span>رأي المحللين</span>
+    </button>
+</nav>
+<div class="install-hint" id="installHint" hidden>
+    <span>التطبيق جاهز يتثبت على شاشتك.</span>
+    <button type="button" class="btn primary small" id="installBtn">أضف التطبيق</button>
+</div>
+<div class="alert-banner" id="alertBanner" hidden></div>
+<main class="page page-chart" id="viewChart" hidden>
+    <details class="tv-card tv-fold" id="tvSection"><summary>شارت تريدنج فيو المدمج</summary>
+    <section class="card tv-inner">
+        <div class="tv-head">
+            <h2>الشارت</h2>
+            <span class="tv-sym" dir="ltr">XAUUSD · OANDA · 4H</span>
+        </div>
+        <div id="tvChart" class="tv-chart"></div>
+        <p class="caption">شارت تريدنج فيو مدمج، بيملا الشاشة، وبتقدر تسحب وتزوّم وتفتح الأدوات من جواه. الفريم الافتراضي 4 ساعات وبتغيّره من فوق. أي مؤشر تضيفه من مكتبة تريدنج فيو بيفضل محفوظ على الجهاز ده.</p>
+    </section></details>
+    <section class="card" id="chartSection">
+        <h2>شارت تيّر (CRT)</h2>
+        <div class="levels-wrap">
+            <div class="tf-row" id="crtTfRow" role="group" aria-label="فريم شارت تيّر">
+                <button type="button" class="chip" data-crt="15">15 دقيقة</button>
+                <button type="button" class="chip is-on" data-crt="240">4 ساعات</button>
+                <button type="button" class="chip" data-crt="1d">يومي</button>
+            </div>
+            <canvas id="levelChart" height="600"></canvas>
+            <div class="zoom-btns" role="group" aria-label="تكبير وتصغير الشارت">
+                <button type="button" class="zoom-btn" id="zoomIn" aria-label="كبّر الشارت">+</button>
+                <button type="button" class="zoom-btn" id="zoomOut" aria-label="صغّر الشارت">−</button>
+                <button type="button" class="zoom-btn draw-btn" id="lineTool" aria-label="ارسم خط اتجاه">خط اتجاه</button>
+                <button type="button" class="zoom-btn draw-btn" id="lineClear" aria-label="امسح خطوط الرسم">مسح</button>
+            </div>
+        </div>
+        <div class="spot-panel" id="spotPanel" aria-live="polite"></div>
+        <div class="state-wrap" id="stateCard">
+            <h3 class="state-h">حالة السيت أب</h3>
+            <div id="stateBody"></div>
+        </div>
+        <p class="chart-label">شارت تيّر: مدى الشمعة السابقة (CRH / CRL)، الفجوات، السحب، الفوليوم والماكد — مش توصية</p>
+        <details class="chart-help"><summary>إزاي تقرا الشارت</summary>
+        <p class="caption">على يمين الشارت مقياس سعر متدرج، والمستوى اللي السعر عنده دلوقتي عليه علامة لوحدها. تحت الشارت تكبير وتصغير بإصبعين أو بزرار + و −، وسحب بإصبع واحد للتنقل بين الشموع. الخطين CRH وCRL هما قمة وقاع الشمعة السابقة على الفريم اللي تختاره، والمنطقة بينهم مظللة. المستطيلات المظللة هي الفجوات السعرية اللي لسه ما اتغطتش. علامة «سحب» بتظهر لما السعر يطلع فوق CRH أو ينزل تحت CRL ويرجع يقفل جوه المدى. الفوليوم بالأعمدة تحت الشموع، والماكد بإعداداتك انت (افتراضي 9 و50 و6، وبتتغير من كارت المؤشرات) مع خط الإشارة والهستوجرام. مفيش أي سهم شراء أو بيع هنا.</p>
+        <p class="caption">الشموع والمستويات والشروط من عقود الذهب الآجلة (GC=F) من فيد ياهو، وممكن تتأخر دقايق في الساعات الهادية، وده اللي بيخلي الشارت واقف. سبوت XAU فوق بيتحدث كل ٥ ثواني من gold-api، والفرق بين الاتنين معروض بنقط. الاتنين مش سعر بروكر FundedNext بالظبط. الفوليوم والماكد محسوبين من نفس الشموع دي، فأي فرق بينهم وبين منصة تانية سببه اختلاف مصدر الشموع مش حساب غلط.</p>
+        </details>
+    </section>
+
+</main>
+
+<main class="page" id="viewRead" hidden>
+    <section class="card" id="summarySection">
+        <h2>خلاصة</h2>
+        <div id="summaryPanel" aria-live="polite"></div>
+    </section>
+    <section class="hero">
+        <h1>تيّلر</h1>
+        <p class="fact" id="acctFact">الذهب XAUUSD · Stellar Instant</p>
+        <p class="intro">حاسبة مخاطرة وخطة صفقة على قواعد حساب Stellar Instant. بتحسب اللوت من مسافة الوقف، وبتوريك فاضل لك كام من الحد المتحرك، وبتعدي معاك على خطوات دخولك بالترتيب. مفيش فيها توصية شراء أو بيع ولا توقع سعر.</p>
+    </section>
+
+    <section class="card" id="readSection">
+        <h2>قراية السوق</h2>
+        <div id="biasBody"></div>
+        <div id="conditionsBody"></div>
+        <div id="briefBody"></div>
+    </section>
+
+    <section class="card" id="todaySection">
+        <h2>خطة اليوم <span class="today-date" id="todayDate"></span></h2>
+        <div class="choice">
+            <span class="field-label">التحيز</span>
+            <div class="choice-row" id="todayBiasRow">
+                <button type="button" class="chip" data-bias="up">صاعد</button>
+                <button type="button" class="chip" data-bias="down">هابط</button>
+                <button type="button" class="chip" data-bias="none">مش واضح</button>
+            </div>
+        </div>
+        <div class="fields">
+            <label class="field">
+                <span class="field-label">مستوى ١</span>
+                <span class="field-box"><input class="input" id="todayLevel1" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+            </label>
+            <label class="field">
+                <span class="field-label">مستوى ٢</span>
+                <span class="field-box"><input class="input" id="todayLevel2" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+            </label>
+            <label class="field">
+                <span class="field-label">مستوى ٣</span>
+                <span class="field-box"><input class="input" id="todayLevel3" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+            </label>
+        </div>
+        <label class="field">
+            <span class="field-label">سطر واحد عن اليوم</span>
+            <span class="field-box"><input class="input" id="todayNote" type="text" autocomplete="off" placeholder="مثال: مستني سحب سيولة تحت القاع وبعدها إغلاق فوقه"></span>
+        </label>
+        <p class="caption">بيتحفظ بتاريخ اليوم ده. أول ما ييجي يوم جديد بيبدأ فاضي.</p>
+    </section>
+
+    <section class="card">
+        <div class="today-panel" id="todayPanel" aria-live="polite"></div>
+    </section>
+
+    <p class="more-link"><a href="#changes" data-goto="changes">التحسينات — سجل اللي اتغير في التطبيق</a></p>
+</main>
+
+<main class="page" id="viewIndicators" hidden>
+<section class="card" id="indSection">
+        <h2>المؤشرات</h2>
+        <div id="indPanel"></div>
+    </section>
+</main>
+
+<main class="page" id="viewConditions" hidden>
+    <section class="card" id="stopCalcSection">
+        <h2>حاسبة الستوب</h2>
+        <p class="body-text">بتحسب الستوب من ATR(14) بطريقة Wilder نفس اللي في MT5، على الشموع المقفولة بس. مفيش توصية: الأرقام كلها من مسافة الـATR اللي تختارها.</p>
+        <div class="sc-line"><span class="field-label">المضاعف</span>
+            <div class="chip-row" id="scMultRow">
+                <button type="button" class="chip" data-mult="1">1×</button>
+                <button type="button" class="chip is-on" data-mult="1.5">1.5×</button>
+                <button type="button" class="chip" data-mult="2">2×</button>
+            </div>
+        </div>
+        <div class="sc-line"><span class="field-label">الفريم</span>
+            <div class="chip-row" id="scTfRow">
+                <button type="button" class="chip" data-sctf="5m">خمس دقايق</button>
+                <button type="button" class="chip is-on" data-sctf="15m">ربع ساعة</button>
+                <button type="button" class="chip" data-sctf="1h">ساعة</button>
+                <button type="button" class="chip" data-sctf="4h">أربع ساعات</button>
+            </div>
+        </div>
+        <div id="stopCalcBody" aria-live="polite"></div>
+        <p class="caption">الدخول بيتاخد من فورم صفقاتي لو كتبت فيه رقم، وإلا من سعر السبوت الحالي. اللوت الأقصى محسوب على ١٪ من رأس المال اللي في حسابك، والعقد ١٠٠ أونصة للوت، من غير عمولة.</p>
+    </section>
+    <section class="card">
+        <div class="cond-panel" id="condPanel" aria-live="polite"></div>
+    </section>
+    <section class="card">
+        <div class="scenario-panel" id="scenarioPanel" aria-live="polite"></div>
+    </section>
+    <section class="card" id="radarSection">
+        <h2>رادار النموذج</h2>
+        <div class="callout">
+            <b>فحص ميكانيكي، مش تحليل</b>
+            <p>ده مش محلل ولا توصية شراء أو بيع. بيدور على شروط واضحة في الشموع، وبيغلط. اتأكد بعينك على الشارت قبل أي حاجة.</p>
+        </div>
+        <div id="radarBody"></div>
+        <div class="alert-box">
+            <b>تنبيه سعري</b>
+            <p class="caption">بيتقارن بالشموع اللي الرادار بيجيبها. تنبيه جوه التطبيق بس، مفيش إشعارات على الموبايل.</p>
+            <div class="alert-row">
+                <span class="field-box"><input class="input" id="alertLevel" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="السعر"></span>
+                <div class="choice-row" id="alertDirRow">
+                    <button type="button" class="chip is-on" data-alertdir="above">فوق</button>
+                    <button type="button" class="chip" data-alertdir="below">تحت</button>
+                </div>
+            </div>
+            <div class="choice-row" id="alertSymRow" role="group" aria-label="الأداة">
+                <button type="button" class="chip is-on" data-sym="XAUUSD">XAUUSD</button>
+                <button type="button" class="chip" data-sym="EURUSD">EURUSD</button>
+                <button type="button" class="chip" data-sym="GBPUSD">GBPUSD</button>
+                <button type="button" class="chip" data-sym="USDJPY">USDJPY</button>
+            </div>
+            <div class="actions">
+                <button type="button" class="btn primary small" id="alertSave">حط التنبيه</button>
+                <button type="button" class="btn ghost small" id="alertClear">شيله</button>
+            </div>
+            <div id="alertStatus"></div>
+        </div>
+    </section>
+
+
+</main>
+
+<main class="page" id="viewTrades" hidden>
+    <section class="card">
+        <h2>صفقاتي</h2>
+        <p class="body-text">سجّل الصفقة اللي دخلتها، والباكد بيحسب من شموع الشارت نفسها: السعر الحالي، النقط، الفلوس، والمسافة للوقف والهدف، والـR الحالي. مفيش توصية هنا، ده حساب على صفقة انت دخلتها.</p>
+        <div class="tr-strip" id="trStrip"></div>
+        <div class="fields two">
+            <label class="field">
+                <span class="field-label">الأداة</span>
+                <span class="field-box"><select class="input" id="trSym"><option value="XAUUSD">XAUUSD</option></select></span>
+            </label>
+            <div class="field">
+                <span class="field-label">الاتجاه</span>
+                <div class="choice-row" id="trDirRow">
+                    <button type="button" class="chip is-on" data-trdir="buy">شراء</button>
+                    <button type="button" class="chip" data-trdir="sell">بيع</button>
+                </div>
+            </div>
+            <label class="field">
+                <span class="field-label">سعر الدخول</span>
+                <span class="field-box"><input class="input" id="trEntry" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+            </label>
+            <label class="field">
+                <span class="field-label">الوقف</span>
+                <span class="field-box"><input class="input" id="trStop" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+            </label>
+            <label class="field">
+                <span class="field-label">الهدف</span>
+                <span class="field-box"><input class="input" id="trTarget" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+            </label>
+            <label class="field">
+                <span class="field-label">اللوت</span>
+                <span class="field-box"><input class="input" id="trLots" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.07"></span>
+            </label>
+        </div>
+        <div class="actions">
+            <button type="button" class="btn primary" id="trAdd">أضف صفقة</button>
+            <button type="button" class="btn ghost" id="trCheck">افحص</button>
+            <button type="button" class="btn ghost" id="trStopCalc">حاسبة الستوب</button>
+            <span class="copy-state" id="trAddState"></span>
+        </div>
+        <p class="caption">السعر الحالي سبوت XAU من gold-api، والفلوس بالعقد ١٠٠ أونصة للوت، قبل العمولة. الحساب من «رأس المال الأولي» فوق (افتراضي ٦٠٠٠).</p>
+        <div class="check-panel" id="checkPanel" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+        <h2>الصفقات المفتوحة</h2>
+        <div id="trOpen"></div>
+    </section>
+
+    <section class="card">
+        <h2>الصفقات المقفولة</h2>
+        <div id="trClosed"></div>
+    </section>
+
+    <section class="card">
+        <h2>سجل الالتزام</h2>
+        <div id="trDiscipline"></div>
+    </section>
+    <section class="card" id="accountSection">
+        <h2>حسابك دلوقتي</h2>
+        <div class="fields two">
+            <label class="field">
+                <span class="field-label">رأس المال الأولي (دولار)</span>
+                <span class="field-box"><input class="input" id="initial" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="6000"></span>
+            </label>
+            <div class="readout">
+                <span class="field-label">الرصيد الحالي</span>
+                <span class="readout-value" id="equityNow" dir="ltr">$6,000.00</span>
+            </div>
+        </div>
+        <div class="bars" id="accountBars"></div>
+        <dl class="facts" id="accountFacts"></dl>
+        <div class="callout" id="rewardCallout">
+            <b>المكافأة</b>
+            <p>عند نمو 5 بالميّة على حساب 6,000 دولار، الربح يبقى 300 دولار، ومكافأتك 70 بالميّة منها 210 دولار. الأهلية بتتأكد في آخر اليوم، ولو دخلت صفقة قبل ما تحوّل، الخيار بيتقفل لحد آخر اليوم.</p>
+        </div>
+        <p class="caption">الرصيد بيتحسب من رأس المال + نتايج الصفقات اللي بتسجلها في السجل تحت. الحد المتحرك بيطلع مع أعلى رصيد وصلت له وبينتهي عند رأس المال.</p>
+    </section>
+
+    <section class="card" id="calcSection">
+        <h2>حاسبة الصفقة</h2>
+        <div class="choice" role="group" aria-label="الاتجاه">
+            <span class="field-label">الاتجاه</span>
+            <div class="choice-row" id="dirRow">
+                <button type="button" class="chip is-on" data-dir="buy">شراء</button>
+                <button type="button" class="chip" data-dir="sell">بيع</button>
+            </div>
+        </div>
+        <div class="fields">
+            <label class="field">
+                <span class="field-label">الدخول (دولار)</span>
+                <span class="field-box"><input class="input" id="entry" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+            </label>
+            <label class="field">
+                <span class="field-label">الوقف (دولار)</span>
+                <span class="field-box"><input class="input" id="stop" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+            </label>
+            <label class="field">
+                <span class="field-label">الهدف (دولار)</span>
+                <span class="field-box"><input class="input" id="target" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+            </label>
+            <label class="field">
+                <span class="field-label">المخاطرة (بالمية)</span>
+                <span class="field-box"><input class="input" id="riskPct" type="text" inputmode="decimal" dir="ltr" autocomplete="off" value="1"></span>
+            </label>
+        </div>
+        <div id="calcResults"></div>
+        <div id="calcNotes"></div>
+        <p class="caption">الحساب: لوت الذهب = 100 أونصة، يعني كل دولار في الأونصة يساوي 100 دولار للوت. العمولة 0.0016% من قيمة الصفقة في كل اتجاه. الرافعة على الذهب في Stellar Instant 1:7.5، والمارجن = قيمة الصفقة مقسومة على 7.5. الشركة بتحسب الـ3% على مسافة الوقف بس، من غير عمولة وسبريد.</p>
+    </section>
+
+    <section class="card" id="planSection">
+        <h2>خطة الصفقة</h2>
+        <p class="key-sentence" id="planProgress">مفيش خطوة متأكدة لسه. ابدأ من التحيز.</p>
+        <div class="steps" id="planSteps"></div>
+        <div class="actions">
+            <button type="button" class="btn ghost" id="resetPlan">صفّر التشيك ليست</button>
+        </div>
+    </section>
+
+    <section class="card" id="logSection">
+        <h2>سجل الصفقات</h2>
+        <div class="fields two">
+            <label class="field">
+                <span class="field-label">التاريخ</span>
+                <span class="field-box"><input class="input" id="rowDate" type="text" autocomplete="off" placeholder="18/12"></span>
+            </label>
+            <div class="choice">
+                <span class="field-label">النوع</span>
+                <div class="choice-row" id="kindRow">
+                    <button type="button" class="chip is-on" data-kind="trade">صفقة</button>
+                    <button type="button" class="chip" data-kind="withdraw">سحب مكافأة</button>
+                </div>
+            </div>
+        </div>
+        <div id="tradeFields">
+            <div class="choice" role="group" aria-label="اتجاه الصفقة">
+                <span class="field-label">الاتجاه</span>
+                <div class="choice-row" id="rowDirRow">
+                    <button type="button" class="chip is-on" data-rowdir="buy">شراء</button>
+                    <button type="button" class="chip" data-rowdir="sell">بيع</button>
+                </div>
+            </div>
+            <div class="fields">
+                <label class="field">
+                    <span class="field-label">الدخول (دولار)</span>
+                    <span class="field-box"><input class="input" id="rowEntry" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+                </label>
+                <label class="field">
+                    <span class="field-label">الوقف (دولار)</span>
+                    <span class="field-box"><input class="input" id="rowStop" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+                </label>
+                <label class="field">
+                    <span class="field-label">الهدف (دولار)</span>
+                    <span class="field-box"><input class="input" id="rowTarget" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+                </label>
+                <label class="field">
+                    <span class="field-label">النتيجة (دولار)</span>
+                    <span class="field-box"><input class="input" id="rowResult" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+                </label>
+            </div>
+            <label class="field">
+                <span class="field-label">ملاحظة على الصفقة</span>
+                <span class="field-box"><input class="input" id="rowNote" type="text" autocomplete="off" placeholder="ليه دخلت؟ إيه اللي شفته؟"></span>
+            </label>
+        </div>
+        <div id="withdrawFields" hidden>
+            <div class="fields">
+                <label class="field">
+                    <span class="field-label">المبلغ المسحوب (دولار)</span>
+                    <span class="field-box"><input class="input" id="rowWithdraw" type="text" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="0.00"></span>
+                </label>
+            </div>
+        </div>
+        <div class="actions">
+            <button type="button" class="btn primary" id="addRow">سجّل</button>
+        </div>
+        <div id="logNote"></div>
+        <div class="log" id="logList"></div>
+        <div class="actions" id="logActions" hidden>
+            <button type="button" class="btn ghost" id="clearLog">امسح السجل كله</button>
+        </div>
+        <p class="caption">السجل بيتحفظ على جهازك، وبيفضل موجود لما تقفل التطبيق وتفتحه تاني.</p>
+    </section>
+
+    <section class="card" id="statsSection">
+        <h2>إحصائيات من سجلك</h2>
+        <div id="statsBody"></div>
+        <p class="caption">كل رقم هنا محسوب من الصفقات اللي سجلتها إنت بس. مفيش توقع ولا نسبة نجاح متوقعة لأي صفقة جاية.</p>
+    </section>
+
+    <section class="card" id="rulesSection">
+        <h2>اللي بيكسر الحساب</h2>
+        <dl class="rules" id="breachRules"></dl>
+    </section>
+
+    <section class="card">
+        <h2>اللي مسموح</h2>
+        <dl class="rules" id="allowedRules"></dl>
+    </section>
+
+    <section class="card" id="installSection">
+        <h2>إزاي تضيفه على شاشتك</h2>
+        <ul class="howto">
+            <li><b>آيفون:</b> افتح اللينك في Safari، دوس زر المشاركة تحت، وبعدين «إضافة إلى الشاشة الرئيسية».</li>
+            <li><b>أندرويد:</b> افتحه في Chrome، دوس على الزرار اللي فوق «أضف التطبيق»، أو من القائمة «تثبيت التطبيق».</li>
+        </ul>
+        <p class="caption">بعد ما تضيفه، بيفتح ملء الشاشة زي أي تطبيق، وبيشتغل من غير نت للجزء بتاع الحساب والحاسبة والسجل. الشارت لوحده محتاج نت.</p>
+    </section>
+
+    <section class="card">
+        <h2>المصادر</h2>
+        <p class="body-text">كل رقم في التطبيق ده من صفحات FundedNext نفسها، اتقرت يوم 18 ديسمبر 2026:</p>
+        <ul class="sources" id="sources"></ul>
+    </section>
+
+    <footer class="closing">
+        القواعد دي متأكد منها يوم 18 ديسمبر 2026، ولو الشركة غيّرتها الصفحة الرسمية هي الصح. التطبيق ده حاسبة وانضباط، مش توصية شراء أو بيع، ومفيش فيه توقعات أسعار ولا وعود ربح.
+    </footer>
+</main>
+
+<main class="page" id="viewChanges" hidden>
+    <section class="card" id="changesSection">
+        <h2>التحسينات</h2>
+        <p class="body-text">كل يوم بيتضاف تحسين واحد للتطبيق، والأحدث فوق. كل سطر فيه التاريخ وإيه اللي اتغير، عشان تشوف التطبيق بيتحسن بدل ما يبقى كلام مخفي.</p>
+        <ul class="changelog" id="changelog">
+            <li>
+                <b>١٨ ديسمبر ٢٠٢٦</b>
+                <span>التطبيق بقى خمس شاشات، كل واحدة ليها لينك لوحدها: الشارت، قراءة السوق، الشروط، صفقاتي، ورأي المحللين. وفحص الصفقة بقى يعدّ قواعد المخاطرة مع باقي قواعدك: لو الريسك فوق ١٪ أو إجمالي المفتوح بعد الصفقة فوق ٣٪، الصفقة بتتسجل «مخالفة» مش «مطابقة». وقاعدة الإزاحة بقت تكتب أكبر جسم فعلي في الشموع بدل ما تكرر رقم الحد مرتين.</span>
+            </li>
+        </ul>
+        <p class="caption">ده سجل التغييرات في التطبيق نفسه. مفيش فيه وعود ولا توقعات سعر: الفحص بيقول مطابقة قواعدك ولا لأ، ومش بيقول احتمال نجاح.</p>
+    </section>
+</main>
+
+<main class="page" id="viewAnalysts" hidden>
+    <section class="card" id="analystsSection">
+        <h2>رأي المحللين</h2>
+        <div id="analystsBody"></div>
+    </section>
+</main>
+
+<div class="dock">
+    <button type="button" class="btn review" id="reviewBtn">راجع الصفقة</button>
+</div>
+
+<div class="sheet" id="reviewSheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+        <div class="sheet-head">
+            <b id="reviewTitle">مراجعة الصفقة</b>
+            <button type="button" class="sheet-close" id="reviewClose" aria-label="اقفل">×</button>
+        </div>
+        <p class="sheet-hint">انسخ الكلام ده وابعته ليّ في الشات. مفيش حاجة بتتبعت لوحدها.</p>
+        <pre class="review-text" id="reviewText" dir="rtl"></pre>
+        <div class="actions">
+            <button type="button" class="btn primary" id="reviewCopy">انسخ</button>
+            <span class="copy-state" id="reviewCopyState"></span>
+        </div>
+    </div>
+</div>
+
+<script defer src="./analysts.js?v=19"></script>
+<script defer src="./analysts2.js?v=1"></script>
+<script defer src="./analysts3.js?v=1"></script>
+<script defer src="./indicators.js?v=8"></script>
+<script>
+(function () {
+    function mount() {
+        var el = document.getElementById('tvChart');
+        if (!el || !window.TradingView || el.getAttribute('data-tv') === 'on') return;
+        el.setAttribute('data-tv', 'on');
+        el.innerHTML = '';
+        try {
+            new TradingView.widget({
+                container_id: 'tvChart',
+                symbol: 'OANDA:XAUUSD',
+                interval: '240',
+                timezone: 'Africa/Cairo',
+                theme: 'dark',
+                style: '1',
+                locale: 'ar',
+                autosize: false,
+                width: '100%',
+                height: Math.max(420, (window.innerHeight || 800) - 190),
+                hide_side_toolbar: false,
+                allow_symbol_change: true,
+                withdateranges: true,
+                save_image: false,
+                studies: []
+            });
+        } catch (e) { el.setAttribute('data-tv', ''); }
+    }
+    window.__mountTV = mount;
+    var s = document.createElement('script');
+    s.src = 'https://s3.tradingview.com/tv.js';
+    s.async = true;
+    s.onload = mount;
+    document.head.appendChild(s);
+})();
+</script>
+<script defer src="./app.preview.js?v=1"></script>
+</body>
+</html>
