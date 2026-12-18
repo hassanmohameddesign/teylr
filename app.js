@@ -1287,7 +1287,9 @@
         var bars = all.slice(endIdx - nWant, endIdx);
         var stepDen = bars.length;
         var padR = 88, padL = 8, padT = 18, padB = 22;
-        var min = Infinity, max = -Infinity;
+        var liveLast = all[all.length - 2];
+        var liveCRH = liveLast.h, liveCRL = liveLast.l;
+        var min = liveCRL, max = liveCRH;
         bars.forEach(function (b) { if (b.l < min) min = b.l; if (b.h > max) max = b.h; });
         var pad = (max - min) * 0.14 || 1;
         min -= pad; max += pad;
@@ -1296,8 +1298,7 @@
         function xAt(i) { return padL + (i + 0.5) * step; }
         function yAt(v) { return padT + (max - v) / (max - min) * (h - padT - padB); }
 
-        var prev = bars[bars.length - 2];
-        var crh = prev.h, crl = prev.l;
+        var crh = liveCRH, crl = liveCRL;
         var yCRH = yAt(crh), yCRL = yAt(crl);
 
         g.fillStyle = P.premium;
