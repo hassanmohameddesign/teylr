@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="تيّلر">
 <link rel="icon" href="./icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=35">
+<link rel="stylesheet" href="./styles.css?v=36">
 </head>
 <body>
 <header class="topbar">
@@ -25,13 +25,17 @@
 </header>
 
 <nav class="appnav" id="appNav" aria-label="أقسام التطبيق">
-    <button type="button" class="nav-btn is-on" data-view="chart" aria-current="page">
+    <button type="button" class="nav-btn is-on" data-view="read" aria-current="page">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7"/><path d="M6.5 10v9.5h11V10"/></svg>
+        <span>الرئيسية</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="chart">
         <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v14"/><rect x="7" y="8" width="3.2" height="7" rx="1"/><path d="M8.6 5.6v2.4M8.6 15v2.4"/><rect x="14" y="6" width="3.2" height="9" rx="1"/><path d="M15.6 4v2M15.6 15v2"/></svg>
         <span>الشارت</span>
     </button>
-    <button type="button" class="nav-btn" data-view="read">
-        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.5 5.2 8.4 4.6 5 4.8v12.4c3.4-.2 5.5.4 7 1.7 1.5-1.3 3.6-1.9 7-1.7V4.8c-3.4-.2-5.5.4-7 1.7z"/><path d="M12 6.5v12.4"/></svg>
-        <span>قراءة السوق</span>
+    <button type="button" class="nav-btn" data-view="indicators">
+        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V9"/><path d="M8.7 18V5.5"/><path d="M13.3 18v-6"/><path d="M18 18v-9.5"/><path d="M3 20.5h18"/></svg>
+        <span>المؤشرات</span>
     </button>
     <button type="button" class="nav-btn" data-view="conditions">
         <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l8 4.2-8 4.2-8-4.2 8-4.2z"/><path d="M4 12.2l8 4.2 8-4.2"/><path d="M4 16.4l8 4.2 8-4.2"/></svg>
@@ -44,10 +48,6 @@
     <button type="button" class="nav-btn" data-view="analysts">
         <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="2.6"/><path d="M4 19c0-2.8 2.2-4.6 5-4.6s5 1.8 5 4.6"/><circle cx="16.5" cy="8" r="2.1"/><path d="M15.4 14.6c2.6-.3 4.6 1.4 4.6 4.4"/></svg>
         <span>رأي المحللين</span>
-    </button>
-    <button type="button" class="nav-btn" data-view="changes">
-        <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5h14"/><path d="M5 12h14"/><path d="M5 18.5h9"/><circle cx="19" cy="18.5" r="1.6"/></svg>
-        <span>التحسينات</span>
     </button>
 </nav>
 <div class="install-hint" id="installHint" hidden>
@@ -127,6 +127,15 @@
     <section class="card">
         <div class="today-panel" id="todayPanel" aria-live="polite"></div>
     </section>
+
+    <p class="more-link"><a href="#changes" data-goto="changes">التحسينات — سجل اللي اتغير في التطبيق</a></p>
+</main>
+
+<main class="page" id="viewIndicators" hidden>
+<section class="card" id="indSection">
+        <h2>المؤشرات</h2>
+        <div id="indPanel"></div>
+    </section>
 </main>
 
 <main class="page" id="viewConditions" hidden>
@@ -167,10 +176,6 @@
         </div>
     </section>
 
-    <section class="card" id="indSection">
-        <h2>المؤشرات</h2>
-        <div id="indPanel"></div>
-    </section>
 
 </main>
 
@@ -437,7 +442,7 @@
 <script src="./analysts.js?v=19"></script>
 <script src="./analysts2.js?v=1"></script>
 <script src="./analysts3.js?v=1"></script>
-<script src="./indicators.js?v=3"></script>
-<script src="./app.js?v=33"></script>
+<script src="./indicators.js?v=4"></script>
+<script src="./app.js?v=34"></script>
 </body>
-            </html>
+</html>
