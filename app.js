@@ -1286,12 +1286,17 @@
             var startX = xAt(Math.max(0, gap.idx));
             var above = gap.lo >= crh;
             var below = gap.hi <= crl;
-            g.fillStyle = above ? '#f2c2cd' : (below ? '#c9cacd' : '#e4e4e1');
+            var fillC = above ? '#f0a2b3' : (below ? '#b3b5b9' : '#d6d6d1');
+            var lineC = above ? '#d97e93' : (below ? '#8e9095' : '#b5b5ae');
+            g.fillStyle = fillC;
             g.fillRect(startX, top, w - padR - startX, hgt);
-            g.fillStyle = '#6b6b6b';
+            g.strokeStyle = lineC;
+            g.lineWidth = 1;
+            g.strokeRect(startX + 0.5, top + 0.5, w - padR - startX - 1, Math.max(1, hgt - 1));
+            g.fillStyle = '#2e2e2e';
             g.font = '8px sans-serif';
             g.textAlign = 'left';
-            if (hgt > 7) g.fillText(gap.dir === 'up' ? 'FVG+' : 'FVG-', startX + 2, top + 8);
+            if (hgt > 9) g.fillText(gap.dir === 'up' ? 'FVG+' : 'FVG-', startX + 2, top + 8);
         });
 
         var bw = Math.max(1.6, step * 0.6);
@@ -1329,33 +1334,49 @@
         g.fillText(tfTag + ' CRH ' + fmt(crh, 2), w - padR + 3, yCRH + 3);
         g.fillText(tfTag + ' CRL ' + fmt(crl, 2), w - padR + 3, yCRL + 3);
 
-        var marks = 0;
+        var marks = 0, lastHigh = -1, lastLow = -1;
+        var sweepHits = [];
         for (var i = Math.max(0, bars.length - 24); i < bars.length; i++) {
             var b = bars[i];
             var sweepHigh = b.h > crh && b.c < crh;
             var sweepLow = b.l < crl && b.c > crl;
             if (!sweepHigh && !sweepLow) continue;
             marks++;
-            var x = xAt(i);
-            g.fillStyle = '#000000';
-            g.font = '8px sans-serif';
-            g.textAlign = 'center';
-            if (sweepHigh) {
-                g.beginPath();
-                g.moveTo(x, yAt(b.h) - 2);
-                g.lineTo(x - 3, yAt(b.h) - 8);
-                g.lineTo(x + 3, yAt(b.h) - 8);
-                g.closePath(); g.fill();
-                g.fillText('SWEEP', x, yAt(b.h) - 11);
-            } else {
-                g.beginPath();
-                g.moveTo(x, yAt(b.l) + 2);
-                g.lineTo(x - 3, yAt(b.l) + 8);
-                g.lineTo(x + 3, yAt(b.l) + 8);
-                g.closePath(); g.fill();
-                g.fillText('SWEEP', x, yAt(b.l) + 17);
-            }
+            sweepHits.push({ i: i, high: sweepHigh, low: sweepLow && !sweepHigh });
+            if (sweepHigh) lastHigh = i;
+            if (sweepLow) lastLow = i;
             if (marks > 6) break;
+        }
+        sweepHits.forEach(function (hit) {
+            var x = xAt(hit.i);
+            g.fillStyle = '#000000';
+            if (hit.high) {
+                var ty = yAt(bars[hit.i].h) - 3;
+                g.beginPath();
+                g.moveTo(x, ty);
+                g.lineTo(x - 3.5, ty - 6);
+                g.lineTo(x + 3.5, ty - 6);
+                g.closePath(); g.fill();
+            }
+            if (hit.low) {
+                var by = yAt(bars[hit.i].l) + 3;
+                g.beginPath();
+                g.moveTo(x, by);
+                g.lineTo(x - 3.5, by + 6);
+                g.lineTo(x + 3.5, by + 6);
+                g.closePath(); g.fill();
+            }
+        });
+        g.font = '8px sans-serif';
+        g.textAlign = 'center';
+        g.fillStyle = '#000000';
+        if (lastHigh >= 0) {
+            g.fillText('SWEEP', xAt(lastHigh), yAt(bars[lastHigh].h) - 11);
+        }
+        if (lastLow >= 0) {
+            var lx = xAt(lastLow), ly = yAt(bars[lastLow].l) + 17;
+            var clash = lastHigh >= 0 && Math.abs(lx - xAt(lastHigh)) < 26 && Math.abs(ly - (yAt(bars[lastHigh].h) - 11)) < 13;
+            if (!clash) g.fillText('SWEEP', lx, ly);
         }
 
         g.fillStyle = '#9a9a9a';
