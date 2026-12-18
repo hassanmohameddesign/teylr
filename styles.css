@@ -583,3 +583,48 @@ body {
 .analyst-sum { font-size: 12px; line-height: 1.75; color: var(--ink-2); margin: 6px 0; }
 .analyst-img { width: 100%; height: auto; border-radius: 8px; display: block; margin: 6px 0; border: 1px solid var(--hairline); }
 .analyst-link { font-size: 11.5px; color: var(--teal); text-decoration: none; }
+
+/* ---------- analysts dashboard ---------- */
+.an-tally { margin: 10px 0 0; border: 1px solid var(--hairline); border-radius: 12px; padding: 12px; background: var(--sand); }
+.an-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; text-align: center; }
+.an-num b { display: block; font-size: 21px; line-height: 1.15; font-weight: 700; }
+.an-num span { font-size: 10.5px; color: var(--ink-3); }
+.an-num.is-up b { color: var(--teal); }
+.an-num.is-down b { color: var(--red); }
+.an-num.is-wait b { color: var(--ink-2); }
+.an-bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; margin-top: 10px; background: var(--hairline); direction: ltr; }
+.an-seg { display: block; height: 100%; }
+.an-seg.is-up { background: var(--teal); }
+.an-seg.is-wait { background: var(--ink-3); }
+.an-seg.is-down { background: var(--red); }
+.an-tally-note { margin: 8px 0 0; font-size: 11px; line-height: 1.7; color: var(--ink-3); }
+.an-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+.an-count { margin: 8px 0 2px; font-size: 11.5px; color: var(--ink-3); }
+.an-list { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.an-list[data-filter="up"] .an-card:not([data-dir="up"]),
+.an-list[data-filter="down"] .an-card:not([data-dir="down"]),
+.an-list[data-filter="wait"] .an-card:not([data-dir="wait"]),
+.an-list[data-filter="school"] .an-card:not([data-school="1"]) { display: none; }
+.an-card { border: 1px solid var(--hairline); border-radius: 12px; padding: 11px 12px; background: var(--page); border-inline-start: 3px solid var(--hairline); }
+.an-card.is-school { border-inline-start-color: var(--teal); }
+.an-top { display: flex; align-items: baseline; gap: 8px; }
+.an-num-tag { font-size: 10.5px; color: var(--ink-3); min-width: 13px; }
+.an-name { font-size: 13.5px; flex: 1 1 auto; }
+.an-badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--hairline); flex: 0 0 auto; }
+.an-badge.is-up { color: var(--teal); border-color: var(--teal); }
+.an-badge.is-down { color: var(--red); border-color: var(--red); }
+.an-badge.is-wait { color: var(--ink-2); }
+.an-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 5px; font-size: 11px; color: var(--ink-3); }
+.an-plat { font-weight: 600; color: var(--ink-2); }
+.an-school-tag { padding: 1px 7px; border-radius: 999px; border: 1px solid var(--hairline); }
+.an-school-tag.is-on { color: var(--teal); border-color: var(--teal); }
+.an-sum { margin: 7px 0 0; font-size: 12.5px; line-height: 1.75; color: var(--ink-2); }
+.an-levels { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.an-level { font-size: 11px; padding: 3px 8px; border-radius: 8px; background: var(--sand); border: 1px solid var(--hairline); color: var(--ink-2); }
+.an-cond { margin: 8px 0 0; padding: 0; }
+.an-cond > div { display: flex; gap: 6px; font-size: 11.5px; line-height: 1.65; margin-top: 3px; }
+.an-cond dt { color: var(--ink-3); flex: 0 0 auto; }
+.an-cond dd { margin: 0; color: var(--ink-2); }
+.an-note { margin: 8px 0 0; font-size: 11px; line-height: 1.7; color: var(--ink-3); }
+.an-img { display: block; width: 100%; height: auto; margin-top: 9px; border-radius: 8px; border: 1px solid var(--hairline); background: #fff; }
+.an-link { display: inline-block; margin-top: 8px; font-size: 11.5px; color: var(--teal); text-decoration: none; }
