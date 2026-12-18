@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="تيّلر">
 <link rel="icon" href="./icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=20">
+<link rel="stylesheet" href="./styles.css?v=22">
 </head>
 <body>
 <header class="topbar">
@@ -90,10 +90,15 @@
         </div>
         <div class="levels-wrap">
             <canvas id="levelChart" height="540"></canvas>
+            <div class="zoom-btns" role="group" aria-label="تكبير وتصغير الشارت">
+                <button type="button" class="zoom-btn" id="zoomIn" aria-label="كبّر الشارت">+</button>
+                <button type="button" class="zoom-btn" id="zoomOut" aria-label="صغّر الشارت">−</button>
+            </div>
         </div>
         <p class="chart-label">شارت تيّر: مدى الشمعة السابقة (CRH / CRL)، الفجوات، السحب، الفوليوم والماكد — مش توصية</p>
         <div class="cond-panel" id="condPanel" aria-live="polite"></div>
-        <p class="caption">الخطين CRH وCRL هما قمة وقاع الشمعة السابقة على الفريم اللي تختاره، والمنطقة بينهم مظللة. المستطيلات المظللة هي الفجوات السعرية اللي لسه ما اتغطتش. علامة «سحب» بتظهر لما السعر يطلع فوق CRH أو ينزل تحت CRL ويرجع يقفل جوه المدى. الفوليوم بالأعمدة تحت الشموع، والماكد بإعداداته المعتادة 12 و26 و9 مع خط الإشارة والهستوجرام. مفيش أي سهم شراء أو بيع هنا.</p>
+        <div class="scenario-panel" id="scenarioPanel" aria-live="polite"></div>
+        <p class="caption">على يمين الشارت مقياس سعر متدرج، والمستوى اللي السعر عنده دلوقتي عليه علامة لوحدها. تحت الشارت تكبير وتصغير بإصبعين أو بزرار + و −، وسحب بإصبع واحد للتنقل بين الشموع. الخطين CRH وCRL هما قمة وقاع الشمعة السابقة على الفريم اللي تختاره، والمنطقة بينهم مظللة. المستطيلات المظللة هي الفجوات السعرية اللي لسه ما اتغطتش. علامة «سحب» بتظهر لما السعر يطلع فوق CRH أو ينزل تحت CRL ويرجع يقفل جوه المدى. الفوليوم بالأعمدة تحت الشموع، والماكد بإعداداته المعتادة 12 و26 و9 مع خط الإشارة والهستوجرام. مفيش أي سهم شراء أو بيع هنا.</p>
         <p class="caption">الأسعار من عقود الذهب الآجلة (GC=F) من فيد ياهو، مش من سعر بروكر FundedNext بالظبط. الفوليوم والماكد محسوبين من نفس الشموع دي، فأي فرق بينهم وبين منصة تانية سببه اختلاف مصدر الشموع مش حساب غلط.</p>
     </section>
 
@@ -311,6 +316,6 @@
 </div>
 
 <script src="./analysts.js?v=17"></script>
-<script src="./app.js?v=19"></script>
+<script src="./app.js?v=21"></script>
 </body>
 </html>
