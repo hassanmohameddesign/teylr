@@ -77,7 +77,8 @@
             <div class="zoom-btns" role="group" aria-label="تكبير وتصغير الشارت">
                 <button type="button" class="zoom-btn" id="zoomIn" aria-label="كبّر الشارت">+</button>
                 <button type="button" class="zoom-btn" id="zoomOut" aria-label="صغّر الشارت">−</button>
-                <button type="button" class="zoom-btn" id="lineTool" aria-label="ارسم خط اتجاه">╱</button>
+                <button type="button" class="zoom-btn draw-btn" id="lineTool" aria-label="ارسم خط اتجاه">خط اتجاه</button>
+                <button type="button" class="zoom-btn draw-btn" id="lineClear" aria-label="امسح خطوط الرسم">مسح</button>
             </div>
         </div>
         <div class="spot-panel" id="spotPanel" aria-live="polite"></div>
@@ -519,6 +520,6 @@
     document.head.appendChild(s);
 })();
 </script>
-<script defer src="./app.js?v=69"></script>
+<script defer src="./app.js?v=70"></script>
 </body>
 </html>
