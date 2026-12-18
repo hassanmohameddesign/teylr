@@ -1287,7 +1287,8 @@
         var defN = daily ? 30 : (crtTf === '15' ? 90 : 60);
         var nWant = Math.min(all.length, chartZoom || defN);
         var endIdx = Math.max(nWant, all.length - Math.min(chartShift, all.length - nWant));
-        var bars = all.slice(endIdx - nWant, endIdx);
+        var startIdx = endIdx - nWant;
+        var bars = all.slice(startIdx, endIdx);
         var stepDen = bars.length;
         var padR = 88, padL = 8, padT = 18, padB = 22;
         var liveLast = all[all.length - 2];
@@ -1380,6 +1381,42 @@
         var tfTag = daily ? '1D' : (crtTf === '15' ? '15m' : '4H');
         g.fillText(tfTag + ' CRH ' + fmt(crh, 2), w - padR + 3, yCRH + 3);
         g.fillText(tfTag + ' CRL ' + fmt(crl, 2), w - padR + 3, yCRL + 3);
+
+        /* previous-day high/low of the current day (15m view) */
+        if (crtTf === '15') {
+            var st15 = todayStats();
+            if (st15 && st15.pdh !== null) {
+                var span15 = max - min;
+                [{ v: st15.pdh, name: 'PDH', sw: st15.sweptHigh }, { v: st15.pdl, name: 'PDL', sw: st15.sweptLow }].forEach(function (L) {
+                    if (L.v < min - span15 * 0.12 || L.v > max + span15 * 0.12) return;
+                    var y = yAt(L.v);
+                    g.save();
+                    g.strokeStyle = P.dim;
+                    g.setLineDash([4, 3]);
+                    g.lineWidth = 1;
+                    g.beginPath(); g.moveTo(padL, y); g.lineTo(w - padR, y); g.stroke();
+                    g.restore();
+                    g.fillStyle = P.dim;
+                    g.font = '8px sans-serif';
+                    g.textAlign = 'left';
+                    g.direction = 'ltr';
+                    g.fillText(L.name + ' ' + fmt(L.v, 2), w - padR + 3, y + 3);
+                    g.direction = 'inherit';
+                    if (L.sw) {
+                        for (var q = startIdx; q < endIdx; q++) {
+                            if (all[q].t === L.sw.t) {
+                                var sx2 = xAt(q - startIdx);
+                                g.fillStyle = P.mark;
+                                g.beginPath();
+                                g.arc(sx2, y, 2.6, 0, Math.PI * 2);
+                                g.fill();
+                                break;
+                            }
+                        }
+                    }
+                });
+            }
+        }
 
         var marks = 0, lastHigh = -1, lastLow = -1;
         var sweepHits = [];
@@ -1500,6 +1537,132 @@
         var b = crtTf === '1d' ? c.bars1d : (crtTf === '15' ? c.bars15 : c.bars4);
         return b && b.length > 5 ? b : null;
     }
+
+    function dayKey(ts) {
+        var d = new Date(ts * 1000);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function condFacts(bars) {
+        if (!bars || bars.length < 6) return null;
+        var n = bars.length;
+        var prev = bars[n - 2];
+        var crh = prev.h, crl = prev.l;
+        var price = bars[n - 1].c;
+        var sweep = null, breakOut = null, i, j;
+        for (i = Math.max(0, n - 24); i < n; i++) {
+            var b = bars[i];
+            if (b.h > crh && b.c < crh) sweep = { kind: 'above', level: crh, wick: b.h, close: b.c, t: b.t };
+            else if (b.l < crl && b.c > crl) sweep = { kind: 'below', level: crl, wick: b.l, close: b.c, t: b.t };
+        }
+        for (j = n - 1; j >= Math.max(0, n - 24); j--) {
+            if (bars[j].c > crh) { breakOut = { dir: 'above', price: bars[j].c, t: bars[j].t }; break; }
+            if (bars[j].c < crl) { breakOut = { dir: 'below', price: bars[j].c, t: bars[j].t }; break; }
+        }
+        var gaps = fvgList(bars), near = null;
+        gaps.forEach(function (g) {
+            var d = price < g.lo ? (g.lo - price) : (price > g.hi ? (price - g.hi) : 0);
+            if (!near || d < near.d) near = { g: g, d: d };
+        });
+        return { crh: crh, crl: crl, price: price, sweep: sweep, breakOut: breakOut, near: near, met: (sweep ? 1 : 0) + (breakOut ? 1 : 0) + (near ? 1 : 0) };
+    }
+    function todayStats() {
+        var c = radarReadCache();
+        if (!c || !c.bars15 || c.bars15.length < 12) return null;
+        var bars = c.bars15;
+        var lastKey = dayKey(bars[bars.length - 1].t);
+        var today = [], prev = [], keys = [];
+        bars.forEach(function (b) {
+            var k = dayKey(b.t);
+            if (keys.indexOf(k) < 0) keys.push(k);
+            if (k === lastKey) today.push(b);
+        });
+        if (today.length < 2) return null;
+        var prevKey = null;
+        for (var i = keys.length - 1; i >= 0; i--) { if (keys[i] !== lastKey) { prevKey = keys[i]; break; } }
+        if (prevKey) bars.forEach(function (b) { if (dayKey(b.t) === prevKey) prev.push(b); });
+        var o = today[0].o, hi = -Infinity, lo = Infinity, hiT = 0, loT = 0;
+        today.forEach(function (b) { if (b.h > hi) { hi = b.h; hiT = b.t; } if (b.l < lo) { lo = b.l; loT = b.t; } });
+        var last = today[today.length - 1];
+        var pdh = null, pdl = null;
+        if (prev.length) {
+            pdh = -Infinity; pdl = Infinity;
+            prev.forEach(function (b) { if (b.h > pdh) pdh = b.h; if (b.l < pdl) pdl = b.l; });
+        }
+        var sweptHigh = null, sweptLow = null;
+        if (pdh !== null) {
+            today.forEach(function (b) {
+                if (b.h > pdh && (!sweptHigh || b.h > sweptHigh.wick)) sweptHigh = { wick: b.h, t: b.t };
+                if (b.l < pdl && (!sweptLow || b.l < sweptLow.wick)) sweptLow = { wick: b.l, t: b.t };
+            });
+        }
+        return {
+            key: lastKey, open: o, high: hi, low: lo, highT: hiT, lowT: loT,
+            price: last.c, lastT: last.t, bars: today.length,
+            pdh: pdh, pdl: pdl, sweptHigh: sweptHigh, sweptLow: sweptLow
+        };
+    }
+    function placeInRange(price, lo, hi) {
+        if (!(hi > lo)) return 'المدى لسه ما اتكوّنش';
+        var f = (price - lo) / (hi - lo);
+        var where = f >= 0.6667 ? 'التلت العلوي' : (f >= 0.3333 ? 'التلت الأوسط' : 'التلت الواطي');
+        return where + ' من مدى اليوم (بعد <bdi dir="ltr">' + fmt(f * 100, 0) + '</bdi>% من قاع اليوم)';
+    }
+    function renderTodayPanel() {
+        var box = $('todayPanel');
+        if (!box) return;
+        var st = todayStats();
+        if (!st) {
+            box.innerHTML = '<div class="tp-head">النهاردة</div><div class="tp-row">مفيش شموع كفاية لليوم الحالي لسه.</div>';
+            return;
+        }
+        var html = '<div class="tp-head">النهاردة · <bdi dir="ltr">' + ltrTime(st.lastT).split(' ').slice(0, 2).join(' ') + '</bdi> <span class="tp-sub">(' + st.bars + ' شمعة ١٥ دقيقة)</span></div>';
+        html += '<div class="tp-row"><span class="tp-k">الافتتاح</span> <bdi dir="ltr">' + fmt(st.open, 2) + '</bdi> · <span class="tp-k">أعلى</span> <bdi dir="ltr">' + fmt(st.high, 2) + '</bdi> (<bdi dir="ltr">' + ltrTime(st.highT) + '</bdi>) · <span class="tp-k">أوطى</span> <bdi dir="ltr">' + fmt(st.low, 2) + '</bdi> (<bdi dir="ltr">' + ltrTime(st.lowT) + '</bdi>)</div>';
+        html += '<div class="tp-row"><span class="tp-k">السعر دلوقتي</span> <bdi dir="ltr">' + fmt(st.price, 2) + '</bdi> · <span class="tp-k">مدى اليوم</span> <bdi dir="ltr">' + fmt(st.high - st.low, 2) + '</bdi> نقطة</div>';
+        html += '<div class="tp-row">السعر في ' + placeInRange(st.price, st.low, st.high) + '</div>';
+
+        var sweptTxt;
+        if (st.pdh === null) {
+            sweptTxt = 'مفيش يوم سابق في الشموع المتاحة، فمش قادر أقول اتسحب ولا لأ.';
+        } else if (st.sweptHigh && st.sweptLow) {
+            sweptTxt = 'اتسحب الاتنين: قمة اليوم اللي فات <bdi dir="ltr">' + fmt(st.pdh, 2) + '</bdi> (وصل <bdi dir="ltr">' + fmt(st.sweptHigh.wick, 2) + '</bdi> · <bdi dir="ltr">' + ltrTime(st.sweptHigh.t) + '</bdi>) وقاع اليوم اللي فات <bdi dir="ltr">' + fmt(st.pdl, 2) + '</bdi> (وصل <bdi dir="ltr">' + fmt(st.sweptLow.wick, 2) + '</bdi> · <bdi dir="ltr">' + ltrTime(st.sweptLow.t) + '</bdi>)';
+        } else if (st.sweptHigh) {
+            sweptTxt = 'اتسحبت قمة اليوم اللي فات <bdi dir="ltr">' + fmt(st.pdh, 2) + '</bdi> ووصل <bdi dir="ltr">' + fmt(st.sweptHigh.wick, 2) + '</bdi> · <bdi dir="ltr">' + ltrTime(st.sweptHigh.t) + '</bdi>. قاع اليوم اللي فات <bdi dir="ltr">' + fmt(st.pdl, 2) + '</bdi> ما اتسحبش.';
+        } else if (st.sweptLow) {
+            sweptTxt = 'اتسحب قاع اليوم اللي فات <bdi dir="ltr">' + fmt(st.pdl, 2) + '</bdi> ووصل <bdi dir="ltr">' + fmt(st.sweptLow.wick, 2) + '</bdi> · <bdi dir="ltr">' + ltrTime(st.sweptLow.t) + '</bdi>. قمة اليوم اللي فات <bdi dir="ltr">' + fmt(st.pdh, 2) + '</bdi> ما اتسحبتش.';
+        } else {
+            sweptTxt = 'مفيش سحب: السعر لسه ما عدّاش قمة اليوم اللي فات <bdi dir="ltr">' + fmt(st.pdh, 2) + '</bdi> ولا قاعه <bdi dir="ltr">' + fmt(st.pdl, 2) + '</bdi>.';
+        }
+        html += '<div class="tp-row"><span class="tp-k">مستويات اليوم اللي فات</span> ' + sweptTxt + '</div>';
+
+        var cache = radarReadCache();
+        var tfs = [
+            { name: '15 دقيقة', bars: cache.bars15 },
+            { name: '4 ساعات', bars: cache.bars4 },
+            { name: 'اليومي', bars: cache.bars1d }
+        ];
+        html += '<div class="tp-verdicts">';
+        tfs.forEach(function (t) {
+            var f = condFacts(t.bars);
+            if (!f) { html += '<div class="tp-v"><b>' + t.name + '</b>: مفيش شموع كفاية.</div>'; return; }
+            var miss = [];
+            if (!f.sweep) miss.push('سحب');
+            if (!f.breakOut) miss.push('إغلاق بره المدى');
+            if (!f.near) miss.push('فجوة مفتوحة');
+            var line = '<div class="tp-v"><b>' + t.name + '</b>: <bdi dir="ltr">' + f.met + '/3</bdi> متحققة';
+            line += miss.length ? ' — ناقص: ' + miss.join(' و') : ' — التلاتة متحققين';
+            if (f.sweep && dayKey(f.sweep.t) === st.key) {
+                line += ' · السحب النهاردة عند <bdi dir="ltr">' + fmt(f.sweep.wick, 2) + '</bdi> (<bdi dir="ltr">' + ltrTime(f.sweep.t) + '</bdi>)، والسعر دلوقتي <bdi dir="ltr">' + fmt(f.price, 2) + '</bdi> أي بعيد <bdi dir="ltr">' + fmt(Math.abs(f.price - f.sweep.wick), 2) + '</bdi> نقطة';
+            } else if (f.sweep) {
+                line += ' · آخر سحب ' + dayWord(f.sweep.t) + ' عند <bdi dir="ltr">' + fmt(f.sweep.wick, 2) + '</bdi>';
+            }
+            line += '</div>';
+            html += line;
+        });
+        html += '</div>';
+        html += '<div class="tp-note">كل ده محسوب من شموع نفس اليوم: السعر والوقت والمسافة. مفيش تفسير لسبب الحركة، ومفيش دخول ولا وقف ولا هدف.</div>';
+        box.innerHTML = html;
+    }
+
     function renderConditionsPanel() {
         var box = $('condPanel');
         if (!box) return;
@@ -1571,6 +1734,7 @@
         renderBias();
         renderConditions();
         drawLevelChart();
+        renderTodayPanel();
         renderConditionsPanel();
     }
 
