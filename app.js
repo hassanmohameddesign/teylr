@@ -731,14 +731,14 @@
     function radarFetchSymbol(sym, interval, range) {
         var yahoo = SYMBOLS[sym] || SYMBOLS.XAUUSD;
         var base = 'https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(yahoo);
-        return fetch(base + '?interval=' + interval + '&range=' + range, { cache: 'no-store' })
+        return fetch(base + '?interval=' + interval + '&range=' + range + '&_=' + Date.now(), { cache: 'no-store' })
             .then(function (r) {
                 if (!r.ok) throw new Error('HTTP ' + r.status);
                 return r.text();
             }).then(parseChart);
     }
     function radarFetch(interval, range) {
-        var url = RADAR_SRC + '?interval=' + interval + '&range=' + range;
+        var url = RADAR_SRC + '?interval=' + interval + '&range=' + range + '&_=' + Date.now();
         return fetch(url, { cache: 'no-store' }).then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status);
             return r.text();
@@ -2272,6 +2272,7 @@
         renderConditions();
         drawLevelChart();
         renderTodayPanel();
+        renderSpot();
         renderConditionsPanel();
         renderScenario();
         renderTrades();
@@ -2290,7 +2291,75 @@
         store.rows.forEach(function (r) { if (r.kind === 'trade') base += (Number(r.result) || 0); });
         return base;
     }
+    /* ---------- live spot (gold-api) ---------- */
+    var SPOT_SRC = 'https://api.gold-api.com/price/XAU';
+    var SPOT_MS = 5000;
+    var SPOT_KEY = 'teylr.spot.v1';
+    var spotState = { price: null, at: null, err: null, busy: false };
+    function spotRead() {
+        try { return JSON.parse(localStorage.getItem(SPOT_KEY) || 'null'); } catch (e) { return null; }
+    }
+    function spotWrite(o) { try { localStorage.setItem(SPOT_KEY, JSON.stringify(o)); } catch (e) {} }
+    function spotFresh() {
+        if (spotState.price) return spotState.price;
+        var c = spotRead();
+        if (c && c.price && c.at && (Date.now() - c.at) < 10 * 60 * 1000) return c.price;
+        return null;
+    }
+    function pollSpot() {
+        if (spotState.busy) return;
+        spotState.busy = true;
+        fetch(SPOT_SRC + '?_=' + Date.now(), { cache: 'no-store' })
+            .then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            }).then(function (d) {
+                var p = Number(d && d.price);
+                if (!isFinite(p) || p <= 0) throw new Error('السعر مش مفهوم');
+                spotState.price = p;
+                spotState.at = d.updatedAt ? Date.parse(d.updatedAt) : Date.now();
+                if (!isFinite(spotState.at)) spotState.at = Date.now();
+                spotState.err = null;
+                spotState.busy = false;
+                spotWrite({ price: spotState.price, at: spotState.at });
+                renderSpot();
+                renderTrades();
+            }).catch(function (e) {
+                spotState.busy = false;
+                spotState.err = (e && e.message) ? e.message : 'خطأ';
+                renderSpot();
+            });
+    }
+    function renderSpot() {
+        var box = $('spotPanel');
+        if (!box) return;
+        var c = radarReadCache();
+        var bars = c ? (crtTf === '1d' ? c.bars1d : (crtTf === '15' ? c.bars15 : c.bars4)) : null;
+        var last = (bars && bars.length) ? bars[bars.length - 1] : null;
+        var spot = spotState.price;
+        var spotAt = spotState.at;
+        if (!spot) { var s = spotRead(); if (s && s.price) { spot = s.price; spotAt = s.at; } }
+        var basis = (spot && last) ? (last.c - spot) : null;
+        var html = '';
+        html += '<div class="spot-row is-spot">' +
+            '<span class="spot-k">سبوت XAU</span>' +
+            '<b class="spot-v" id="spotPrice" dir="ltr">' + (spot ? fmt(spot, 2) : '—') + '</b>' +
+            '<span class="spot-t">' + (spot ? 'آخر تحديث ' + ltrTime(Math.round((spotAt || 0) / 1000)) : (spotState.err ? 'الفيد مش راضي يرد' : 'بيجيب…')) + '</span>' +
+            '</div>';
+        html += '<div class="spot-row">' +
+            '<span class="spot-k">عقود GC=F</span>' +
+            '<b class="spot-v" id="chartPrice" dir="ltr">' + (last ? fmt(last.c, 2) : '—') + '</b>' +
+            '<span class="spot-t">' + (last ? 'آخر شمعة ' + ltrTime(last.t) : 'مفيش شموع') + '</span>' +
+            '</div>';
+        html += '<div class="spot-basis">' +
+            (basis === null ? 'الفرق بينهم: —' : 'الفرق (عقود − سبوت) <bdi dir="ltr">' + ptsTxt(basis) + '</bdi> نقطة') +
+            ' <span class="spot-note">الفرق طبيعي في الذهب (كونتانجو) ومش خطأ.</span></div>';
+        box.innerHTML = html;
+    }
+
     function livePrice() {
+        var s = spotFresh();
+        if (s) return s;
         var st = todayStats();
         return st ? st.price : null;
     }
@@ -2308,8 +2377,9 @@
             r: riskPts > 0 ? pts / riskPts : null
         };
     }
-    function ptsTxt(v) { return (v >= 0 ? '+' : '−') + fmt(Math.abs(v), 2); }
-    function moneySigned(v) { return (v >= 0 ? '+$' : '−$') + fmt(Math.abs(v), 2); }
+    function zeroish(v) { return Math.abs(v) < 0.005 ? 0 : v; }
+    function ptsTxt(v) { v = zeroish(v); return (v >= 0 ? '+' : '−') + fmt(Math.abs(v), 2); }
+    function moneySigned(v) { v = zeroish(v); return (v >= 0 ? '+$' : '−$') + fmt(Math.abs(v), 2); }
 
     function renderTrades() {
         var openBox = $('trOpen'), closedBox = $('trClosed'), strip = $('trStrip');
@@ -2352,7 +2422,7 @@
                     '<div class="tr-head"><b>' + (t.sym || 'XAUUSD') + ' · ' + (t.dir === 'sell' ? 'بيع' : 'شراء') + '</b>' +
                     '<span class="tr-pnl ' + (c.money >= 0 ? 'is-up' : 'is-down') + '"><bdi dir="ltr">' + ptsTxt(c.pts) + '</bdi> نقطة · <bdi dir="ltr">' + moneySigned(c.money) + '</bdi></span></div>' +
                     '<div class="tr-meta">دخول <bdi dir="ltr">' + fmt(t.entry, 2) + '</bdi> · وقف <bdi dir="ltr">' + fmt(t.stop, 2) + '</bdi> · هدف <bdi dir="ltr">' + fmt(t.target, 2) + '</bdi> · اللوت <bdi dir="ltr">' + fmt(t.lots, 2) + '</bdi></div>' +
-                    '<div class="tr-meta">السعر دلوقتي <bdi dir="ltr">' + (price === null ? '—' : fmt(price, 2)) + '</bdi> · للوقف <bdi dir="ltr">' + fmt(c.toStop, 2) + '</bdi> نقطة · للهدف <bdi dir="ltr">' + fmt(c.toTarget, 2) + '</bdi> نقطة · R <bdi dir="ltr">' + (c.r === null ? '—' : fmt(c.r, 2)) + '</bdi></div>' +
+                    '<div class="tr-meta">السعر دلوقتي <bdi dir="ltr">' + (price === null ? '—' : fmt(price, 2)) + '</bdi> · للوقف <bdi dir="ltr">' + fmt(c.toStop, 2) + '</bdi> نقطة · للهدف <bdi dir="ltr">' + fmt(c.toTarget, 2) + '</bdi> نقطة · R <bdi dir="ltr">' + (c.r === null ? '—' : fmt(zeroish(c.r), 2)) + '</bdi></div>' +
                     '<div class="tr-meta">مخاطرة الصفقة لو ضرب الوقف <bdi dir="ltr">$' + fmt(c.riskMoney, 2) + '</bdi></div>' +
                     '<div class="tr-actions"><button type="button" class="btn ghost small" data-close="' + t.id + '">اقفل عند السعر الحالي</button></div>' +
                     '</div>';
@@ -2709,6 +2779,10 @@
             save();
             renderAlert();
         });
+
+        /* live spot every 5s */
+        pollSpot();
+        setInterval(function () { if (!document.hidden) pollSpot(); }, SPOT_MS);
 
         /* auto refresh candles (backs off to 2 min if the proxy refuses) */
         (function scheduleRefresh() {
