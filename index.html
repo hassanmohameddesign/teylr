@@ -55,9 +55,17 @@
     <button type="button" class="btn primary small" id="installBtn">أضف التطبيق</button>
 </div>
 <div class="alert-banner" id="alertBanner" hidden></div>
-<main class="page" id="viewChart" hidden>
+<main class="page page-chart" id="viewChart" hidden>
+    <section class="card tv-card" id="tvSection">
+        <div class="tv-head">
+            <h2>الشارت</h2>
+            <span class="tv-sym" dir="ltr">XAUUSD · OANDA · 4H</span>
+        </div>
+        <div id="tvChart" class="tv-chart"></div>
+        <p class="caption">شارت تريدنج فيو مدمج، بيملا الشاشة، وبتقدر تسحب وتزوّم وتفتح الأدوات من جواه. الفريم الافتراضي 4 ساعات وبتغيّره من فوق. أي مؤشر تضيفه من مكتبة تريدنج فيو بيفضل محفوظ على الجهاز ده.</p>
+    </section>
     <section class="card" id="chartSection">
-        <h2>الشارت</h2>
+        <h2>شارت تيّر (CRT)</h2>
         <p class="body-text">الشارت ده مرسوم من شموع الذهب نفسها اللي الرادار بيقراها، مفيش شارت تاني في الصفحة. زرار الفريم بيغيّر بين 4 ساعات (فريم البايس) و15 دقيقة (فريم الدخول) ويومي. تحت الشموع فوليوم وماكد محسوبين من نفس الشموع.</p>
         <div class="spot-panel" id="spotPanel" aria-live="polite"></div>
         <div class="tf-row" id="crtTfRow" role="group" aria-label="فريم شارت تيّر">
@@ -469,6 +477,39 @@
 <script src="./analysts2.js?v=1"></script>
 <script src="./analysts3.js?v=1"></script>
 <script src="./indicators.js?v=8"></script>
-<script src="./app.js?v=49"></script>
+<script>
+(function () {
+    function mount() {
+        var el = document.getElementById('tvChart');
+        if (!el || !window.TradingView || el.getAttribute('data-tv') === 'on') return;
+        el.setAttribute('data-tv', 'on');
+        el.innerHTML = '';
+        try {
+            new TradingView.widget({
+                container_id: 'tvChart',
+                symbol: 'OANDA:XAUUSD',
+                interval: '240',
+                timezone: 'Africa/Cairo',
+                theme: 'dark',
+                style: '1',
+                locale: 'ar',
+                autosize: true,
+                hide_side_toolbar: false,
+                allow_symbol_change: true,
+                withdateranges: true,
+                save_image: false,
+                studies: []
+            });
+        } catch (e) { el.setAttribute('data-tv', ''); }
+    }
+    window.__mountTV = mount;
+    var s = document.createElement('script');
+    s.src = 'https://s3.tradingview.com/tv.js';
+    s.async = true;
+    s.onload = mount;
+    document.head.appendChild(s);
+})();
+</script>
+<script src="./app.js?v=50"></script>
 </body>
 </html>
