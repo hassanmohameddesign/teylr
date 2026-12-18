@@ -8,8 +8,8 @@
     var TF = [
         { id: '5m', label: '٥ دقايق', interval: '5m', range: '5d' },
         { id: '15m', label: '١٥ دقيقة', interval: '15m', range: '5d' },
-        { id: '1h', label: 'ساعة', interval: '60m', range: '30d' },
-        { id: '4h', label: '٤ ساعات', interval: '60m', range: '30d' }
+        { id: '1h', label: 'ساعة', interval: '60m', range: '60d' },
+        { id: '4h', label: '٤ ساعات', interval: '60m', range: '60d' }
     ];
 
     function $(id) { return document.getElementById(id); }
@@ -298,7 +298,7 @@
         var urls = [
             { interval: '5m', range: '5d' },
             { interval: '15m', range: '5d' },
-            { interval: '60m', range: '30d' }
+            { interval: '60m', range: '60d' }
         ];
         Promise.all(urls.map(function (u) {
             var url = SRC + '?interval=' + u.interval + '&range=' + u.range + '&_=' + Date.now();
