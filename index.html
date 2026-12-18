@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="تيّلر">
 <link rel="icon" href="./icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=25">
+<link rel="stylesheet" href="./styles.css?v=26">
 </head>
 <body>
 <header class="topbar">
@@ -82,6 +82,7 @@
     <section class="card" id="chartSection">
         <h2>الشارت</h2>
         <p class="body-text">الشارت ده مرسوم من شموع الذهب نفسها اللي الرادار بيقراها، مفيش شارت تاني في الصفحة. زرار الفريم بيغيّر بين 4 ساعات (فريم البايس) و15 دقيقة (فريم الدخول) ويومي. تحت الشموع فوليوم وماكد محسوبين من نفس الشموع.</p>
+        <div class="spot-panel" id="spotPanel" aria-live="polite"></div>
         <div class="today-panel" id="todayPanel" aria-live="polite"></div>
         <div class="tf-row" id="crtTfRow" role="group" aria-label="فريم شارت تيّر">
             <button type="button" class="chip" data-crt="15">15 دقيقة</button>
@@ -99,7 +100,7 @@
         <div class="cond-panel" id="condPanel" aria-live="polite"></div>
         <div class="scenario-panel" id="scenarioPanel" aria-live="polite"></div>
         <p class="caption">على يمين الشارت مقياس سعر متدرج، والمستوى اللي السعر عنده دلوقتي عليه علامة لوحدها. تحت الشارت تكبير وتصغير بإصبعين أو بزرار + و −، وسحب بإصبع واحد للتنقل بين الشموع. الخطين CRH وCRL هما قمة وقاع الشمعة السابقة على الفريم اللي تختاره، والمنطقة بينهم مظللة. المستطيلات المظللة هي الفجوات السعرية اللي لسه ما اتغطتش. علامة «سحب» بتظهر لما السعر يطلع فوق CRH أو ينزل تحت CRL ويرجع يقفل جوه المدى. الفوليوم بالأعمدة تحت الشموع، والماكد بإعداداته المعتادة 12 و26 و9 مع خط الإشارة والهستوجرام. مفيش أي سهم شراء أو بيع هنا.</p>
-        <p class="caption">الأسعار من عقود الذهب الآجلة (GC=F) من فيد ياهو، مش من سعر بروكر FundedNext بالظبط. الفوليوم والماكد محسوبين من نفس الشموع دي، فأي فرق بينهم وبين منصة تانية سببه اختلاف مصدر الشموع مش حساب غلط.</p>
+        <p class="caption">الشموع والمستويات والشروط من عقود الذهب الآجلة (GC=F) من فيد ياهو، وممكن تتأخر دقايق في الساعات الهادية، وده اللي بيخلي الشارت واقف. سبوت XAU فوق بيتحدث كل ٥ ثواني من gold-api، والفرق بين الاتنين معروض بنقط. الاتنين مش سعر بروكر FundedNext بالظبط. الفوليوم والماكد محسوبين من نفس الشموع دي، فأي فرق بينهم وبين منصة تانية سببه اختلاف مصدر الشموع مش حساب غلط.</p>
     </section>
 
     <section class="card" id="accountSection">
@@ -377,6 +378,6 @@
 <script src="./analysts.js?v=19"></script>
 <script src="./analysts2.js?v=1"></script>
 <script src="./analysts3.js?v=1"></script>
-<script src="./app.js?v=24"></script>
+<script src="./app.js?v=25"></script>
 </body>
 </html>
