@@ -832,3 +832,10 @@ body[data-view="trades"] .page { padding-bottom: calc(160px + env(safe-area-inse
 .sc-mults { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .sc-mult { border: 1px solid var(--edge); border-radius: 8px; padding: 3px 8px; }
 .sc-mult.is-on { border-color: var(--teal); color: var(--teal); }
+
+/* ---------- خلاصة ---------- */
+.sum-list { margin: 6px 0 0; padding: 0; }
+.sum-row { display: flex; flex-direction: column; gap: 2px; padding: 9px 0; border-bottom: 1px solid var(--edge); }
+.sum-row:last-child { border-bottom: 0; }
+.sum-row dt { font-size: 10px; letter-spacing: 0.06em; color: var(--ink-3); font-weight: 700; }
+.sum-row dd { margin: 0; font-size: 12.5px; line-height: 1.75; color: var(--ink); font-variant-numeric: tabular-nums; }
