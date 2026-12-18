@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="تيّلر">
 <link rel="icon" href="./icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=26">
+<link rel="stylesheet" href="./styles.css?v=27">
 </head>
 <body>
 <header class="topbar">
@@ -340,9 +340,11 @@
         </div>
         <div class="actions">
             <button type="button" class="btn primary" id="trAdd">أضف صفقة</button>
+            <button type="button" class="btn ghost" id="trCheck">افحص</button>
             <span class="copy-state" id="trAddState"></span>
         </div>
-        <p class="caption">السعر الحالي من شموع الذهب اللي الشارت بيرسمها (GC=F)، مش من سعر البروكر. الفلوس بالعقد ١٠٠ أونصة للوت، قبل العمولة.</p>
+        <p class="caption">السعر الحالي سبوت XAU من gold-api، والفلوس بالعقد ١٠٠ أونصة للوت، قبل العمولة. الحساب من «رأس المال الأولي» فوق (افتراضي ٦٠٠٠).</p>
+        <div class="check-panel" id="checkPanel" aria-live="polite"></div>
     </section>
 
     <section class="card">
@@ -353,6 +355,11 @@
     <section class="card">
         <h2>الصفقات المقفولة</h2>
         <div id="trClosed"></div>
+    </section>
+
+    <section class="card">
+        <h2>سجل الالتزام</h2>
+        <div id="trDiscipline"></div>
     </section>
 </main>
 
@@ -378,6 +385,6 @@
 <script src="./analysts.js?v=19"></script>
 <script src="./analysts2.js?v=1"></script>
 <script src="./analysts3.js?v=1"></script>
-<script src="./app.js?v=25"></script>
+<script src="./app.js?v=26"></script>
 </body>
 </html>
