@@ -940,7 +940,7 @@ body[data-view="trades"] .page { padding-bottom: calc(160px + env(safe-area-inse
 .levels-wrap { position: relative; }
 #crtTfRow {
     display: flex; gap: 6px; justify-content: flex-start;
-    position: absolute; top: 8px; left: 8px; z-index: 3;
+    position: absolute; top: 10px; left: 56px; z-index: 3;
     margin: 0; padding: 0;
 }
 #crtTfRow .chip { font-size: 11px; padding: 4px 9px; }
