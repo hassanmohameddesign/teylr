@@ -55,6 +55,12 @@
         { label: 'صفحة خطة Stellar Instant', href: 'https://fundednext.com/cfds/stellar-instant' }
     ];
 
+    var RADAR = [
+        { name: 'فجوة سعرية (FVG) لسه ما اتقفلتش', text: 'بيدور على 3 شمعات ورا بعض: فراغ بين قمة الشمعة الأولى وقاع التالتة، والسعر لسه ما رجعش يلمسه.' },
+        { name: 'سحب سيولة قاع أو قمة', text: 'شمعة بتطلع فوق قمة قريبة أو تنزل تحت قاع قريب، وبعدين تقفل تاني جوه المستوى.' },
+        { name: 'إزاحة كسرت الهيكل', text: 'حركة بجسم أكبر من متوسط الشمعات اللي قبلها، وبتقفل فوق آخر قمة أو تحت آخر قاع.' }
+    ];
+
     /* ---------- helpers ---------- */
     function $(id) { return document.getElementById(id); }
 
@@ -425,6 +431,104 @@
         renderLog();
     }
 
+    /* ---------- chart ---------- */
+    var chartLibLoading = false;
+    var chartInterval = '240';
+
+    function showChartOffline(show) {
+        var box = $('chartOffline');
+        if (box) box.hidden = !show;
+    }
+
+    function markTimeframe() {
+        var row = $('tfRow');
+        if (!row) return;
+        [].forEach.call(row.querySelectorAll('.chip'), function (chip) {
+            chip.classList.toggle('is-on', chip.getAttribute('data-tf') === chartInterval);
+        });
+    }
+
+    function createWidget(interval) {
+        var host = $('tvChart');
+        if (!host || !window.TradingView) return;
+        host.innerHTML = '';
+        new window.TradingView.widget({
+            container_id: 'tvChart',
+            autosize: true,
+            symbol: 'OANDA:XAUUSD',
+            interval: String(interval),
+            timezone: 'Africa/Cairo',
+            theme: 'light',
+            style: '1',
+            locale: 'en',
+            toolbar_bg: '#f6f2ef',
+            enable_publishing: false,
+            withdateranges: true,
+            hide_side_toolbar: false,
+            allow_symbol_change: true,
+            details: false,
+            studies: ['STD;Volume', 'STD;VPVR']
+        });
+        window.setTimeout(function () {
+            if (!host.querySelector('iframe')) showChartOffline(true);
+        }, 8000);
+    }
+
+    function mountChart(interval) {
+        if (interval) chartInterval = String(interval);
+        markTimeframe();
+        var host = $('tvChart');
+        if (!host) return;
+        if (!navigator.onLine) { showChartOffline(true); return; }
+        showChartOffline(false);
+        if (window.TradingView) { createWidget(chartInterval); return; }
+        if (chartLibLoading) return;
+        chartLibLoading = true;
+        var script = document.createElement('script');
+        script.src = 'https://s3.tradingview.com/tv.js';
+        script.async = true;
+        script.onload = function () {
+            chartLibLoading = false;
+            try {
+                createWidget(chartInterval);
+            } catch (e) {
+                showChartOffline(true);
+            }
+        };
+        script.onerror = function () {
+            chartLibLoading = false;
+            showChartOffline(true);
+        };
+        document.head.appendChild(script);
+    }
+
+    /* ---------- radar ---------- */
+    function renderRadar() {
+        var box = $('radarBody');
+        if (!box) return;
+        box.innerHTML = '';
+        box.appendChild(callout('البيانات مش متاحة', 'مفيش مصدر شمعات مجاني لـXAUUSD بيشتغل من المتصفح على استضافة ثابتة، فالرادار مش بيقول صح أو غلط دلوقتي بدل ما يقولك رقم من مصدر تاني. تحت الشروط اللي بيدور عليها، وتقدر تتحقق منها بنفسك على الشارت فوق.', 'warning'));
+        var list = document.createElement('ul');
+        list.className = 'radar-list';
+        RADAR.forEach(function (item) {
+            var li = document.createElement('li');
+            li.className = 'radar-item';
+            var head = document.createElement('div');
+            head.className = 'radar-head';
+            var b = document.createElement('b');
+            b.textContent = item.name;
+            var st = document.createElement('span');
+            st.className = 'radar-state';
+            st.textContent = 'مش متاح';
+            head.appendChild(b); head.appendChild(st);
+            var p = document.createElement('p');
+            p.textContent = item.text;
+            li.appendChild(head); li.appendChild(p);
+            list.appendChild(li);
+        });
+        box.appendChild(list);
+    }
+
     /* ---------- review text ---------- */
     function reviewText() {
         var acc = account();
@@ -606,6 +710,37 @@
             renderPlan();
         });
 
+        /* install */
+        var installEvent = null;
+        window.addEventListener('beforeinstallprompt', function (event) {
+            window.__teylrInstallable = true;
+            event.preventDefault();
+            installEvent = event;
+            var bar = $('installHint');
+            if (bar) bar.hidden = false;
+        });
+        var installBtn = $('installBtn');
+        if (installBtn) {
+            installBtn.addEventListener('click', function () {
+                if (installEvent && installEvent.prompt) installEvent.prompt();
+            });
+        }
+        window.addEventListener('appinstalled', function () {
+            var bar = $('installHint');
+            if (bar) bar.hidden = true;
+        });
+
+        /* timeframes */
+        $('tfRow').addEventListener('click', function (e) {
+            var b = e.target.closest('[data-tf]');
+            if (!b) return;
+            mountChart(b.getAttribute('data-tf'));
+        });
+
+        window.addEventListener('offline', function () { showChartOffline(true); });
+        window.addEventListener('online', function () { showChartOffline(false); mountChart(chartInterval); });
+        $('chartRetry').addEventListener('click', function () { showChartOffline(false); mountChart(chartInterval); });
+
         $('reviewBtn').addEventListener('click', openReview);
         $('reviewClose').addEventListener('click', closeReview);
         $('reviewCopy').addEventListener('click', copyReview);
@@ -624,6 +759,8 @@
     });
     wire();
     renderAll();
+    renderRadar();
+    mountChart();
 
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
