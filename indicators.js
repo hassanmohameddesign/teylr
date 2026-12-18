@@ -316,6 +316,7 @@
 
         box.innerHTML = html;
 
+        try { document.dispatchEvent(new CustomEvent('teylr:ind')); } catch (e) {}
         box.querySelectorAll('td span[data-ind]').forEach(function (el) {
             el.addEventListener('click', function () {
                 var d = $('indDetail');
