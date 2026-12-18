@@ -1,5 +1,5 @@
 /* Teylr service worker: keeps the app shell on the device so it opens offline. */
-var CACHE = 'teylr-v39';
+var CACHE = 'teylr-v40';
 var ASSETS = [
     './',
     './index.html',
@@ -72,4 +72,10 @@ self.addEventListener('fetch', function (event) {
             });
         })
     );
+});
+
+self.addEventListener('message', function (event) {
+    if (event.data && event.data.type === 'SKIP_WAITING') {
+        self.skipWaiting();
+    }
 });
