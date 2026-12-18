@@ -42,6 +42,13 @@
         <p class="intro">حاسبة مخاطرة وخطة صفقة على قواعد حساب Stellar Instant. بتحسب اللوت من مسافة الوقف، وبتوريك فاضل لك كام من الحد المتحرك، وبتعدي معاك على خطوات دخولك بالترتيب. مفيش فيها توصية شراء أو بيع ولا توقع سعر.</p>
     </section>
 
+    <section class="card" id="readSection">
+        <h2>قراية السوق</h2>
+        <div id="biasBody"></div>
+        <div id="conditionsBody"></div>
+        <div id="briefBody"></div>
+    </section>
+
     <section class="card" id="todaySection">
         <h2>خطة اليوم <span class="today-date" id="todayDate"></span></h2>
         <div class="choice">
@@ -89,6 +96,15 @@
                 <button type="button" class="btn ghost" id="chartRetry">جرّب تاني</button>
             </div>
         </div>
+        <p class="chart-label">شارت تيّر: مدى الشمعة السابقة (CRH / CRL)، الفجوات، والسحب — مش توصية</p>
+        <div class="tf-row" id="crtTfRow" role="group" aria-label="فريم شارت تيّر">
+            <button type="button" class="chip is-on" data-crt="240">4 ساعات</button>
+            <button type="button" class="chip" data-crt="1d">يومي</button>
+        </div>
+        <div class="levels-wrap">
+            <canvas id="levelChart" height="300"></canvas>
+        </div>
+        <p class="caption">الشارت ده مرسوم من نفس شموع الرادار. الخطين CRH وCRL هما قمة وقاع الشمعة السابقة على الفريم اللي تختاره، والمنطقة بينهم مظللة. المستطيلات المظللة الفاتحة هي الفجوات السعرية اللي لسه ما اتغطتش. علامة «سحب» بتظهر لما السعر يطلع فوق CRH أو ينزل تحت CRL ويرجع يقفل جوه المدى. مفيش أي سهم شراء أو بيع هنا.</p>
         <p class="caption">الشارت من TradingView على رمز OANDA:XAUUSD. المؤشرات (فوليوم، فوليوم بروفايل، أي حاجة) من زرار Indicators في شريط الشارت. لو سعر البروكر بتاعك فرق بسيط عن الشارت، ده طبيعي بين مزودين مختلفين.</p>
     </section>
 
