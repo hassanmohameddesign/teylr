@@ -1270,8 +1270,8 @@
             '</div>' +
             '<div class="an-bar">' +
                 '<span class="an-seg is-up" style="width:' + pct(nUp) + '%"></span>' +
-                '<span class="an-seg is-wait" style="width:' + pct(nWait) + '%"></span>' +
                 '<span class="an-seg is-down" style="width:' + pct(nDown) + '%"></span>' +
+                '<span class="an-seg is-wait" style="width:' + pct(nWait) + '%"></span>' +
             '</div>' +
             '<p class="an-major">' + majorityLine(nUp, nDown, nWait, total) + '</p>' +
             '<p class="an-tally-note">ده عدّ لتحليلات منشورة بأسماء أصحابها. مش احتمال ولا نسبة نجاح، ومش ترتيب ولا ترجيح.</p>';
@@ -1318,7 +1318,10 @@
             var badge = document.createElement('span');
             badge.className = 'an-badge is-' + (it.dir || 'wait');
             badge.textContent = DIR_WORD[it.dir] || 'مستني';
-            top.appendChild(num); top.appendChild(nm); top.appendChild(badge);
+            var tag = document.createElement('span');
+            tag.className = 'an-school-tag' + (it.school ? ' is-on' : '');
+            tag.textContent = it.school ? 'نفس المدرسة' : 'مدرسة تانية';
+            top.appendChild(num); top.appendChild(nm); top.appendChild(badge); top.appendChild(tag);
             card.appendChild(top);
 
             var meta = document.createElement('div');
@@ -1328,10 +1331,7 @@
             plat.textContent = it.platform || '';
             var dt = document.createElement('span');
             dt.textContent = shortDate(it.date);
-            var tag = document.createElement('span');
-            tag.className = 'an-school-tag' + (it.school ? ' is-on' : '');
-            tag.textContent = it.school ? 'نفس المدرسة' : 'مدرسة تانية';
-            meta.appendChild(plat); meta.appendChild(dt); meta.appendChild(tag);
+            meta.appendChild(plat); meta.appendChild(dt);
             card.appendChild(meta);
 
             var sum = document.createElement('p');
@@ -2437,6 +2437,7 @@
         [].forEach.call(document.querySelectorAll('.nav-btn'), function (b) {
             b.classList.toggle('is-on', b.getAttribute('data-view') === v);
         });
+        document.body.setAttribute('data-view', v);
         try { localStorage.setItem('teylr.view', v); } catch (e) {}
         if (v === 'trades') renderTrades();
         window.scrollTo(0, 0);
