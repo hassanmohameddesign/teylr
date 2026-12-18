@@ -503,30 +503,215 @@
     }
 
     /* ---------- radar ---------- */
+    var RADAR_CACHE_KEY = 'teylr.candles.v1';
+    var RADAR_SRC = 'https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/GC%3DF';
+    var RADAR_FRESH_MS = 5 * 60 * 1000;
+    var radarBusy = false;
+    var radarState = { error: null };
+
+    function radarReadCache() {
+        try { return JSON.parse(localStorage.getItem(RADAR_CACHE_KEY) || 'null'); } catch (e) { return null; }
+    }
+    function radarWriteCache(obj) {
+        try { localStorage.setItem(RADAR_CACHE_KEY, JSON.stringify(obj)); } catch (e) {}
+    }
+    function radarTime(ts) {
+        if (!ts) return '';
+        try {
+            return new Date(ts * 1000).toLocaleString('ar-EG', {
+                timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+            });
+        } catch (e) { return new Date(ts * 1000).toISOString().slice(5, 16).replace('T', ' '); }
+    }
+    function parseChart(text) {
+        var i = text.indexOf('{"chart"');
+        if (i < 0) throw new Error('الرد مش شموع');
+        var d = JSON.parse(text.slice(i));
+        var res = d.chart && d.chart.result && d.chart.result[0];
+        if (!res || !res.timestamp) throw new Error('مفيش شموع في الرد');
+        var q = res.indicators.quote[0];
+        var out = [];
+        for (var k = 0; k < res.timestamp.length; k++) {
+            var o = q.open[k], h = q.high[k], l = q.low[k], c = q.close[k];
+            if (o == null || h == null || l == null || c == null) continue;
+            out.push({ t: res.timestamp[k], o: o, h: h, l: l, c: c });
+        }
+        return out;
+    }
+    function radarFetch(interval, range) {
+        var url = RADAR_SRC + '?interval=' + interval + '&range=' + range;
+        return fetch(url, { cache: 'no-store' }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.text();
+        }).then(parseChart);
+    }
+    function toFourHour(bars) {
+        var out = [], cur = null;
+        bars.forEach(function (b) {
+            var bucket = Math.floor(b.t / 14400) * 14400;
+            if (!cur || cur.t !== bucket) {
+                if (cur) out.push(cur);
+                cur = { t: bucket, o: b.o, h: b.h, l: b.l, c: b.c };
+            } else {
+                if (b.h > cur.h) cur.h = b.h;
+                if (b.l < cur.l) cur.l = b.l;
+                cur.c = b.c;
+            }
+        });
+        if (cur) out.push(cur);
+        return out;
+    }
+    function swingHigh(bars, from, to) {
+        var m = -Infinity;
+        for (var i = Math.max(0, from); i < to && i < bars.length; i++) if (bars[i].h > m) m = bars[i].h;
+        return m;
+    }
+    function swingLow(bars, from, to) {
+        var m = Infinity;
+        for (var i = Math.max(0, from); i < to && i < bars.length; i++) if (bars[i].l < m) m = bars[i].l;
+        return m;
+    }
+    function findFvg(bars) {
+        var n = bars.length;
+        if (n < 10) return { ok: false, text: 'مفيش شموع كفاية.' };
+        var gaps = [];
+        for (var i = Math.max(0, n - 80); i < n - 2; i++) {
+            var a = bars[i], c = bars[i + 2];
+            if (c.l > a.h) gaps.push({ dir: 'up', lo: a.h, hi: c.l, t: c.t, idx: i });
+            else if (c.h < a.l) gaps.push({ dir: 'down', lo: c.h, hi: a.l, t: c.t, idx: i });
+        }
+        var price = bars[n - 1].c;
+        var live = [];
+        gaps.forEach(function (g) {
+            var touched = false;
+            for (var j = g.idx + 3; j < n; j++) {
+                if (bars[j].l <= g.hi && bars[j].h >= g.lo) { touched = true; break; }
+            }
+            if (!touched) live.push(g);
+        });
+        if (!live.length) return { ok: false, text: 'مفيش فجوة سعرية لسه ما اتغطتش في آخر ٨٠ شمعة.' };
+        var below = null, above = null;
+        live.forEach(function (g) {
+            if (g.hi <= price) { if (!below || g.hi > below.hi) below = g; }
+            else if (g.lo >= price) { if (!above || g.lo < above.lo) above = g; }
+        });
+        var parts = [];
+        if (below) parts.push('تحت السعر: ' + fmt(below.lo, 2) + ' – ' + fmt(below.hi, 2) + ' (شمعة ' + radarTime(below.t) + ')');
+        if (above) parts.push('فوق السعر: ' + fmt(above.lo, 2) + ' – ' + fmt(above.hi, 2) + ' (شمعة ' + radarTime(above.t) + ')');
+        if (!parts.length) parts.push('فيه ' + live.length + ' فجوة مفتوحة بس مش قريبة من السعر الحالي.');
+        return { ok: true, text: parts.join(' · ') };
+    }
+    function findSweep(bars) {
+        var n = bars.length;
+        if (n < 40) return { ok: false, text: 'مفيش شموع كفاية.' };
+        var hi = swingHigh(bars, n - 40, n - 10);
+        var lo = swingLow(bars, n - 40, n - 10);
+        for (var i = n - 10; i < n; i++) {
+            var b = bars[i];
+            if (b.h > hi && b.c < hi) return { ok: true, text: 'شمعة سحبت فوق ' + fmt(hi, 2) + ' (وصلت ' + fmt(b.h, 2) + ') وقفلت تحته عند ' + fmt(b.c, 2) + ' — ' + radarTime(b.t) };
+            if (b.l < lo && b.c > lo) return { ok: true, text: 'شمعة سحبت تحت ' + fmt(lo, 2) + ' (وصلت ' + fmt(b.l, 2) + ') وقفلت فوقه عند ' + fmt(b.c, 2) + ' — ' + radarTime(b.t) };
+        }
+        return { ok: false, text: 'آخر ١٠ شموع مافيهاش سحب لقمة ' + fmt(hi, 2) + ' أو قاع ' + fmt(lo, 2) + ' ورجوع بإغلاق.' };
+    }
+    function findDisplacement(bars) {
+        var n = bars.length;
+        if (n < 25) return { ok: false, text: 'مفيش شموع كفاية.' };
+        var sum = 0, cnt = 0;
+        for (var i = n - 21; i < n - 1; i++) { sum += Math.abs(bars[i].c - bars[i].o); cnt++; }
+        var avg = cnt ? sum / cnt : 0;
+        var hi = swingHigh(bars, n - 30, n - 6);
+        var lo = swingLow(bars, n - 30, n - 6);
+        for (var k = n - 6; k < n; k++) {
+            var b = bars[k];
+            var body = Math.abs(b.c - b.o);
+            if (avg > 0 && body > avg * 1.5) {
+                if (b.c > hi && b.c > b.o) return { ok: true, text: 'شمعة جسمها ' + fmt(body, 2) + ' (متوسط ٢٠ شمعة ' + fmt(avg, 2) + ') وقفلت فوق ' + fmt(hi, 2) + ' عند ' + fmt(b.c, 2) + ' — ' + radarTime(b.t) };
+                if (b.c < lo && b.c < b.o) return { ok: true, text: 'شمعة جسمها ' + fmt(body, 2) + ' (متوسط ٢٠ شمعة ' + fmt(avg, 2) + ') وقفلت تحت ' + fmt(lo, 2) + ' عند ' + fmt(b.c, 2) + ' — ' + radarTime(b.t) };
+            }
+        }
+        return { ok: false, text: 'مفيش شمعة إزاحة كسرت الهيكل في آخر ٦ شموع (لازم جسم أكبر من ١.٥ ضعف متوسط ٢٠ شمعة).' };
+    }
+    function radarItem(name, tf, res) {
+        var li = document.createElement('li');
+        li.className = 'radar-item';
+        var head = document.createElement('div');
+        head.className = 'radar-head';
+        var b = document.createElement('b');
+        b.textContent = name + ' · ' + tf;
+        var st = document.createElement('span');
+        st.className = 'radar-state';
+        st.textContent = res.ok ? 'متحقق' : 'مش متحقق';
+        head.appendChild(b); head.appendChild(st);
+        var p = document.createElement('p');
+        p.textContent = res.text;
+        li.appendChild(head); li.appendChild(p);
+        return li;
+    }
     function renderRadar() {
         var box = $('radarBody');
         if (!box) return;
+        var cache = radarReadCache();
         box.innerHTML = '';
-        box.appendChild(callout('البيانات مش متاحة', 'مفيش مصدر شمعات مجاني لـXAUUSD بيشتغل من المتصفح على استضافة ثابتة، فالرادار مش بيقول صح أو غلط دلوقتي بدل ما يقولك رقم من مصدر تاني. تحت الشروط اللي بيدور عليها، وتقدر تتحقق منها بنفسك على الشارت فوق.', 'warning'));
-        var list = document.createElement('ul');
-        list.className = 'radar-list';
-        RADAR.forEach(function (item) {
-            var li = document.createElement('li');
-            li.className = 'radar-item';
-            var head = document.createElement('div');
-            head.className = 'radar-head';
-            var b = document.createElement('b');
-            b.textContent = item.name;
-            var st = document.createElement('span');
-            st.className = 'radar-state';
-            st.textContent = 'مش متاح';
-            head.appendChild(b); head.appendChild(st);
+
+        var bar = document.createElement('div');
+        bar.className = 'radar-head';
+        var stamp = document.createElement('span');
+        stamp.className = 'caption';
+        stamp.style.margin = '0';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn ghost small';
+        btn.textContent = radarBusy ? 'بيحدّث…' : 'حدّث الشموع';
+        btn.addEventListener('click', function () { loadRadar(true); });
+        bar.appendChild(stamp); bar.appendChild(btn);
+        box.appendChild(bar);
+
+        if (cache && cache.bars15 && cache.bars4) {
+            var age = Date.now() - (cache.fetchedAt || 0);
+            stamp.textContent = 'آخر تحديث ' + radarTime((cache.fetchedAt || 0) / 1000) + (age > RADAR_FRESH_MS ? ' · البيانات مش حديثة' : '');
+            var list = document.createElement('ul');
+            list.className = 'radar-list';
+            list.appendChild(radarItem('فجوة سعرية غير متغطاة', '15 دقيقة', findFvg(cache.bars15)));
+            list.appendChild(radarItem('سحب سيولة وإغلاق جوه', '15 دقيقة', findSweep(cache.bars15)));
+            list.appendChild(radarItem('إزاحة كسرت الهيكل', '15 دقيقة', findDisplacement(cache.bars15)));
+            list.appendChild(radarItem('فجوة سعرية غير متغطاة', '4 ساعات', findFvg(cache.bars4)));
+            list.appendChild(radarItem('سحب سيولة وإغلاق جوه', '4 ساعات', findSweep(cache.bars4)));
+            list.appendChild(radarItem('إزاحة كسرت الهيكل', '4 ساعات', findDisplacement(cache.bars4)));
+            box.appendChild(list);
             var p = document.createElement('p');
-            p.textContent = item.text;
-            li.appendChild(head); li.appendChild(p);
-            list.appendChild(li);
+            p.className = 'caption';
+            p.textContent = 'المصدر: ذهب فيوتشرز COMEX برمز GC=F من Yahoo، مش سبوت XAUUSD بالظبط. الفرق بينهم عادة بسيط بس مش صفر، فطابقه على سعر البروكر بتاعك. الشموع مخزّنة على جهازك، ولو الجلب فشل بيفضل يعرض آخر شموع نزلت ويقولك وقتها.';
+            box.appendChild(p);
+        } else if (radarState.error) {
+            stamp.textContent = '';
+            box.appendChild(callout('البيانات مش متاحة', radarState.error, 'warning'));
+        } else {
+            stamp.textContent = radarBusy ? 'بيجيب الشموع…' : 'لسه مفيش شموع — دوس «حدّث الشموع».';
+        }
+    }
+    function loadRadar(force) {
+        if (radarBusy) return;
+        var cache = radarReadCache();
+        if (!force && cache && cache.bars15 && (Date.now() - (cache.fetchedAt || 0)) < RADAR_FRESH_MS) { renderRadar(); return; }
+        if (!navigator.onLine) {
+            radarState.error = 'مفيش نت. الشموع اللي مخزّنة بتظهر لو موجودة.';
+            renderRadar();
+            return;
+        }
+        radarBusy = true;
+        radarState.error = null;
+        renderRadar();
+        Promise.all([radarFetch('15m', '5d'), radarFetch('60m', '30d')]).then(function (res) {
+            var bars15 = res[0], bars4 = toFourHour(res[1]);
+            if (!bars15.length || !bars4.length) throw new Error('مفيش شموع في الرد');
+            radarWriteCache({ fetchedAt: Date.now(), bars15: bars15, bars4: bars4 });
+            radarBusy = false;
+            renderRadar();
+        }).catch(function (e) {
+            radarBusy = false;
+            radarState.error = 'جربت أجيب الشموع ومعرفتش (' + (e && e.message ? e.message : 'خطأ') + ').';
+            renderRadar();
         });
-        box.appendChild(list);
     }
 
     /* ---------- review text ---------- */
@@ -760,6 +945,7 @@
     wire();
     renderAll();
     renderRadar();
+    loadRadar();
     mountChart();
 
     if ('serviceWorker' in navigator) {
