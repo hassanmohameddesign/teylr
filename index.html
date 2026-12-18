@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="تيّلر">
 <link rel="icon" href="./icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=30">
+<link rel="stylesheet" href="./styles.css?v=31">
 </head>
 <body>
 <header class="topbar">
@@ -28,6 +28,7 @@
     <button type="button" class="nav-btn is-on" data-view="home">الرئيسية</button>
     <button type="button" class="nav-btn" data-view="trades">صفقاتي</button>
     <button type="button" class="nav-btn" data-view="analysts">رأي المحللين</button>
+    <button type="button" class="nav-btn" data-view="changes">التحسينات</button>
 </nav>
 <div class="install-hint" id="installHint" hidden>
     <span>التطبيق جاهز يتثبت على شاشتك.</span>
@@ -368,6 +369,20 @@
     </section>
 </main>
 
+<main class="page" id="viewChanges" hidden>
+    <section class="card" id="changesSection">
+        <h2>التحسينات</h2>
+        <p class="body-text">كل يوم بيتضاف تحسين واحد للتطبيق، والأحدث فوق. كل سطر فيه التاريخ وإيه اللي اتغير، عشان تشوف التطبيق بيتحسن بدل ما يبقى كلام مخفي.</p>
+        <ul class="changelog" id="changelog">
+            <li>
+                <b>١٨ ديسمبر ٢٠٢٦</b>
+                <span>فحص الصفقة بقى يعدّ قواعد المخاطرة مع باقي قواعدك: لو الريسك فوق ١٪ أو إجمالي المفتوح بعد الصفقة فوق ٣٪، الصفقة بتتسجل «مخالفة» مش «مطابقة». وقاعدة الإزاحة بقت تكتب أكبر جسم فعلي في الشموع بدل ما تكرر رقم الحد مرتين.</span>
+            </li>
+        </ul>
+        <p class="caption">ده سجل التغييرات في التطبيق نفسه. مفيش فيه وعود ولا توقعات سعر: الفحص بيقول مطابقة قواعدك ولا لأ، ومش بيقول احتمال نجاح.</p>
+    </section>
+</main>
+
 <div class="dock">
     <button type="button" class="btn review" id="reviewBtn">راجع الصفقة</button>
 </div>
@@ -391,6 +406,6 @@
 <script src="./analysts2.js?v=1"></script>
 <script src="./analysts3.js?v=1"></script>
 <script src="./indicators.js?v=2"></script>
-<script src="./app.js?v=28"></script>
+<script src="./app.js?v=29"></script>
 </body>
 </html>
