@@ -21,11 +21,34 @@
     <span class="save-dot" id="saveState" data-state="unknown">بيتحفظ على جهازك</span>
 </header>
 
+<div class="install-hint" id="installHint" hidden>
+    <span>التطبيق جاهز يتثبت على شاشتك.</span>
+    <button type="button" class="btn primary small" id="installBtn">أضف التطبيق</button>
+</div>
 <main class="page">
     <section class="hero">
         <h1>تيّلر</h1>
         <p class="fact">الذهب XAUUSD · Stellar Instant · 6,000 دولار</p>
         <p class="intro">حاسبة مخاطرة وخطة صفقة على قواعد حساب Stellar Instant. بتحسب اللوت من مسافة الوقف، وبتوريك فاضل لك كام من الحد المتحرك، وبتعدي معاك على خطوات دخولك بالترتيب. مفيش فيها توصية شراء أو بيع ولا توقع سعر.</p>
+    </section>
+
+    <section class="card" id="chartSection">
+        <h2>الشارت</h2>
+        <p class="body-text">شارت TradingView على الذهب. زرار الفريم تحت بيغيّر الشارت بين 4 ساعات (فريم البايس) و15 دقيقة (فريم الدخول). الفوليوم والفوليوم بروفايل من زرار Indicators جوه الشارت لو مش ظاهرين.</p>
+        <div class="tf-row" id="tfRow" role="group" aria-label="الفريم">
+            <button type="button" class="chip is-on" data-tf="240">4 ساعات</button>
+            <button type="button" class="chip" data-tf="60">ساعة</button>
+            <button type="button" class="chip" data-tf="15">15 دقيقة</button>
+        </div>
+        <div class="chart-box">
+            <div class="tv-chart" id="tvChart"></div>
+            <div class="chart-offline" id="chartOffline" hidden>
+                <b>مفيش نت دلوقتي</b>
+                <p>الشارت محتاج اتصال. باقي التطبيق شغال عادي من غير نت.</p>
+                <button type="button" class="btn ghost" id="chartRetry">جرّب تاني</button>
+            </div>
+        </div>
+        <p class="caption">الشارت من TradingView على رمز OANDA:XAUUSD. المؤشرات (فوليوم، فوليوم بروفايل، أي حاجة) من زرار Indicators في شريط الشارت. لو سعر البروكر بتاعك فرق بسيط عن الشارت، ده طبيعي بين مزودين مختلفين.</p>
     </section>
 
     <section class="card" id="accountSection">
@@ -78,6 +101,15 @@
         <div id="calcResults"></div>
         <div id="calcNotes"></div>
         <p class="caption">الحساب: لوت الذهب = 100 أونصة، يعني كل دولار في الأونصة يساوي 100 دولار للوت. العمولة 0.0016% من قيمة الصفقة في كل اتجاه. الرافعة على الذهب في Stellar Instant 1:7.5، والمارجن = قيمة الصفقة مقسومة على 7.5. الشركة بتحسب الـ3% على مسافة الوقف بس، من غير عمولة وسبريد.</p>
+    </section>
+
+    <section class="card" id="radarSection">
+        <h2>رادار النموذج</h2>
+        <div class="callout">
+            <b>فحص ميكانيكي، مش تحليل</b>
+            <p>ده مش محلل ولا توصية شراء أو بيع. بيدور على شروط واضحة في الشموع، وبيغلط. اتأكد بعينك على الشارت قبل أي حاجة.</p>
+        </div>
+        <div id="radarBody"></div>
     </section>
 
     <section class="card" id="planSection">
@@ -158,6 +190,15 @@
     <section class="card">
         <h2>اللي مسموح</h2>
         <dl class="rules" id="allowedRules"></dl>
+    </section>
+
+    <section class="card" id="installSection">
+        <h2>إزاي تضيفه على شاشتك</h2>
+        <ul class="howto">
+            <li><b>آيفون:</b> افتح اللينك في Safari، دوس زر المشاركة تحت، وبعدين «إضافة إلى الشاشة الرئيسية».</li>
+            <li><b>أندرويد:</b> افتحه في Chrome، دوس على الزرار اللي فوق «أضف التطبيق»، أو من القائمة «تثبيت التطبيق».</li>
+        </ul>
+        <p class="caption">بعد ما تضيفه، بيفتح ملء الشاشة زي أي تطبيق، وبيشتغل من غير نت للجزء بتاع الحساب والحاسبة والسجل. الشارت لوحده محتاج نت.</p>
     </section>
 
     <section class="card">
