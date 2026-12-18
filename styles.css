@@ -890,3 +890,32 @@ body[data-view="trades"] .page { padding-bottom: calc(160px + env(safe-area-inse
 .sv-v { font-size: 16px; line-height: 1.5; font-weight: 700; }
 .sum-verdict.is-full .sv-v { color: var(--teal); }
 .sv-n { font-size: 11.5px; line-height: 1.7; color: var(--ink-2); }
+
+/* جدول حالة السيت أب */
+.state-wrap { margin: 12px 0 6px; }
+.state-h { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+.st-row {
+    display: grid;
+    grid-template-columns: 64px 62px 56px 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--hairline);
+    font-size: 12px;
+}
+.st-row:last-child { border-bottom: 0; }
+.st-tf { font-weight: 600; color: var(--ink); }
+.st-badge {
+    display: inline-block;
+    text-align: center;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    direction: ltr;
+}
+.st-badge.is-on { background: #1f7a52; color: #fff; }
+.st-badge.is-off { background: #a33b32; color: #fff; }
+.st-cd { color: var(--ink-2); font-variant-numeric: tabular-nums; direction: ltr; text-align: left; }
+.st-setup { color: var(--ink); font-size: 11px; direction: ltr; text-align: right; }
