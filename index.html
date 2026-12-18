@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="تيّلر">
 <link rel="icon" href="./icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=38">
+<link rel="stylesheet" href="./styles.css?v=41">
 </head>
 <body>
 <header class="topbar">
@@ -139,6 +139,27 @@
 </main>
 
 <main class="page" id="viewConditions" hidden>
+    <section class="card" id="stopCalcSection">
+        <h2>حاسبة الستوب</h2>
+        <p class="body-text">بتحسب الستوب من ATR(14) بطريقة Wilder نفس اللي في MT5، على الشموع المقفولة بس. مفيش توصية: الأرقام كلها من مسافة الـATR اللي تختارها.</p>
+        <div class="sc-line"><span class="field-label">المضاعف</span>
+            <div class="chip-row" id="scMultRow">
+                <button type="button" class="chip" data-mult="1">1×</button>
+                <button type="button" class="chip is-on" data-mult="1.5">1.5×</button>
+                <button type="button" class="chip" data-mult="2">2×</button>
+            </div>
+        </div>
+        <div class="sc-line"><span class="field-label">الفريم</span>
+            <div class="chip-row" id="scTfRow">
+                <button type="button" class="chip" data-sctf="5m">خمس دقايق</button>
+                <button type="button" class="chip is-on" data-sctf="15m">ربع ساعة</button>
+                <button type="button" class="chip" data-sctf="1h">ساعة</button>
+                <button type="button" class="chip" data-sctf="4h">أربع ساعات</button>
+            </div>
+        </div>
+        <div id="stopCalcBody" aria-live="polite"></div>
+        <p class="caption">الدخول بيتاخد من فورم صفقاتي لو كتبت فيه رقم، وإلا من سعر السبوت الحالي. اللوت الأقصى محسوب على ١٪ من رأس المال اللي في حسابك، والعقد ١٠٠ أونصة للوت، من غير عمولة.</p>
+    </section>
     <section class="card">
         <div class="cond-panel" id="condPanel" aria-live="polite"></div>
     </section>
@@ -216,6 +237,7 @@
         <div class="actions">
             <button type="button" class="btn primary" id="trAdd">أضف صفقة</button>
             <button type="button" class="btn ghost" id="trCheck">افحص</button>
+            <button type="button" class="btn ghost" id="trStopCalc">حاسبة الستوب</button>
             <span class="copy-state" id="trAddState"></span>
         </div>
         <p class="caption">السعر الحالي سبوت XAU من gold-api، والفلوس بالعقد ١٠٠ أونصة للوت، قبل العمولة. الحساب من «رأس المال الأولي» فوق (افتراضي ٦٠٠٠).</p>
@@ -442,7 +464,7 @@
 <script src="./analysts.js?v=19"></script>
 <script src="./analysts2.js?v=1"></script>
 <script src="./analysts3.js?v=1"></script>
-<script src="./indicators.js?v=5"></script>
-<script src="./app.js?v=38"></script>
+<script src="./indicators.js?v=6"></script>
+<script src="./app.js?v=41"></script>
 </body>
 </html>
