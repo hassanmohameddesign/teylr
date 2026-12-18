@@ -9,7 +9,7 @@
     "levelsAbove": "مستويات فوق السعر: price + note.",
     "levelsBelow": "مستويات تحت السعر: price + note.",
     "analysts.note": "سطر بيقول إن دي آراء منشورة لناس تانية، مش قراية التطبيق.",
-    "analysts.items": "كل محلل: name + date + summary + link + image (مفتاح الصورة في analysts.js).",
+    "analysts.items": "كل محلل: name + platform + date + dir (up/down/wait) + school (نفس المدرسة أو مدرسة تانية) + summary + levels[] + confirm + invalid + note + link + image (مفتاح في analysts.js، فاضي يعني مفيش صورة). العدّاد بيتحسب من العناصر، مش مكتوب.",
     "items": "قايمة الأخبار القديمة (لسه مدعومة): time + title + note."
   },
   "date": "2026-12-18",
@@ -93,21 +93,363 @@
     }
   ],
   "analysts": {
-    "note": "آراء منشورة لأشخاص تانيين بأسمائهم ولينكاتهم. دي مش قراية التطبيق ولا توصية منه.",
+    "note": "٢٢ تحليل منشور لأشخاص بأسمائهم بين ١٥ و١٨ ديسمبر ٢٠٢٦. دي آراؤهم المنشورة، مش قراية من التطبيق ولا توصية منه، والترتيب مش ترجيح.",
     "items": [
       {
         "name": "Mr_Basit_Forex",
+        "platform": "TradingView",
         "date": "2026-12-17",
-        "summary": "بيقول إن السعر سحب السيولة اللي تحت المدى وخد القيعان، وبعدها كسر الهيكل، وشاف استمرار لفوق ناحية سيولة المدى الخارجي عند 3,720 لـ3,730. شرطه للدخول هو كسر هيكل مؤكد، مش شراء في نص المدى.",
+        "dir": "up",
+        "school": true,
+        "summary": "سحب السيولة اللي تحت المدى وبعده كسر هيكل، وشاف استمرار لفوق ناحية سيولة المدى الخارجي.",
+        "levels": [
+          "هدف 3,720 – 3,730"
+        ],
+        "confirm": "كسر هيكل مؤكد بعد السحب",
+        "invalid": "",
         "link": "https://www.tradingview.com/chart/XAUUSD/Zfg2bhOy-Bullish-Reversal-Toward-External-Liquidity-After-Range-Sweep/",
         "image": "basit"
       },
       {
-        "name": "Melanin_Trader",
+        "name": "traptotrend",
+        "platform": "TradingView",
+        "date": "2026-12-17",
+        "dir": "up",
+        "school": true,
+        "summary": "منطقة شراء بعد سحب قاع الأسبوع وإغلاق فوقه.",
+        "levels": [
+          "شراء 3,653 – 3,672",
+          "أهداف 3,692 و3,702"
+        ],
+        "confirm": "",
+        "invalid": "تحت 3,641.37",
+        "link": "https://www.tradingview.com/chart/XAUUSD/1Qvg0LQO-Gold-today-Wednesday-swept-last-week-s-low-closed-above-Buy-a/",
+        "image": "trapto"
+      },
+      {
+        "name": "YuriiThoughts",
+        "platform": "TradingView",
+        "date": "2026-12-17",
+        "dir": "up",
+        "school": true,
+        "summary": "إعادة اختبار فجوة الأربع ساعات بعد سحب قيعان ١٥ دقيقة.",
+        "levels": [
+          "3,670 – 3,650",
+          "هدف 3,726.50"
+        ],
+        "confirm": "",
+        "invalid": "إغلاق ساعة تحت 3,660",
+        "link": "https://www.tradingview.com/chart/XAUUSD/IzuNScu2-XAUUSD-15m-lows-swept-long-from-4H-FVG-to-D-inside-bar-high/",
+        "image": "yurii"
+      },
+      {
+        "name": "SureShotFX",
+        "platform": "TradingView",
+        "date": "2026-12-17",
+        "dir": "wait",
+        "school": true,
+        "summary": "رفض من 3,690–3,703 يوصل لـ3,665 وبعدها 3,615، وإغلاق ٤ ساعات فوق 3,725 يفتح الاتجاه التاني.",
+        "levels": [
+          "3,690 – 3,703",
+          "3,665 ثم 3,615",
+          "3,840 فوق 3,725"
+        ],
+        "confirm": "إغلاق ٤ ساعات فوق 3,725 للاتجاه التاني",
+        "invalid": "",
+        "link": "https://www.tradingview.com/chart/XAUUSD/MZY9yvA4-Gold-4H-Liquidity-Swept-Price-Faces-Supply-at-3-700/",
+        "image": "sureshot"
+      },
+      {
+        "name": "PatrickJane5",
+        "platform": "TradingView",
+        "date": "2026-12-17",
+        "dir": "down",
+        "school": true,
+        "summary": "بيع من منطقة العرض بعد رفض على الساعة.",
+        "levels": [
+          "بيع 3,705 – 3,720",
+          "أهداف 3,650 و3,620 و3,600"
+        ],
+        "confirm": "",
+        "invalid": "إغلاق ساعة فوق 3,750",
+        "link": "https://www.tradingview.com/chart/GOLD/3FUappzg-Gold-1H-Bearish-Rejection-Sell-the-FVG/",
+        "image": "patrick"
+      },
+      {
+        "name": "intisar48",
+        "platform": "TradingView",
+        "date": "2026-12-17",
+        "dir": "up",
+        "school": true,
+        "summary": "دخول بعد سحب سيولة 3,632، وهدف بعيد فوق.",
+        "levels": [
+          "دخول 3,632 – 3,640",
+          "هدف 3,760"
+        ],
+        "confirm": "",
+        "invalid": "إغلاق ساعة تحت 3,610",
+        "link": "https://www.tradingview.com/chart/XAUUSD/h38S24Tb-XAUUSD-Gold-1H-Sweep-of-3-632-Liquidity-Then-Bullish-Toward/",
+        "image": "intisar"
+      },
+      {
+        "name": "Forex_King_0786",
+        "platform": "TradingView",
         "date": "2026-12-16",
-        "summary": "النزول دخل منطقة الطلب بين 3,648 و3,656، ومحتاج إزاحة تخترق منطقة الاستعادة عند 3,688 لـ3,696 عشان يفتح 3,718 لـ3,726 وبعدها السيولة عند 3,747.9. كسر تحت 3,648 بيلغي الفكرة.",
+        "dir": "up",
+        "school": true,
+        "summary": "منطقة طلب بعد سحب سيولة البيع، وهدف فوق.",
+        "levels": [
+          "3,637.9 – 3,643.3",
+          "هدف 3,726.675"
+        ],
+        "confirm": "",
+        "invalid": "",
+        "link": "https://www.tradingview.com/chart/XAUUSD/jtZhO8OP-XAU-USD-Bullish-Sell-Side-Liquidity-Sweep-High-Target-Long/",
+        "image": "fxking"
+      },
+      {
+        "name": "Melanin_Trader",
+        "platform": "TradingView",
+        "date": "2026-12-16",
+        "dir": "up",
+        "school": true,
+        "summary": "استعادة 3,688–3,696 الأول، وبعدها 3,718–3,726 ثم 3,747.869.",
+        "levels": [
+          "3,688 – 3,696",
+          "3,718 – 3,726",
+          "3,747.869"
+        ],
+        "confirm": "استعادة 3,688 – 3,696 الأول",
+        "invalid": "كسر 3,648 – 3,656",
         "link": "https://www.tradingview.com/chart/XAUUSD/FoZcykT8-XAUUSD-Discount-Sweep-Before-Reclaim-Expansion/",
         "image": "melanin"
+      },
+      {
+        "name": "VTinvest99",
+        "platform": "TradingView",
+        "date": "2026-12-15",
+        "dir": "wait",
+        "school": true,
+        "summary": "مفيش صفقة في نص المدى: شورت بعد سحب 3,710–3,718، ولونج بعد سحب 3,642–3,631.",
+        "levels": [
+          "3,710 – 3,718",
+          "3,642 – 3,631"
+        ],
+        "confirm": "إغلاق ساعة تحت 3,710 للشورت",
+        "invalid": "",
+        "link": "https://www.tradingview.com/chart/XAUUSD/PYMkd02o-Gold-XAUUSD-Liquidity-Sweep-Setup-Stop-Hunt-Above-3718/",
+        "image": "vtinvest"
+      },
+      {
+        "name": "Ryan_TitanTrader",
+        "platform": "TradingView",
+        "date": "2026-12-18",
+        "dir": "up",
+        "school": true,
+        "summary": "منطقة شراء تحت مقاومة قريبة، وهدف عند 3,750.",
+        "levels": [
+          "شراء 3,665 – 3,680",
+          "مقاومة 3,705 – 3,716",
+          "هدف 3,748 – 3,750"
+        ],
+        "confirm": "",
+        "invalid": "",
+        "link": "https://www.tradingview.com/chart/XAUUSD/gETUnWXn-XAUUSD-Can-Gold-Turn-This-H1-Recovery-Into-a-Run-at-3750/",
+        "image": "ryan"
+      },
+      {
+        "name": "Leo_WarRoom",
+        "platform": "TradingView",
+        "date": "2026-12-18",
+        "dir": "down",
+        "school": true,
+        "summary": "شورت من 3,704.56 ناحية 3,677.35، وبعدها لونج من 3,671–3,677 ناحية 3,688.81.",
+        "levels": [
+          "3,704.56 → 3,677.35",
+          "3,671 – 3,677 → 3,688.81"
+        ],
+        "confirm": "",
+        "invalid": "",
+        "link": "https://www.tradingview.com/chart/XAUUSD/6ARfKa51-XAU-USD-Bounce-to-3704-Before-Sweeping-Liquidity-Down-to-3677/",
+        "image": "leo"
+      },
+      {
+        "name": "Adrian_NovaTrader",
+        "platform": "TradingView",
+        "date": "2026-12-18",
+        "dir": "down",
+        "school": true,
+        "summary": "بيع بعد فشل الصعود، بوقف وأهداف تحت.",
+        "levels": [
+          "بيع 3,705 – 3,717",
+          "أهداف 3,679 و3,663 و3,620"
+        ],
+        "confirm": "",
+        "invalid": "وقف 3,726 (بتاعه)",
+        "link": "https://www.tradingview.com/chart/XAUUSD/N8YAoXZY-Will-Sellers-Take-Control-After-This-Failed-Rally-XAUUSD/",
+        "image": "adrian"
+      },
+      {
+        "name": "Mason_Drake",
+        "platform": "TradingView",
+        "date": "2026-12-18",
+        "dir": "down",
+        "school": true,
+        "summary": "البايعين لسه بيدافعوا عن منطقة 3,720.",
+        "levels": [
+          "رفض 3,715 – 3,725",
+          "أهداف 3,660 – 3,672 ثم 3,616 – 3,628"
+        ],
+        "confirm": "",
+        "invalid": "",
+        "link": "https://www.tradingview.com/chart/XAUUSD/pnDYVIQ1-SELLERS-STILL-DEFEND-THE-3-720-AREA/",
+        "image": "mason"
+      },
+      {
+        "name": "LordFabrizio",
+        "platform": "TradingView",
+        "date": "2026-12-17",
+        "dir": "up",
+        "school": true,
+        "summary": "سحب وأوردر بلوك وفجوة وكسر هيكل، كله في نفس الاتجاه.",
+        "levels": [],
+        "confirm": "",
+        "invalid": "",
+        "note": "الصورة اتشالت من الكارت عن قصد: الشارت اللي في البوست مش متطابق مع كلامه.",
+        "link": "https://www.tradingview.com/chart/XAUUSD/WiC2g1rA-XAUUSD-4H-Liquidity-Sweep-and-Bullish-Reversal-Setup/",
+        "image": ""
+      },
+      {
+        "name": "Arslan Ali",
+        "platform": "FXEmpire",
+        "date": "2026-12-17",
+        "dir": "up",
+        "school": false,
+        "summary": "فوق 3,642.71، والهدف 3,721.37 لو أغلق فوق 3,685.50.",
+        "levels": [
+          "3,642.71",
+          "3,685.50",
+          "3,721.37"
+        ],
+        "confirm": "إغلاق فوق 3,685.50",
+        "invalid": "تحت 3,642.71",
+        "link": "https://www.fxempire.com/forecasts/article/gold-xauusd-silver-price-forecast-china-buys-the-dip-can-gold-clear-3685-50-1653078",
+        "image": ""
+      },
+      {
+        "name": "Dhwani Mehta",
+        "platform": "FXStreet",
+        "date": "2026-12-17",
+        "dir": "down",
+        "school": false,
+        "summary": "بيع على الصعود، ودعم عند متوسط ٢١ يوم.",
+        "levels": [
+          "دعم 3,671.31",
+          "مقاومة 3,879.35"
+        ],
+        "confirm": "",
+        "invalid": "",
+        "note": "المقال نفسه بيقول إن التحليل الفني اتعمل بأداة ذكاء اصطناعي.",
+        "link": "https://www.fxstreet.com/analysis/gold-price-forecast-xau-usd-remains-a-sell-on-bounce-trade-202612170314",
+        "image": "dhwani"
+      },
+      {
+        "name": "Bruce Powers",
+        "platform": "FXEmpire",
+        "date": "2026-12-17",
+        "dir": "down",
+        "school": false,
+        "summary": "كسر وتد، والهيكل هابط طول ما هو تحت 3,854.",
+        "levels": [
+          "دعم 3,426",
+          "تحت 3,854"
+        ],
+        "confirm": "",
+        "invalid": "",
+        "link": "https://www.fxempire.com/forecasts/article/gold-xau-usd-price-forecast-recovery-faces-resistance-after-wedge-breakdown-1653381",
+        "image": "bruce"
+      },
+      {
+        "name": "FX.co desk",
+        "platform": "FX.co",
+        "date": "2026-12-17",
+        "dir": "down",
+        "school": false,
+        "summary": "تحت البايفوت الأسبوعي 3,741.71 بيفضل بيع من 3,700–3,735.",
+        "levels": [
+          "3,741.71",
+          "بيع 3,700 – 3,735",
+          "أهداف 3,629.64 و3,588 و3,528.95"
+        ],
+        "confirm": "",
+        "invalid": "",
+        "link": "https://www.fx.co/en/analysis/420653",
+        "image": "fxco"
+      },
+      {
+        "name": "P Logeshwaran Periyasamy",
+        "platform": "MQL5",
+        "date": "2026-12-18",
+        "dir": "wait",
+        "school": false,
+        "summary": "البايفوت 3,692.07 هو الحاكم، وR1 وS1 حواليه.",
+        "levels": [
+          "S1 3,664.25",
+          "3,692.07",
+          "R1 3,741.29"
+        ],
+        "confirm": "",
+        "invalid": "",
+        "link": "https://www.mql5.com/en/blogs/post/785269",
+        "image": ""
+      },
+      {
+        "name": "Liquidity Hunters",
+        "platform": "موقع خاص",
+        "date": "2026-12-17",
+        "dir": "wait",
+        "school": false,
+        "summary": "أوامر معلقة على الاتجاهين مع مدى جلسة إحصائي.",
+        "levels": [
+          "شراء فوق 3,700 → 3,747",
+          "بيع تحت 3,650 → 3,603"
+        ],
+        "confirm": "",
+        "invalid": "",
+        "link": "https://liquidityhunters.cl/en/blog/analysis-xauusd-ny-2026-12-17/",
+        "image": ""
+      },
+      {
+        "name": "R. van der Merwe",
+        "platform": "TheGoldScalper",
+        "date": "2026-12-17",
+        "dir": "up",
+        "school": false,
+        "summary": "دعوم ومقاومات على الساعة.",
+        "levels": [
+          "دعم 3,685 و3,672 و3,655",
+          "مقاومة 3,712 و3,725 و3,740"
+        ],
+        "confirm": "",
+        "invalid": "إغلاق ساعة تحت 3,685",
+        "link": "https://thegoldscalper.com/gold-analysis/gold-analysis-17-december-2026",
+        "image": ""
+      },
+      {
+        "name": "FXGoldVision",
+        "platform": "TradingView",
+        "date": "2026-12-17",
+        "dir": "wait",
+        "school": false,
+        "summary": "بيع بعد إغلاق ساعة تحت 3,650، وشراء بعد إغلاق فوق 3,685.",
+        "levels": [
+          "3,650",
+          "3,685"
+        ],
+        "confirm": "",
+        "invalid": "",
+        "link": "https://www.tradingview.com/chart/XAUUSD/FPT30MVo-Gold-XAUUSD-1H-3650-Breakdown-or-3685-Recovery/",
+        "image": "fxgv"
       }
     ]
   },
