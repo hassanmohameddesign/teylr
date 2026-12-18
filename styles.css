@@ -926,3 +926,21 @@ body[data-view="trades"] .page { padding-bottom: calc(160px + env(safe-area-inse
 .chart-help > summary::-webkit-details-marker { display: none; }
 .chart-help > summary::before { content: '▾ '; }
 .chart-help[open] > summary::before { content: '▴ '; }
+
+/* الشارت ياخد الشاشة: الفريم فوق الكانفس شريط صغير، وتريدنج فيو مطوي */
+.tv-fold { margin: 10px 0 6px; }
+.tv-fold > summary {
+    cursor: pointer; list-style: none; font-weight: 600; font-size: 12.5px;
+    color: var(--ink-2); padding: 8px 0;
+}
+.tv-fold > summary::-webkit-details-marker { display: none; }
+.tv-fold > summary::before { content: '▸ '; }
+.tv-fold[open] > summary::before { content: '▾ '; }
+.tv-fold > .card { margin-top: 6px; }
+.levels-wrap { position: relative; }
+#crtTfRow {
+    display: flex; gap: 6px; justify-content: flex-start;
+    position: absolute; top: 8px; left: 8px; z-index: 3;
+    margin: 0; padding: 0;
+}
+#crtTfRow .chip { font-size: 11px; padding: 4px 9px; }
