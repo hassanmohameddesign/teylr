@@ -423,24 +423,6 @@ body {
 .tf-row .chip { flex: 1 1 0; padding: 0 8px; font-size: 13px; }
 
 /* chart */
-.chart-box { position: relative; margin: 12px 0 0; border: 1px solid var(--hairline); border-radius: 12px; overflow: hidden; background: var(--page); }
-.tv-chart { height: 460px; width: 100%; }
-.chart-offline {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 24px;
-    text-align: center;
-    background: var(--sand);
-}
-.chart-offline[hidden] { display: none; }
-.chart-offline b { font-size: 14px; }
-.chart-offline p { margin: 0; font-size: 12.5px; color: var(--ink-2); max-width: 260px; line-height: 1.7; }
-
 /* radar */
 .radar-list { margin: 14px 0 0; padding: 0; list-style: none; }
 .radar-item { border-top: 1px solid var(--hairline); padding: 12px 0; }
@@ -449,10 +431,6 @@ body {
 .radar-head b { font-size: 14px; }
 .radar-state { flex: 0 0 auto; font-size: 11px; font-weight: 700; color: var(--ink-3); border: 1px solid var(--hairline); border-radius: 999px; padding: 3px 9px; }
 .radar-item p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink-2); }
-
-@media (min-width: 700px) {
-    .tv-chart { height: 560px; }
-}
 
 @media (min-width: 700px) {
     .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -538,32 +516,12 @@ body {
 :root[data-theme="dark"] .sheet { background: rgba(0, 0, 0, 0.6); }
 :root[data-theme="dark"] .btn.review { color: #10201c; }
 
-/* watchlist strip */
-.watch-strip {
-    max-height: 54px;
-    background: var(--page);
-    border-bottom: 1px solid var(--hairline);
-    padding: 4px 8px;
-    overflow: hidden;
-}
-.watch-widget { min-height: 46px; }
-.watch-widget iframe { display: block; width: 100% !important; height: 46px !important; border: 0; }
-.watch-fallback {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    padding: 12px 8px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--ink-2);
-}
 #alertSymRow { margin-top: 10px; }
 
 /* market read card */
 .chart-label { margin: 16px 0 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
-.levels-wrap { border: 1px solid var(--hairline); border-radius: 12px; background: var(--page); padding: 6px; }
-#levelChart { display: block; width: 100%; height: 320px; }
+.levels-wrap { margin: 0 -16px; padding: 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); background: var(--page); }
+#levelChart { display: block; width: 100%; height: 540px; }
 #crtTfRow { margin: 4px 0 6px; }
 .read-bias { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .read-bias b { font-size: 20px; font-weight: 700; }
