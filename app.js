@@ -2378,8 +2378,192 @@
         };
     }
     function zeroish(v) { return Math.abs(v) < 0.005 ? 0 : v; }
+
+    /* ---------- pre-trade conformity check ---------- */
+    function atrOf(bars, period) {
+        period = period || 14;
+        if (!bars || bars.length < period + 2) return null;
+        var sum = 0, cnt = 0;
+        for (var i = bars.length - period; i < bars.length; i++) {
+            var p = bars[i - 1], b = bars[i];
+            var tr = Math.max(b.h - b.l, Math.abs(b.h - p.c), Math.abs(b.l - p.c));
+            sum += tr; cnt++;
+        }
+        return cnt ? sum / cnt : null;
+    }
+
+    function preTradeCheck(dir) {
+        var c = radarReadCache();
+        if (!c || !c.bars15 || c.bars15.length < 45) return null;
+        var bars = c.bars15, n = bars.length;
+        var prev = bars[n - 2], crh = prev.h, crl = prev.l;
+        var price = livePrice();
+        if (price === null) price = bars[n - 1].c;
+        var isBuy = dir !== 'sell';
+        var rows = [];
+
+        /* 1 سحب سيولة */
+        var sweep = null;
+        for (var i = Math.max(0, n - 24); i < n; i++) {
+            var b = bars[i];
+            if (isBuy && b.l < crl && b.c > crl) sweep = { kind: 'below', level: crl, wick: b.l, close: b.c, t: b.t };
+            if (!isBuy && b.h > crh && b.c < crh) sweep = { kind: 'above', level: crh, wick: b.h, close: b.c, t: b.t };
+        }
+        rows.push({
+            key: 'sweep', name: 'سحب سيولة', ok: !!sweep,
+            val: sweep
+                ? 'وصل ' + fmt(sweep.wick, 2) + ' ورجع ' + (isBuy ? 'فوق' : 'تحت') + ' ' + fmt(sweep.level, 2)
+                : 'مفيش سحب ' + (isBuy ? 'تحت ' + fmt(crl, 2) : 'فوق ' + fmt(crh, 2)) + ' في آخر ٢٤ شمعة'
+        });
+
+        /* 2 إغلاق جوه النطاق */
+        var insideClose = !!(sweep && sweep.close > crl && sweep.close < crh);
+        rows.push({
+            key: 'inside', name: 'إغلاق جوه النطاق', ok: insideClose,
+            val: sweep ? 'قفلت عند ' + fmt(sweep.close, 2) + ' (النطاق ' + fmt(crl, 2) + ' – ' + fmt(crh, 2) + ')' : 'مفيش شمعة سحب أعرف أقيس إغلاقها'
+        });
+
+        /* 3 فجوة مفتوحة في اتجاه الصفقة */
+        var gaps = fvgList(bars);
+        var want = isBuy ? 'up' : 'down';
+        var mine = gaps.filter(function (g) { return g.dir === want; });
+        var best = null;
+        mine.forEach(function (g) {
+            var d = (isBuy && g.hi <= price) ? (price - g.hi) : ((!isBuy && g.lo >= price) ? (g.lo - price) : 9999);
+            if (!best || d < best.d) best = { g: g, d: d };
+        });
+        rows.push({
+            key: 'fvg', name: 'فجوة سعرية مفتوحة', ok: !!best,
+            val: best ? fmt(best.g.lo, 2) + ' – ' + fmt(best.g.hi, 2) + ' · ' + fmt(best.d, 2) + ' نقطة من السعر' : 'مفيش فجوة ' + (isBuy ? 'صاعدة' : 'هابطة') + ' مفتوحة'
+        });
+
+        /* 4 إزاحة: جسم >= 1.0 × ATR(14) في اتجاه الصفقة */
+        var atr = atrOf(bars, 14);
+        var disp = null;
+        if (atr) {
+            for (var k = Math.max(0, n - 8); k < n; k++) {
+                var bb = bars[k];
+                var body = Math.abs(bb.c - bb.o);
+                var rightWay = isBuy ? bb.c > bb.o : bb.c < bb.o;
+                if (rightWay && body >= atr) { if (!disp || body > disp.body) disp = { body: body, t: bb.t }; }
+            }
+        }
+        rows.push({
+            key: 'disp', name: 'إزاحة', ok: !!disp,
+            val: atr ? (disp ? fmt(disp.body / atr, 1) + '× ATR · ' + radarTime(disp.t) : 'أكبر جسم ' + (isBuy ? 'صاعد' : 'هابط') + ' في آخر ٨ شموع أقل من 1.0× ATR (' + fmt(atr, 2) + ')') : 'مفيش شموع كفاية لحساب ATR'
+        });
+
+        /* 5 توافق ترند ٤ ساعات (EMA20 على آخر شمعة مقفولة) */
+        var b4 = c.bars4 || [];
+        var trendOk = false, trendVal = 'مفيش شموع ٤ ساعات كفاية';
+        if (b4.length > 21) {
+            var closes4 = b4.map(function (x) { return x.c; });
+            var e20 = emaSeries(closes4, 20);
+            var lastClosed = b4[b4.length - 2], emaLast = e20[e20.length - 2];
+            if (emaLast != null) {
+                trendOk = isBuy ? (lastClosed.c > emaLast) : (lastClosed.c < emaLast);
+                trendVal = 'إغلاق ٤ س ' + fmt(lastClosed.c, 2) + (isBuy ? ' فوق ' : ' تحت ') + 'EMA20 ' + fmt(emaLast, 2);
+            }
+        }
+        rows.push({ key: 'trend', name: 'توافق ترند ٤ ساعات', ok: trendOk, val: trendVal });
+
+        /* 6 السعر لسه ما دخلش الفجوة */
+        var gapUntouched = !!(best && best.d > 0 && price < best.g.hi && (isBuy ? price <= best.g.hi : true));
+        if (best) gapUntouched = !(price >= best.g.lo && price <= best.g.hi);
+        rows.push({
+            key: 'gapfree', name: 'السعر لسه ما دخلش الفجوة', ok: gapUntouched,
+            val: best ? (gapUntouched ? 'السعر بره الفجوة (' + fmt(price, 2) + ')' : 'السعر جوه الفجوة (' + fmt(price, 2) + ')') : 'مفيش فجوة أصلًا'
+        });
+
+        var passCount = rows.filter(function (r) { return r.ok; }).length;
+        var fails = rows.filter(function (r) { return !r.ok; }).map(function (r) { return r.name; });
+        return { rows: rows, pass: passCount, total: rows.length, fails: fails, atr: atr, gap: best ? best.g : null, price: price, crh: crh, crl: crl };
+    }
     function ptsTxt(v) { v = zeroish(v); return (v >= 0 ? '+' : '−') + fmt(Math.abs(v), 2); }
     function moneySigned(v) { v = zeroish(v); return (v >= 0 ? '+$' : '−$') + fmt(Math.abs(v), 2); }
+
+    function formNums() {
+        var g = function (id) { var el = $(id); return el ? num(el.value) : NaN; };
+        return { entry: g('trEntry'), stop: g('trStop'), target: g('trTarget'), lots: g('trLots') };
+    }
+    function openRiskMoney() {
+        var s = 0;
+        tradesList().forEach(function (t) {
+            if (!t.closedAt) s += Math.abs(t.entry - t.stop) * CONTRACT_OZ * t.lots;
+        });
+        return s;
+    }
+    function renderCheck() {
+        var box = $('checkPanel');
+        if (!box) return;
+        var f = formNums();
+        if (!(f.entry > 0 && f.stop > 0 && f.target > 0 && f.lots > 0)) {
+            box.innerHTML = '<p class="chk-hint">اكتب الدخول والوقف والهدف واللوت، وبعدين دوس «افحص». الفحص بيقارن الصفقة بقواعدك على شموع ١٥ دقيقة و٤ ساعات.</p>';
+            return;
+        }
+        var chk = preTradeCheck(trDir);
+        if (!chk) { box.innerHTML = '<p class="chk-hint">مفيش شموع كافية للفحص لسه — سيب الرادار يجيب الشموع الأول.</p>'; return; }
+        var eq = equityNow();
+        var stopPts = Math.abs(f.entry - f.stop);
+        var tgtPts = Math.abs(f.target - f.entry);
+        var riskMoney = stopPts * CONTRACT_OZ * f.lots;
+        var riskPct = eq > 0 ? (riskMoney / eq * 100) : 0;
+        var totalPct = eq > 0 ? ((openRiskMoney() + riskMoney) / eq * 100) : 0;
+        var acc = account();
+        var roomPts = f.lots > 0 ? (acc.room / (CONTRACT_OZ * f.lots)) : null;
+        var rr = stopPts > 0 ? (tgtPts / stopPts) : 0;
+        var okCount = chk.pass;
+
+        var html = '<div class="chk-head"><b>مطابقة ' + okCount + ' من ' + chk.total + '</b>' +
+            '<span class="chk-sub">قواعد الدخول على شموع ١٥ دقيقة و٤ ساعات</span></div>';
+        html += '<ul class="chk-rows">';
+        chk.rows.forEach(function (r) {
+            html += '<li class="chk-row ' + (r.ok ? 'is-ok' : 'is-no') + '">' +
+                '<span class="chk-dot"></span>' +
+                '<span class="chk-name">' + r.name + '</span>' +
+                '<span class="chk-val">' + r.val + ' <b>' + (r.ok ? '✓' : '✗') + '</b></span>' +
+                '</li>';
+        });
+        html += '</ul>';
+        html += '<div class="chk-risk">';
+        html += '<div class="chk-line"><span>المخاطرة</span><b dir="ltr">$' + fmt(riskMoney, 2) + '</b><span dir="ltr">' + fmt(riskPct, 2) + '%</span> من الحساب</div>';
+        html += '<div class="chk-flags">' +
+            '<span class="chk-flag ' + (riskPct <= 1 ? 'is-ok' : 'is-no') + '">' + (riskPct <= 1 ? '✓' : '✗') + ' الريسك في حدود ١٪</span>' +
+            '<span class="chk-flag ' + (totalPct <= 3 ? 'is-ok' : 'is-no') + '">' + (totalPct <= 3 ? '✓' : '✗') + ' إجمالي المفتوح بعد الصفقة ' + fmt(totalPct, 2) + '% (الحد ٣٪)</span>' +
+            '</div>';
+        html += '<div class="chk-line"><span>خط الـ٦٪</span> فاضل <b dir="ltr">$' + fmt(acc.room, 2) + '</b>' +
+            (roomPts === null ? '' : ' · <bdi dir="ltr">' + fmt(roomPts, 0) + '</bdi> نقطة بلوت <bdi dir="ltr">' + fmt(f.lots, 2) + '</bdi>') + '</div>';
+        html += '<div class="chk-line"><span>الوقف والهدف</span> وقف <bdi dir="ltr">' + fmt(stopPts, 2) + '</bdi> نقطة · هدف <bdi dir="ltr">' + fmt(tgtPts, 2) + '</bdi> نقطة · <bdi dir="ltr">R 1 : ' + fmt(rr, 2) + '</bdi></div>';
+        html += '</div>';
+        html += '<p class="chk-note">الفحص بيقول الصفقة مطابقة لقواعدك ولا لأ، وبيسجّل اللي مش مطابق. مش توقع، ومش احتمال نجاح.</p>';
+        box.innerHTML = html;
+    }
+
+    function renderDiscipline() {
+        var box = $('trDiscipline');
+        if (!box) return;
+        var list = tradesList().filter(function (t) { return t.check; });
+        if (!list.length) {
+            box.innerHTML = '<p class="tr-empty">لسه مفيش صفقات مسجّلة بفحص. أول صفقة تحفظها بعد الفحص هتظهر هنا.</p>';
+            return;
+        }
+        var good = list.filter(function (t) { return t.check.pass; });
+        var bad = list.filter(function (t) { return !t.check.pass; });
+        var netOf = function (arr) {
+            var s = 0;
+            arr.forEach(function (t) {
+                if (t.closedAt) s += (t.exit - t.entry) * (t.dir === 'sell' ? -1 : 1);
+            });
+            return s;
+        };
+        var openOf = function (arr) { return arr.filter(function (t) { return !t.closedAt; }).length; };
+        box.innerHTML =
+            '<div class="disc-row"><span class="disc-k">مطابقة</span><b dir="ltr">' + good.length + '</b>' +
+                '<span class="disc-sub">مفتوح <bdi dir="ltr">' + openOf(good) + '</bdi> · صافي نقط المقفول <bdi dir="ltr">' + ptsTxt(netOf(good)) + '</bdi></span></div>' +
+            '<div class="disc-row is-bad"><span class="disc-k">مخالفة</span><b dir="ltr">' + bad.length + '</b>' +
+                '<span class="disc-sub">مفتوح <bdi dir="ltr">' + openOf(bad) + '</bdi> · صافي نقط المقفول <bdi dir="ltr">' + ptsTxt(netOf(bad)) + '</bdi></span></div>' +
+            '<p class="disc-note">ده سجل التزامك بقواعدك انت. مش توقع ولا نسبة نجاح، ومش بيقول حاجة عن الصفقة الجاية.</p>';
+    }
 
     function renderTrades() {
         var openBox = $('trOpen'), closedBox = $('trClosed'), strip = $('trStrip');
@@ -2446,6 +2630,7 @@
             });
             closedBox.innerHTML = ch;
         }
+        renderDiscipline();
     }
 
     function addTrade() {
@@ -2463,17 +2648,25 @@
             if (state) state.textContent = 'في البيع: الوقف فوق الدخول والهدف تحته.';
             return;
         }
+        var chk = preTradeCheck(trDir);
         tradesList().push({
             id: uid(),
             sym: ($('trSym') && $('trSym').value) || 'XAUUSD',
             dir: trDir,
             entry: entry, stop: stop, target: target, lots: lots,
-            openedAt: Date.now()
+            openedAt: Date.now(),
+            check: chk ? { pass: chk.fails.length === 0, fails: chk.fails, count: chk.pass, total: chk.total } : null
         });
         save();
         $('trEntry').value = ''; $('trStop').value = ''; $('trTarget').value = ''; $('trLots').value = '';
-        if (state) state.textContent = 'اتضافت.';
+        if (state) {
+            if (chk && chk.fails.length) state.textContent = 'اتسجلت — مخالفة: ' + chk.fails.join(' · ');
+            else if (chk) state.textContent = 'اتسجلت — مطابقة لكل القواعد.';
+            else state.textContent = 'اتسجلت.';
+        }
         renderTrades();
+        renderCheck();
+        renderDiscipline();
     }
 
     function closeTrade(id) {
@@ -2495,6 +2688,16 @@
         renderTrades();
     }
 
+    /* ---------- trade form wiring ---------- */
+    (function () {
+        var b = $('trCheck');
+        if (b) b.addEventListener('click', function () { renderCheck(); });
+        ['trEntry', 'trStop', 'trTarget', 'trLots'].forEach(function (id) {
+            var el = $(id);
+            if (el) el.addEventListener('change', function () { renderCheck(); });
+        });
+    })();
+
     /* ---------- views ---------- */
     var VIEWS = { home: 'viewHome', trades: 'viewTrades', analysts: 'viewAnalysts' };
 
@@ -2509,7 +2712,7 @@
         });
         document.body.setAttribute('data-view', v);
         try { localStorage.setItem('teylr.view', v); } catch (e) {}
-        if (v === 'trades') renderTrades();
+        if (v === 'trades') { renderTrades(); renderCheck(); }
         window.scrollTo(0, 0);
     }
 
