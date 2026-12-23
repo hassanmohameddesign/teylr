@@ -993,3 +993,30 @@ body[data-view="trades"] .page { padding-bottom: calc(160px + env(safe-area-inse
 .ma-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
 .ma-len { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); }
 .ma-input { width: 74px; padding: 6px 8px; text-align: center; font-size: 13px; }
+
+/* indicators strip on the chart screen: compact, top right, collapsible */
+.ind-strip { max-width: 232px; margin-inline-end: auto; margin-bottom: 8px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--surface-3); padding: 6px 8px; }
+.ind-head { display: flex; align-items: center; gap: 6px; }
+.ind-toggle { flex: 1 1 auto; text-align: start; background: transparent; border: 0; padding: 2px 0; font: inherit; font-size: 11.5px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.ind-toggle::after { content: " ▾"; font-size: 9px; color: var(--ink-3); }
+.ind-strip.is-shut .ind-toggle::after { content: " ▸"; }
+.ind-info { width: 17px; height: 17px; border-radius: 50%; border: 1px solid var(--hairline); background: transparent; color: var(--ink-3); font-size: 10px; font-weight: 700; line-height: 1; padding: 0; cursor: pointer; }
+.ind-strip.is-shut .ind-body, .ind-strip.is-shut .ind-note { display: none; }
+.ind-body { margin-top: 4px; display: grid; gap: 2px; }
+.ind-row { display: flex; align-items: center; gap: 5px; font-size: 10.5px; padding: 2px 0; background: transparent; border: 0; font-family: inherit; color: var(--ink); cursor: pointer; width: 100%; text-align: start; }
+.ind-row.is-total { border-top: 1px solid var(--hairline); margin-top: 3px; padding-top: 4px; font-weight: 700; }
+.ind-k { flex: 0 0 auto; min-width: 40px; color: var(--ink-2); }
+.ind-c { display: inline-flex; align-items: center; gap: 2px; font-variant-numeric: tabular-nums; }
+.ind-c.b { color: #1f6f5c; }
+.ind-c.s { color: #b0524e; }
+.ind-c.n { color: var(--ink-3); }
+[data-theme="dark"] .ind-c.b { color: #8ccbb7; }
+[data-theme="dark"] .ind-c.s { color: #e0938e; }
+.ind-dot { width: 5px; height: 5px; border-radius: 50%; display: inline-block; background: currentColor; }
+.ind-c.n .ind-dot { background: var(--ink-3); }
+.ind-detail { display: none; padding: 3px 0 4px; border-top: 1px dashed var(--hairline); }
+.ind-detail.is-open { display: block; }
+.ind-detail div { font-size: 10px; color: var(--ink-2); padding: 1px 0; }
+.ind-detail b { color: var(--ink); font-weight: 600; }
+.ind-note { margin: 5px 0 0; font-size: 10px; line-height: 1.7; color: var(--ink-3); }
+@media (max-width: 380px) { .ind-strip { max-width: 208px; } }
