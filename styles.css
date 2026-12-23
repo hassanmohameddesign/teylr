@@ -1031,3 +1031,6 @@ body[data-view="trades"] .page { padding-bottom: calc(160px + env(safe-area-inse
 
 .data-age.is-live { color: #1f6f5c; }
 [data-theme="dark"] .data-age.is-live { color: #8ccbb7; }
+
+.data-age .age-meta { color: var(--ink-3); opacity: .85; font-variant-numeric: tabular-nums; }
+.data-age.is-live .age-meta { color: currentColor; opacity: .7; }
