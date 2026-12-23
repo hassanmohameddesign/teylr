@@ -46,8 +46,21 @@
             if (c.bars30 && c.bars30.length) out['30m'] = c.bars30;
             if (c.bars4 && c.bars4.length) out['4h'] = c.bars4;
             if (c.bars1d && c.bars1d.length) out['1d'] = c.bars1d;
-            return out;
+            return preferChartSeries(out);
         } catch (e) { return null; }
+    }
+
+    var SERIES_KEY = { '15m': '15', '30m': '30', '4h': '240', '1d': '1d' };
+    function preferChartSeries(out) {
+        try {
+            if (typeof window.TEYLR_SERIES !== 'function') return out;
+            TF.forEach(function (t) {
+                var key = SERIES_KEY[t.id];
+                var s = window.TEYLR_SERIES(key);
+                if (s && s.length >= 30) out[t.id] = s;
+            });
+        } catch (e) {}
+        return out;
     }
 
     function parseChart(text) {
