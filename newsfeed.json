@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-23T20:31:32.837Z",
+  "at": "2026-12-23T21:30:15.586Z",
   "sources": [
     "Investing.com — Forex",
     "Investing.com — Economy",
@@ -7,20 +7,20 @@
   ],
   "items": [
     {
+      "title": "Gold prices volatile after U.S. inflation hotter than expected in November",
+      "link": "https://www.investing.com/news/commodities-news/gold-prices-hold-near-recent-lows-as-oil-surge-fuels-inflation-fed-rate-concerns-5101887",
+      "date": "2026-12-23T21:22:27.000Z",
+      "summary": "",
+      "source": "Investing.com — Forex",
+      "sourceId": "inv-forex"
+    },
+    {
       "title": "TSX rises as Canada GDP meets estimates, gold limit gains",
       "link": "https://www.investing.com/news/stock-market-news/tsx-futures-edge-higher-ahead-of-key-us-inflation-data-5102279",
       "date": "2026-12-23T19:06:09.000Z",
       "summary": "",
       "source": "Investing.com — Economy",
       "sourceId": "inv-economy"
-    },
-    {
-      "title": "Gold prices reverse course after U.S. inflation hotter than expected in November",
-      "link": "https://www.investing.com/news/commodities-news/gold-prices-hold-near-recent-lows-as-oil-surge-fuels-inflation-fed-rate-concerns-5101887",
-      "date": "2026-12-23T14:00:25.000Z",
-      "summary": "",
-      "source": "Investing.com — Forex",
-      "sourceId": "inv-forex"
     }
   ]
 }
