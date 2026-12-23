@@ -1028,3 +1028,6 @@ body[data-view="trades"] .page { padding-bottom: calc(160px + env(safe-area-inse
 .data-age.is-stale b { color: #a2493f; }
 [data-theme="dark"] .data-age.is-stale, [data-theme="dark"] .data-age.is-stale b { color: #e0938e; }
 .data-age .age-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+
+.data-age.is-live { color: #1f6f5c; }
+[data-theme="dark"] .data-age.is-live { color: #8ccbb7; }
