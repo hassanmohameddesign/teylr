@@ -6,10 +6,10 @@
     var CACHE_KEY = 'teylr.ind.v1';
     var CFG_KEY = 'teylr.macd.v1';
     var TF = [
-        { id: '5m', label: 'خمس دقايق', interval: '5m', range: '5d' },
-        { id: '15m', label: 'ربع ساعة', interval: '15m', range: '5d' },
-        { id: '1h', label: 'ساعة', interval: '60m', range: '60d' },
-        { id: '4h', label: 'أربع ساعات', interval: '60m', range: '60d' }
+        { id: '15m', label: 'ربع ساعة' },
+        { id: '30m', label: 'نص ساعة' },
+        { id: '4h', label: 'أربع ساعات' },
+        { id: '1d', label: 'يومي' }
     ];
 
     function $(id) { return document.getElementById(id); }
@@ -43,6 +43,7 @@
             if (!c) return null;
             var out = {};
             if (c.bars15 && c.bars15.length) out['15m'] = c.bars15;
+            if (c.bars30 && c.bars30.length) out['30m'] = c.bars30;
             if (c.bars4 && c.bars4.length) out['4h'] = c.bars4;
             if (c.bars1d && c.bars1d.length) out['1d'] = c.bars1d;
             return out;
@@ -324,7 +325,14 @@
         });
         var atrPub = {};
         TF.forEach(function (tf) { var b = cache.bars[tf.id]; atrPub[tf.id] = b ? atrClosed(b, 14) : null; });
-        window.TEYLR_IND = { v: ((window.TEYLR_IND && window.TEYLR_IND.v) || 0) + 1, at: Date.now(), cons: consPub, atr: atrPub };
+        var rowsPub = {};
+        TF.forEach(function (tf) {
+            var c = cols[tf.id];
+            rowsPub[tf.id] = c ? c.map(function (x) {
+                return { n: x.name, s: x.r ? (x.r.bull ? 'up' : 'down') : 'na', d: x.detail };
+            }) : null;
+        });
+        window.TEYLR_IND = { v: ((window.TEYLR_IND && window.TEYLR_IND.v) || 0) + 1, at: Date.now(), cons: consPub, atr: atrPub, rows: rowsPub, tf: TF.map(function (x) { return { id: x.id, label: x.label }; }) };
 
         try { document.dispatchEvent(new CustomEvent('teylr:ind')); } catch (e) {}
         box.querySelectorAll('td span[data-ind]').forEach(function (el) {
@@ -344,70 +352,22 @@
 
     var busy = false;
     function load(force) {
-        if (busy) return;
-        var cache = readCache();
-        if (!force && cache && cache.at && (Date.now() - cache.at) < 4 * 60 * 1000) { render(); return; }
-        /* لو app.js جاب الشموع خلاص، استخدمها فورًا من غير ما نضرب البروكسي تاني */
+        /* شموع الشارت هي المصدر الوحيد: مفيش جلب تاني ولا حساب تاني */
         var pre = appCandles();
-        if (pre && pre['15m']) {
-            var have = (cache && cache.bars) ? cache.bars : {};
-            var merged = { '15m': pre['15m'], '4h': pre['4h'] || have['4h'], '1h': have['1h'], '5m': have['5m'] };
-            writeCache({ at: (cache && cache.at) || Date.now(), bars: merged });
+        if (pre && pre['15m'] && pre['4h'] && pre['1d']) {
+            writeCache({ at: Date.now(), bars: pre });
             render();
+            return;
         }
-        busy = true;
-        var jobs = {};
-        TF.forEach(function (tf) {
-            if (jobs[tf.interval]) return;
-            jobs[tf.interval] = true;
-        });
-        var urls = [
-            { interval: '5m', range: '5d' },
-            { interval: '60m', range: '60d' }
-        ];
-        Promise.all(urls.map(function (u) {
-            var url = SRC + '?interval=' + u.interval + '&range=' + u.range + '&_=' + Date.now();
-            return fetch(url, { cache: 'no-store' })
-                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-                .then(parseChart)
-                .catch(function () { return null; });
-        })).then(function (res) {
-            var bars = {};
-            var five = res[0], sixty = res[1];
-            var pre2 = appCandles() || {};
-            if (five && five.length) bars['5m'] = five;
-            if (sixty && sixty.length) { bars['1h'] = sixty; bars['4h'] = toFourHour(sixty); }
-            if (pre2['15m']) bars['15m'] = pre2['15m'];
-            if (!bars['4h'] && pre2['4h']) bars['4h'] = pre2['4h'];
-            var old = readCache();
-            if (!bars['15m'] && old && old.bars) bars['15m'] = old.bars['15m'];
-            if (!bars['4h'] && old && old.bars) bars['4h'] = old.bars['4h'];
-            if (!bars['1h'] && old && old.bars) bars['1h'] = old.bars['1h'];
-            if (!bars['5m'] && old && old.bars) bars['5m'] = old.bars['5m'];
-            writeCache({ at: Date.now(), bars: bars });
-            busy = false;
-            render();
-            var missing = TF.some(function (tf) { return !bars[tf.id]; });
-            if (missing) {
-                setTimeout(function () { load(true); }, 9000);
-            }
-        }).catch(function () { busy = false; render(); });
+        var cache = readCache();
+        if (cache && cache.bars) render();
     }
-
     function boot() {
         if (!$('indPanel')) return;
         render();
         load(false);
-        var tries = 0;
-        var t = setInterval(function () {
-            if (document.hidden) return;
-            var c = readCache();
-            var has = c && c.bars && c.bars['15m'] && c.bars['4h'];
-            if (has || tries >= 8) { clearInterval(t); return; }
-            tries++;
-            load(true);
-        }, 15000);
-        setInterval(function () { if (!document.hidden) load(true); }, 4 * 60 * 1000);
+        window.addEventListener('teylr:bars', function () { load(true); });
+        setInterval(function () { if (!document.hidden) load(true); }, 60 * 1000);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
