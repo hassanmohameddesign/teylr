@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="تيّلر">
 <link rel="icon" href="./icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=45">
+<link rel="stylesheet" href="./styles.css?v=46">
 </head>
 <body>
 <header class="topbar">
@@ -96,6 +96,7 @@
                 <label class="ma-len"><span>مدة المتوسط</span><input class="input ma-input" id="maLen" type="number" inputmode="numeric" min="2" max="200" step="1" value="24" dir="ltr" aria-label="مدة المتوسط المتحرك"></label>
             </div>
         </div>
+        <div class="data-age" id="dataAge" hidden></div>
         <div class="spot-panel" id="spotPanel" aria-live="polite"></div>
         <div class="state-wrap" id="stateCard">
             <h3 class="state-h">حالة السيت أب</h3>
@@ -472,6 +473,10 @@
         <ul class="changelog" id="changelog">
             <li>
                 <b>٢٣ ديسمبر ٢٠٢٦</b>
+                <span>قراءات المؤشرات بقت حساب واحد على الشاشتين: نفس سبعة المؤشرات (موفينج ٢٤ و٥٠ و٢٠٠، MACD، سوبر تريند، رينج فلتر، RSI 14) على نفس الفريمات الأربعة اللي بتختارها من الشارت (ربع ساعة، نص ساعة، أربع ساعات، يومي)، ونفس قاعدة الحياد: أي مؤشر مش قادر يقرأ (شموع مش كفاية أو المؤشر في منطقة متعادلة) بيتحسب «مش واضح» لوحده. العدّاد فوق الشارت وصفحة المؤشرات بيقروا نفس الرقم، ومفيش رقمين متعارضين. واتضاف سطر تحت فريمات الشارت بيقول الشموع متأخرة قد إيه عن دلوقتي، عشان تعرف إن الشموع بتيجي من فيد مجاني بيتأخر، والسبوت اللايف جنبها.</span>
+            </li>
+            <li>
+                <b>٢٣ ديسمبر ٢٠٢٦</b>
                 <span>الشارت بقى فيه تقاطع (كروس هير): دوس ومسك على الشارت شوية، وبعدها حرّك صباعك — التقاطع بيمشي معاك ويوريك السعر على المحور وعلى أي شمعة إنت، وتحت في بوكس صغير المسافة من نقطة البداية: كام نقطة وكام في المية، وكام شمعة وكام ساعة بينهم. سيب صباعك والتقاطع بيتشال لوحده، والسحب والتكبير بإصبعين زي ما هما.</span>
             </li>
             <li>
@@ -560,6 +565,6 @@
     document.head.appendChild(s);
 })();
 </script>
-<script defer src="./app.js?v=78"></script>
+<script defer src="./app.js?v=79"></script>
 </body>
 </html>
