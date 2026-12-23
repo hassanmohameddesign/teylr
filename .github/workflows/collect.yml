@@ -1,0 +1,42 @@
+name: collect-gold-news
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect-gold-news
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Collect feeds
+        id: collect
+        continue-on-error: true
+        run: node scripts/collect.mjs
+      - name: Commit collected data and status
+        run: |
+          git config user.name "teylr-collector"
+          git config user.email "actions@users.noreply.github.com"
+          git add newsfeed.json collector-status.json
+          if git diff --staged --quiet; then
+            echo "nothing changed"
+          else
+            git commit -m "collect: $(date -u +%FT%TZ)"
+            git push
+          fi
+      - name: Fail visibly when every source failed
+        if: steps.collect.outcome == 'failure'
+        run: |
+          echo "::error::collector failed - no source returned items; page must not claim a fresh update"
+          exit 1
