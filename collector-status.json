@@ -1,0 +1,27 @@
+{
+  "ranAt": "2026-12-23T18:40:30.913Z",
+  "sources": [
+    {
+      "id": "inv-forex",
+      "name": "Investing.com — Forex",
+      "ok": true,
+      "items": 10,
+      "gold": 1
+    },
+    {
+      "id": "inv-economy",
+      "name": "Investing.com — Economy",
+      "ok": true,
+      "items": 10,
+      "gold": 0
+    },
+    {
+      "id": "inv-commodities",
+      "name": "Investing.com — Commodities",
+      "ok": true,
+      "items": 10,
+      "gold": 0
+    }
+  ],
+  "published": 1
+}
