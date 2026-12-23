@@ -88,7 +88,10 @@ function jt(){var t=s("spotPanel");if(t){var e=$(),n=e?Xbars(e):null,a=n&&n.leng
    collector-status.json. News only: no opinion, no signal, no direction. */
 (function () {
   'use strict';
-  var FEED = './newsfeed.json', STATUS = './collector-status.json';
+  var BASE = 'https://raw.githubusercontent.com/hassanmohameddesign/teylr/main/';
+  /* the hourly collector commits these; GitHub Pages only rebuilds on a push by a
+     person, so the raw file is the one that is always current */
+  var FEED = BASE + 'newsfeed.json', STATUS = BASE + 'collector-status.json';
   function el(id) { return document.getElementById(id); }
   function cairo(iso) {
     if (!iso) return '—';
