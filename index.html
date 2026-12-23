@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="تيّلر">
 <link rel="icon" href="./icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=44">
+<link rel="stylesheet" href="./styles.css?v=45">
 </head>
 <body>
 <header class="topbar">
@@ -67,6 +67,14 @@
     </section></details>
     <section class="card" id="chartSection">
         <h2>شارت تيّر (CRT)</h2>
+        <section class="ind-strip" id="indStrip" aria-label="قراءات المؤشرات">
+            <div class="ind-head">
+                <button type="button" class="ind-toggle" id="indToggle" aria-expanded="true" aria-controls="indBody">قراءات المؤشرات</button>
+                <button type="button" class="ind-info" id="indInfo" aria-label="توضيح القراءات">i</button>
+            </div>
+            <div class="ind-body" id="indBody"></div>
+            <p class="ind-note" id="indNote" hidden>دي قراءات مؤشراتك الحالية على الفريمات اللي التطبيق شايفها — مش توصية ولا توقع، والقراءة المحايدة بتتحسب لوحدها، والقرار ليك.</p>
+        </section>
         <div class="levels-wrap">
             <div class="sig-badge" id="signalBadge" hidden></div>
             <div class="tf-row" id="crtTfRow" role="group" aria-label="فريم شارت تيّر">
@@ -552,6 +560,6 @@
     document.head.appendChild(s);
 })();
 </script>
-<script defer src="./app.js?v=75"></script>
+<script defer src="./app.js?v=76"></script>
 </body>
 </html>
