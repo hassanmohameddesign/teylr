@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="تيّلر">
 <link rel="icon" href="./icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=43">
+<link rel="stylesheet" href="./styles.css?v=44">
 </head>
 <body>
 <header class="topbar">
@@ -71,6 +71,7 @@
             <div class="sig-badge" id="signalBadge" hidden></div>
             <div class="tf-row" id="crtTfRow" role="group" aria-label="فريم شارت تيّر">
                 <button type="button" class="chip" data-crt="15">15 دقيقة</button>
+                <button type="button" class="chip" data-crt="30">30 دقيقة</button>
                 <button type="button" class="chip is-on" data-crt="240">4 ساعات</button>
                 <button type="button" class="chip" data-crt="1d">يومي</button>
             </div>
@@ -81,6 +82,10 @@
                 <button type="button" class="zoom-btn" id="chartFull" aria-label="كبّر الشارت ملء الشاشة">⛶</button>
                 <button type="button" class="zoom-btn draw-btn" id="lineTool" aria-label="ارسم خط اتجاه">خط اتجاه</button>
                 <button type="button" class="zoom-btn draw-btn" id="lineClear" aria-label="امسح خطوط الرسم">مسح</button>
+            </div>
+            <div class="ma-row" id="maRow">
+                <button type="button" class="chip is-on" id="maToggle" aria-pressed="true" aria-label="شغّل أو اقفل المتوسط المتحرك">MA 24</button>
+                <label class="ma-len"><span>مدة المتوسط</span><input class="input ma-input" id="maLen" type="number" inputmode="numeric" min="2" max="200" step="1" value="24" dir="ltr" aria-label="مدة المتوسط المتحرك"></label>
             </div>
         </div>
         <div class="spot-panel" id="spotPanel" aria-live="polite"></div>
@@ -458,6 +463,10 @@
         <p class="body-text">كل يوم بيتضاف تحسين واحد للتطبيق، والأحدث فوق. كل سطر فيه التاريخ وإيه اللي اتغير، عشان تشوف التطبيق بيتحسن بدل ما يبقى كلام مخفي.</p>
         <ul class="changelog" id="changelog">
             <li>
+                <b>٢٣ ديسمبر ٢٠٢٦</b>
+                <span>فريم ٣٠ دقيقة اتضاف لشارت تيّر جنب الربع ساعة والأربع ساعات واليومي، وبيجيب شموع ٣٠ دقيقة من الفيد نفسه مش معاد تجميعها. واتضاف متوسط متحرك (MA) على الشارت، افتراضي ٢٤ فترة: بيتقفل ويتفتح من زرار MA، والمدة بتتغير من جنبه وبتتحفظ على جهازك، والاسم مكتوب على الشارت عشان تعرف الخط ده إيه. وألوان الشموع بقت هادية: الصاعدة فاتحة والهابطة غامقة، فالناحية باينة من لمعة الشمعة نفسها مش من اللون بس، وده شغال في الوضع الفاتح والغامق.</span>
+            </li>
+            <li>
                 <b>٢٢ ديسمبر ٢٠٢٦</b>
                 <span>الشارت بقى أكبر وأوضح: الشموع أعرض والخط أكبر، وبقت مالية عرض الشارت كله، وارتفاعه بيملا الشاشة، وفيه زرار ⛶ بيخليه ملء الشاشة. واتضاف قسم «الإشارة»: بيدوّر على سحب السيولة، والرجوع للمنطقة، والفجوة السعرية، وبيقولك إيه اللي متحقق ورقمه وعلى أي ناحية بتشير قواعدك — «سيت أب كامل» لما التلاتة يتحققوا، و«ناقص فجوة» بشكل مختلف وواضح لما الفجوة تبقى مش موجودة. وتحته المنطقة بشرطها اللي يخليها صالحة والشرط اللي يلغيها وسببها. مفيش احتمال نجاح ولا تقييم جودة.</span>
             </li>
@@ -539,6 +548,6 @@
     document.head.appendChild(s);
 })();
 </script>
-<script defer src="./app.js?v=73"></script>
+<script defer src="./app.js?v=74"></script>
 </body>
 </html>
