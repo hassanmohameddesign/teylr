@@ -60,7 +60,14 @@
         for (var k = 0; k < res.timestamp.length; k++) {
             var o = q.open[k], h = q.high[k], l = q.low[k], c = q.close[k];
             if (o == null || h == null || l == null || c == null) continue;
-            out.push({ t: res.timestamp[k], o: o, h: h, l: l, c: c });
+            var vv = q.volume ? q.volume[k] : null;
+            out.push({ t: res.timestamp[k], o: o, h: h, l: l, c: c, v: vv == null ? null : vv });
+        }
+        // Feed placeholder row: zero volume and one single price. Drop it only when all four
+        // prices are identical and volume is exactly zero, and only when it is the last row.
+        if (out.length) {
+            var PH = out[out.length - 1];
+            if (PH.v === 0 && PH.o === PH.h && PH.h === PH.l && PH.l === PH.c) out.pop();
         }
         return out;
     }
