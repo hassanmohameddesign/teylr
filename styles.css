@@ -1020,3 +1020,11 @@ body[data-view="trades"] .page { padding-bottom: calc(160px + env(safe-area-inse
 .ind-detail b { color: var(--ink); font-weight: 600; }
 .ind-note { margin: 5px 0 0; font-size: 10px; line-height: 1.7; color: var(--ink-3); }
 @media (max-width: 380px) { .ind-strip { max-width: 208px; } }
+
+/* age of the market data under the timeframe chips */
+.data-age { position: relative; z-index: 2; display: flex; align-items: center; gap: 6px; margin: 8px 0 0; padding: 0 2px; font-size: 10.5px; line-height: 1.6; color: var(--ink-3); }
+.data-age b { font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.data-age.is-stale { color: #a2493f; }
+.data-age.is-stale b { color: #a2493f; }
+[data-theme="dark"] .data-age.is-stale, [data-theme="dark"] .data-age.is-stale b { color: #e0938e; }
+.data-age .age-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
