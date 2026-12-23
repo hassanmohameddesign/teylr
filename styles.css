@@ -1102,3 +1102,19 @@ body[data-view="trades"] .page { padding-bottom: calc(160px + env(safe-area-inse
 @media (max-width: 560px) {
     .page-chart #levelChart { min-height: 300px; }
 }
+
+/* spot-series backup panel */
+.sd-panel { margin: 10px 0 4px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--hairline); background: var(--surface-1, #fff); }
+.sd-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.sd-head b { font-size: 13px; }
+.sd-count { font-size: 11px; color: var(--ink-3); }
+.sd-line { margin-top: 5px; font-size: 11px; color: var(--ink-2); line-height: 1.7; }
+.sd-line.is-ok { color: #1f7a52; font-weight: 700; }
+.sd-line.is-warn { color: #a2493f; font-weight: 700; }
+.sd-btns { display: flex; gap: 8px; margin-top: 8px; }
+.sd-btn { font-size: 11.5px; padding: 6px 12px; border-radius: 9px; border: 1px solid var(--hairline); background: transparent; color: var(--ink); }
+.sd-btn:active { background: var(--sand, #efe6dc); }
+.sd-note { margin-top: 7px; font-size: 10.5px; color: var(--ink-3); line-height: 1.7; }
+.sd-msg { margin-top: 7px; font-size: 11px; }
+.sd-msg.is-ok { color: #1f7a52; }
+.sd-msg.is-warn { color: #a2493f; }
