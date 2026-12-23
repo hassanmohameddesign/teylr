@@ -30,7 +30,7 @@ function indSum(){
  function apply(){strip.classList.toggle("is-shut",!open);tg.setAttribute("aria-expanded",open?"true":"false")}
  tg.addEventListener("click",function(){open=!open;apply();try{localStorage.setItem("teylr.indPanel.v1",JSON.stringify({open:open}))}catch(e){}});
  function showNote(){if(note)note.hidden=!note.hidden}
- window.addEventListener("teylr:ind",indSum);
+ window.addEventListener("teylr:ind",indSum);document.addEventListener("teylr:ind",indSum);
  inf&&inf.addEventListener("click",showNote);
  body.addEventListener("click",function(e){
   var inf2=e.target.closest?e.target.closest("#indInfo2"):null;
