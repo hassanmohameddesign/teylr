@@ -1067,3 +1067,11 @@ body[data-view="trades"] .page { padding-bottom: calc(160px + env(safe-area-inse
 .scan-src { font-weight: 700; color: var(--ink-2); }
 .scan-age { font-variant-numeric: tabular-nums; }
 .scan-note { margin: 10px 0 0; font-size: 11px; color: var(--ink-3); line-height: 1.7; }
+
+/* narrow screens: keep the chart clear of the fixed nav, the tools off the candles,
+   and the setup badge off the timeframe chips */
+@media (max-width: 560px) {
+    .zoom-btns { position: static; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px 2px; }
+    .zoom-btn { width: auto; min-width: 30px; height: 30px; padding: 0 9px; font-size: 11px; }
+    .sig-badge { top: 56px; right: 6px; max-width: 58%; }
+}
