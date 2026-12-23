@@ -1034,3 +1034,15 @@ body[data-view="trades"] .page { padding-bottom: calc(160px + env(safe-area-inse
 
 .data-age .age-meta { color: var(--ink-3); opacity: .85; font-variant-numeric: tabular-nums; }
 .data-age.is-live .age-meta { color: currentColor; opacity: .7; }
+
+.an-fresh { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 10px; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,0.04); font-size: 12px; line-height: 1.7; }
+[data-theme="dark"] .an-fresh { background: rgba(255,255,255,0.05); }
+.an-fresh b { font-size: 13px; }
+.an-fresh span { color: var(--ink-3); }
+.an-fresh em { font-style: normal; color: #a2493f; font-weight: 700; }
+[data-theme="dark"] .an-fresh em { color: #e0938e; }
+.an-age { font-variant-numeric: tabular-nums; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: rgba(0,0,0,0.06); }
+[data-theme="dark"] .an-age { background: rgba(255,255,255,0.08); }
+.an-age.is-stale { color: #a2493f; }
+[data-theme="dark"] .an-age.is-stale { color: #e0938e; }
+.an-card.is-stale { opacity: .72; }
