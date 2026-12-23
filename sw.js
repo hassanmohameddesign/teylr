@@ -1,5 +1,5 @@
 /* Teylr service worker: keeps the app shell on the device so it opens offline. */
-var CACHE = 'teylr-v107';
+var CACHE = 'teylr-v108';
 var ASSETS = [
     './',
     './index.html',
@@ -62,12 +62,35 @@ self.addEventListener('fetch', function (event) {
         return;
     }
 
+    /* data files change without the app shell changing, so they go to the network
+       first; the cache is only a fallback for when the device is offline */
+    var isData = /\/(newsfeed|collector-status)\.json$/.test(url.pathname);
+    if (isData) {
+        event.respondWith(
+            fetch(request, { cache: 'no-store' }).then(function (response) {
+                if (response.ok) {
+                    var copy = response.clone();
+                    caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
+                }
+                return response;
+            }).catch(function () {
+                return caches.match(request).then(function (cached) {
+                    return cached || Response.error();
+                });
+            })
+        );
+        return;
+    }
+
     event.respondWith(
         caches.match(request).then(function (cached) {
             if (cached) return cached;
             return fetch(request).then(function (response) {
-                var copy = response.clone();
-                caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
+                /* never keep a failure: a cached 404 would be served forever */
+                if (response.ok) {
+                    var copy = response.clone();
+                    caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
+                }
                 return response;
             });
         })
