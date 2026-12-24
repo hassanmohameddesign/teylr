@@ -1,11 +1,19 @@
 {
-  "at": "2026-12-24T16:56:36.358Z",
+  "at": "2026-12-24T17:28:51.583Z",
   "sources": [
     "Investing.com — Forex",
     "Investing.com — Economy",
     "Investing.com — Commodities"
   ],
   "items": [
+    {
+      "title": "Gold prices rise as dollar retreats, investors assess U.S. inflation outlook",
+      "link": "https://www.investing.com/news/commodities-news/gold-prices-mixed-as-us-spending-data-fed-rate-outlook-keep-investors-cautious-5103650",
+      "date": "2026-12-24T17:15:49.000Z",
+      "summary": "",
+      "source": "Investing.com — Forex",
+      "sourceId": "inv-forex"
+    },
     {
       "title": "TSX rises as precious metals rally and trade truce extension lifts holiday mood",
       "link": "https://www.investing.com/news/stock-market-news/canada-stock-futures-edge-higher-on-christmas-eve-on-bullion-rally-trade-truce-5103799",
@@ -21,14 +29,6 @@
       "summary": "",
       "source": "Investing.com — Economy",
       "sourceId": "inv-economy"
-    },
-    {
-      "title": "Gold prices rise as dollar retreats, investors assess U.S. inflation outlook",
-      "link": "https://www.investing.com/news/commodities-news/gold-prices-mixed-as-us-spending-data-fed-rate-outlook-keep-investors-cautious-5103650",
-      "date": "2026-12-24T14:08:52.000Z",
-      "summary": "",
-      "source": "Investing.com — Forex",
-      "sourceId": "inv-forex"
     },
     {
       "title": "Gold prices volatile after U.S. inflation hotter than expected in November",
