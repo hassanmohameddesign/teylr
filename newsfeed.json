@@ -1,11 +1,19 @@
 {
-  "at": "2026-12-24T08:55:10.253Z",
+  "at": "2026-12-24T09:45:47.817Z",
   "sources": [
     "Investing.com — Forex",
     "Investing.com — Economy",
     "Investing.com — Commodities"
   ],
   "items": [
+    {
+      "title": "Goldman Sachs to take control of South Korea’s TMAP Mobility in $449 million deal",
+      "link": "https://www.investing.com/news/stock-market-news/goldman-sachs-to-take-control-of-south-koreas-tmap-mobility-in-449-million-deal-5103710",
+      "date": "2026-12-24T08:54:28.000Z",
+      "summary": "",
+      "source": "Investing.com — Economy",
+      "sourceId": "inv-economy"
+    },
     {
       "title": "Gold prices rise as dollar retreats, investors assess U.S. inflation outlook",
       "link": "https://www.investing.com/news/commodities-news/gold-prices-mixed-as-us-spending-data-fed-rate-outlook-keep-investors-cautious-5103650",
