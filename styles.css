@@ -1118,3 +1118,10 @@ body[data-view="trades"] .page { padding-bottom: calc(160px + env(safe-area-inse
 .sd-msg { margin-top: 7px; font-size: 11px; }
 .sd-msg.is-ok { color: #1f7a52; }
 .sd-msg.is-warn { color: #a2493f; }
+
+/* MetaTrader import panel */
+.mt-tfs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 2px; }
+.mt-off { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 11px; }
+.mt-off label { display: flex; gap: 6px; align-items: center; color: var(--ink-2); }
+.mt-off input { width: 58px; font-size: 12px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--hairline); background: transparent; color: var(--ink); }
+.mt-hint { color: var(--ink-3); font-size: 10.5px; }
