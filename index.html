@@ -13,7 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="تيّلر">
 <link rel="icon" href="./icon-192.png" type="image/png">
-<link rel="stylesheet" href="./styles.css?v=56">
+<link rel="stylesheet" href="./styles.css?v=57">
+<link rel="stylesheet" href="./tv.css?v=1">
 </head>
 <body>
 <header class="topbar">
@@ -88,8 +89,10 @@
             <div class="tf-row" id="crtTfRow" role="group" aria-label="فريم شارت تيّر">
                 <button type="button" class="chip" data-crt="15">15 دقيقة</button>
                 <button type="button" class="chip" data-crt="30">30 دقيقة</button>
+                <button type="button" class="chip" data-crt="60">ساعة</button>
                 <button type="button" class="chip is-on" data-crt="240">4 ساعات</button>
                 <button type="button" class="chip" data-crt="1d">يومي</button>
+                <button type="button" class="chip" data-crt="1w">أسبوعي</button>
             </div>
             <canvas id="levelChart" height="600"></canvas>
             <div class="zoom-btns" role="group" aria-label="تكبير وتصغير الشارت">
@@ -118,22 +121,11 @@
         </details>
     </section>
 
-    <section class="card" id="signalSection">
-        <h2>الإشارة</h2>
-        <p class="body-text">التطبيق بيقرا الشموع ويقولك إيه اللي متحقق من شروطك: سحب السيولة، والرجوع للمنطقة، والفجوة السعرية. لما التلاتة يتحققوا مع بعض يبقى سيت أب كامل، ولما الفجوة تبقى مش موجودة يبقى سيت أب ناقص فجوة بشكل مختلف وواضح. كل شرط جنبه رقمه.</p>
-        <div id="signalBody" aria-live="polite"></div>
-        <h3 class="zone-h">المنطقة اللي عليها السيت أب</h3>
-        <div id="zoneBody" aria-live="polite"></div>
-        <p class="caption">الإشارة بتقول إن شروطك متحققة وعلى أي ناحية بتشير، مش إن الصفقة هتكسب. مفيش احتمال نجاح ولا تقييم جودة، والقرار ليك.</p>
-    </section>
+    
 
 </main>
 
 <main class="page" id="viewRead" hidden>
-    <section class="card" id="summarySection">
-        <h2>خلاصة</h2>
-        <div id="summaryPanel" aria-live="polite"></div>
-    </section>
     <section class="hero">
         <h1>تيّلر</h1>
         <p class="fact" id="acctFact">الذهب XAUUSD · Stellar Instant</p>
@@ -213,12 +205,6 @@
         </div>
         <div id="stopCalcBody" aria-live="polite"></div>
         <p class="caption">الدخول بيتاخد من فورم صفقاتي لو كتبت فيه رقم، وإلا من سعر السبوت الحالي. اللوت الأقصى محسوب على ١٪ من رأس المال اللي في حسابك، والعقد ١٠٠ أونصة للوت، من غير عمولة.</p>
-    </section>
-    <section class="card">
-        <div class="cond-panel" id="condPanel" aria-live="polite"></div>
-    </section>
-    <section class="card">
-        <div class="scenario-panel" id="scenarioPanel" aria-live="polite"></div>
     </section>
     <section class="card" id="radarSection">
         <h2>رادار النموذج</h2>
@@ -588,6 +574,7 @@
     document.head.appendChild(s);
 })();
 </script>
-<script defer src="./app.js?v=109"></script>
+<script defer src="./app.js?v=110"></script>
+<script defer src="./tv.js?v=1"></script>
 </body>
 </html>

@@ -1,0 +1,125 @@
+/* Teylr — simplicity pass (preview). Neutral surfaces, one accent, three type sizes. */
+:root{
+  --tv-bg:#fbfaf9; --tv-surface:#ffffff; --tv-line:#e8e6e3; --tv-ink:#15181a;
+  --tv-ink2:#6b6f73; --tv-accent:#1f6f5c; --tv-warn:#a2493f;
+  --tv-r:10px;
+}
+html,body{background:var(--tv-bg);}
+body{font-family:"IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;color:var(--tv-ink);}
+/* hide everything that shouts */
+#installHint,#indStrip,#chartCond,#spotData,#mtData,#signalSection,#zoneSection,
+#tvSection,.ind-note,.cd-note,.sd-note,.ea-warn,.caption,.body-text,#dataAge,#maRow,
+.zoom-btns .draw-btn,#alertBanner{display:none !important;}
+/* top bar: symbol + timeframe + one menu button */
+.topbar{background:var(--tv-surface);border-bottom:1px solid var(--tv-line);padding:10px 14px;}
+.topbar-title{font-size:13px;font-weight:600;letter-spacing:0;}
+.save-dot,.theme-btn{display:none !important;}
+/* new compact header row */
+.tv-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--tv-surface);border-bottom:1px solid var(--tv-line);}
+.tv-sym{font-size:13px;font-weight:600;}
+.tv-tf{font-size:13px;color:var(--tv-ink2);}
+.tv-menu{margin-inline-start:auto;background:none;border:0;color:var(--tv-ink2);font-size:16px;padding:2px 6px;}
+/* decision panel */
+.tv-dec{background:var(--tv-surface);border-bottom:1px solid var(--tv-line);padding:4px 14px 10px;}
+.tv-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(0,0,0,.04);}
+.tv-row:last-child{border-bottom:0;}
+.tv-k{font-size:11px;color:var(--tv-ink2);}
+.tv-v{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;}
+.tv-v.is-ok{color:var(--tv-accent);}
+.tv-v.is-no{color:var(--tv-warn);}
+/* chart page */
+.page-chart{padding:0;max-width:none;}
+.page-chart #levelChart{min-height:280px !important;max-height:none !important;height:500px;}
+.page-chart .levels-wrap{border:0;margin:0;background:var(--tv-bg);}
+.page-chart h2,.page-chart .card>h2{display:none;}
+#crtTfRow,#signalBadge{display:none !important;}
+/* nav: only two, quiet */
+.appnav{background:var(--tv-surface);border-top:1px solid var(--tv-line);padding:6px 10px calc(6px + env(safe-area-inset-bottom));backdrop-filter:none;}
+.nav-btn{font-size:11px;color:var(--tv-ink2);gap:3px;padding:6px 4px;border-radius:8px;}
+.nav-btn.is-on{color:var(--tv-accent);background:transparent;}
+.nav-btn.is-on .nav-ico{stroke:var(--tv-accent);}
+.nav-btn .nav-ico{width:20px;height:20px;}
+/* sheet for everything moved behind the menu */
+.tv-sheet{position:fixed;inset:0;background:rgba(10,12,12,.28);display:none;z-index:60;}
+.tv-sheet.is-open{display:block;}
+.tv-sheet-inner{position:absolute;inset-inline:0;bottom:0;max-height:86dvh;overflow:auto;background:var(--tv-bg);
+  border-radius:16px 16px 0 0;padding:14px 14px calc(20px + env(safe-area-inset-bottom));}
+.tv-sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.tv-sheet-title{font-size:13px;font-weight:600;}
+.tv-close{margin-inline-start:auto;border:0;background:none;font-size:18px;color:var(--tv-ink2);}
+.tv-sheet .card{border:1px solid var(--tv-line);border-radius:var(--tv-r);background:var(--tv-surface);margin:0 0 10px;padding:12px;}
+.tv-sheet .sd-panel,.tv-sheet .cd-panel{border:1px solid var(--tv-line);border-radius:var(--tv-r);background:var(--tv-surface);margin:0 0 10px;padding:12px;}
+/* typography inside the sheet: two sizes only */
+.tv-sheet *{font-size:11.5px;line-height:1.7;}
+.tv-sheet h2,.tv-sheet h3,.tv-sheet b{font-size:12.5px;}
+
+/* panels live inside the sheet, so they are visible there even though they are hidden on the page */
+.tv-sheet #indStrip,.tv-sheet #chartCond,.tv-sheet #spotData,.tv-sheet #mtData,
+.tv-sheet #signalSection,.tv-sheet #zoneSection,.tv-sheet #tvSection{display:block !important;}
+.tv-sheet .tv-hide-inline{display:block !important;}
+
+/* ---- sheet sections ---- */
+.tv-sec{margin:0 0 14px;}
+.tv-sec-t{font-size:11px;color:var(--tv-ink2);margin:0 0 6px;}
+.tv-info{margin-inline-start:auto;width:22px;height:22px;border-radius:50%;border:1px solid var(--tv-line);
+  background:none;color:var(--tv-ink2);font-size:11px;line-height:1;font-family:Georgia,serif;font-style:italic;}
+.tv-close{margin-inline-start:10px;}
+/* timeframe chips */
+.tv-sheet .chip{font-size:11px;padding:6px 11px;border-radius:8px;border:1px solid var(--tv-line);
+  background:var(--tv-surface);color:var(--tv-ink);}
+.tv-sheet .chip.is-on{border-color:var(--tv-accent);color:var(--tv-accent);}
+/* indicator panel */
+.tv-ind{background:var(--tv-surface);border:1px solid var(--tv-line);border-radius:var(--tv-r);padding:2px 12px 6px;}
+.tv-ind-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;
+  border-bottom:1px solid rgba(0,0,0,.05);}
+.tv-ind-row:last-of-type{border-bottom:0;}
+.tv-ind-name{display:flex;align-items:center;gap:8px;font-size:11.5px;}
+.tv-ind-name input[type=checkbox]{width:15px;height:15px;accent-color:var(--tv-accent);}
+.tv-ind-p{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--tv-ink2);}
+.tv-ind-p input[type=number]{width:44px;border:1px solid var(--tv-line);border-radius:6px;padding:3px 4px;
+  font-size:11px;text-align:center;background:var(--tv-bg);color:var(--tv-ink);font-variant-numeric:tabular-nums;}
+.tv-ind-hint{font-size:10.5px;}
+.tv-ind-add{display:flex;align-items:center;gap:8px;padding:9px 0 2px;}
+.tv-ind-btn{border:1px dashed var(--tv-line);background:none;border-radius:8px;padding:5px 10px;font-size:11px;color:var(--tv-ink2);}
+.tv-ind-note{display:none;font-size:10.5px;color:var(--tv-ink2);}
+.tv-ind-note.is-open{display:inline;}
+/* prose lives behind the i */
+.tv-sheet .cond-d,.tv-sheet .cd-note,.tv-sheet .sig-dir,.tv-sheet .sd-note,.tv-sheet .caption,.tv-sheet .ind-note{display:none !important;}
+.tv-sheet.tv-prose .cond-d,.tv-sheet.tv-prose .cd-note,.tv-sheet.tv-prose .sig-dir,
+.tv-sheet.tv-prose .sd-note,.tv-sheet.tv-prose .caption,.tv-sheet.tv-prose .ind-note{display:block !important;}
+
+/* chart: no card, no padding, edge to edge */
+.page-chart .card,.page-chart .levels-wrap,.page-chart .chart-card{
+  border:0 !important;border-radius:0 !important;box-shadow:none !important;
+  background:var(--tv-bg) !important;padding:0 !important;margin:0 !important;}
+.page-chart{padding:0 !important;}
+.page-chart #levelChart{display:block;width:100%;}
+/* timeframe chips must show inside the sheet */
+.tv-sheet #crtTfRow{display:flex !important;flex-wrap:wrap;gap:6px;}
+/* more prose behind the i */
+.tv-sheet .sig-note,.tv-sheet .sig-sub,.tv-sheet .cond-pos,.tv-sheet .ea-note{display:none !important;}
+.tv-sheet.tv-prose .sig-note,.tv-sheet.tv-prose .sig-sub,.tv-sheet.tv-prose .cond-pos,.tv-sheet.tv-prose .ea-note{display:block !important;}
+/* no zoom buttons on the chart surface: pinch works, the buttons were chart chrome */
+.zoom-btns{display:none !important;}
+/* conditions from the single evaluator */
+.tv-conds{background:var(--tv-surface);border:1px solid var(--tv-line);border-radius:var(--tv-r);padding:2px 12px;}
+.tv-cond{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;
+  border-bottom:1px solid rgba(0,0,0,.05);font-size:11.5px;}
+.tv-cond:last-child{border-bottom:0;}
+.tv-cond b{font-size:12px;}
+.tv-cond.is-ok b{color:var(--tv-accent);}
+.tv-cond.is-no b{color:var(--tv-warn);}
+/* per-timeframe table */
+.tv-tbl{background:var(--tv-surface);border:1px solid var(--tv-line);border-radius:var(--tv-r);padding:6px 12px;}
+.tv-tbl-head,.tv-tbl-row{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:center;padding:7px 0;
+  border-bottom:1px solid rgba(0,0,0,.05);font-size:11px;}
+.tv-tbl-head{color:var(--tv-ink2);font-size:10.5px;}
+.tv-tbl-row:last-child{border-bottom:0;}
+.tv-tbl-row span:nth-child(2),.tv-tbl-row span:nth-child(3){font-variant-numeric:tabular-nums;}
+/* definition switch */
+.tv-def{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px;}
+.tv-def-k{font-size:11px;color:var(--tv-ink2);}
+.tv-seg{display:inline-flex;border:1px solid var(--tv-line);border-radius:8px;overflow:hidden;}
+.tv-seg button{border:0;background:var(--tv-surface);color:var(--tv-ink2);font-size:11px;padding:5px 10px;}
+.tv-seg button.is-on{background:var(--tv-accent);color:#fff;}
+.tv-cond.is-opt b{color:var(--tv-ink2);font-weight:400;font-size:10.5px;}
