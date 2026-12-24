@@ -14,6 +14,22 @@
   if (load('teylr.maV1') == null) store('teylr.maV1', JSON.stringify({ on: false, len: 24 }));
   /* one definition at a time; default is his rule set as he described it: the gap is required */
   var DEF = load('teylr.def.v1') === 'loose' ? 'loose' : 'strict';
+  /* the candles file the app draws from carries its own timestamp; show how old it is */
+  var CANDLE_AT = null;
+  (function () {
+    try {
+      fetch('data/candles.json', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null })
+        .then(function (j) {
+          if (!j) return;
+          var d = Date.parse(j.generatedAt || '');
+          if (!isFinite(d)) return;
+          CANDLE_AT = d;
+          try { paint(); } catch (e) {}
+        })
+        .catch(function () {});
+    } catch (e) {}
+  })();
   function needGap() { return DEF !== 'loose'; }
 
   function activeTf() {
@@ -582,7 +598,18 @@
     }
     if (e3) e3.textContent = s.price == null ? '—' : num(s.price);
     var pa = el('tvPriceAge'); if (pa) pa.textContent = ageText;
-    var hn = el('tvHonestT'); if (hn) hn.textContent = 'سعر سبوت حقيقي · ' + (ageText || 'مفيش بيانات');
+    var hn = el('tvHonestT');
+    if (hn) {
+      var _at = CANDLE_AT || window.__CANDLE_AT || null;
+      var _fa = _at ? Math.round((Date.now() - _at) / 60000) : null;
+      var _fs = '';
+      if (_fa != null && _fa >= 0) {
+        var _fd = new Date(_at);
+        var _fh = String(_fd.getHours()).padStart(2, '0') + ':' + String(_fd.getMinutes()).padStart(2, '0');
+        _fs = ' · ملف الشموع ' + _fh + (_fa >= 20 ? ' · متأخر ' + _fa + ' د' : '') + (window.__CANDLE_STALE ? ' · فريم ناقص' : '');
+      }
+      hn.textContent = 'سعر سبوت حقيقي · آخر شمعة ' + (ageText || 'مفيش بيانات') + _fs;
+    }
     if (e4) {
       var lv = levels(s.s), nst = s.price == null ? null : nearestParts(s.price, lv);
       e4.textContent = nst ? nst.value : '—';
