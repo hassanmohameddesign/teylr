@@ -1,11 +1,19 @@
 {
-  "at": "2026-12-24T16:14:37.952Z",
+  "at": "2026-12-24T16:56:36.358Z",
   "sources": [
     "Investing.com — Forex",
     "Investing.com — Economy",
     "Investing.com — Commodities"
   ],
   "items": [
+    {
+      "title": "TSX rises as precious metals rally and trade truce extension lifts holiday mood",
+      "link": "https://www.investing.com/news/stock-market-news/canada-stock-futures-edge-higher-on-christmas-eve-on-bullion-rally-trade-truce-5103799",
+      "date": "2026-12-24T16:20:09.000Z",
+      "summary": "",
+      "source": "Investing.com — Economy",
+      "sourceId": "inv-economy"
+    },
     {
       "title": "Goldman Sachs to take control of South Korea’s TMAP Mobility in $449 million deal",
       "link": "https://www.investing.com/news/stock-market-news/goldman-sachs-to-take-control-of-south-koreas-tmap-mobility-in-449-million-deal-5103710",
@@ -21,14 +29,6 @@
       "summary": "",
       "source": "Investing.com — Forex",
       "sourceId": "inv-forex"
-    },
-    {
-      "title": "Canada stock futures edge higher on Christmas Eve on bullion rally, trade truce",
-      "link": "https://www.investing.com/news/stock-market-news/canada-stock-futures-edge-higher-on-christmas-eve-on-bullion-rally-trade-truce-5103799",
-      "date": "2026-12-24T12:56:00.000Z",
-      "summary": "",
-      "source": "Investing.com — Economy",
-      "sourceId": "inv-economy"
     },
     {
       "title": "Gold prices volatile after U.S. inflation hotter than expected in November",
