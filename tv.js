@@ -80,7 +80,7 @@
     w.innerHTML =
       '<div class="tv-ind-row" data-ind="ma"><label class="tv-ind-name"><input type="checkbox" id="tvMaOn"' + (ma.on ? ' checked' : '') + '><span>متوسط متحرك</span></label>' +
         '<span class="tv-ind-p"><input type="number" id="tvMaLen" min="2" max="200" value="' + ma.len + '"><span>شمعة</span></span></div>' +
-      '<div class="tv-ind-row" data-ind="macd"><label class="tv-ind-name"><input type="checkbox" id="tvMacdOn" checked><span>MACD</span></label>' +
+      '<div class="tv-ind-row" data-ind="macd"><label class="tv-ind-name"><input type="checkbox" id="tvMacdOn"' + (window.__TMACD ? ' checked' : '') + '><span>MACD</span></label>' +
         '<span class="tv-ind-p"><input type="number" id="tvMacdF" min="2" max="60" value="' + macd.fast + '">' +
         '<input type="number" id="tvMacdS" min="3" max="120" value="' + macd.slow + '">' +
         '<input type="number" id="tvMacdG" min="2" max="60" value="' + macd.sig + '"></span></div>' +
@@ -561,10 +561,14 @@
     if (e5) {
       var st2 = backtest(tf, s.s);
       if (!st2 || st2.all === 0) {
-        e5.textContent = '—';
-        if (pm) pm.textContent = 'مفيش سيت أب في آخر ' + (st2 && st2.span ? st2.span : 'الفترة') + ' · دخّل تاريخ ميتاتريدر';
+        var _sr = (s && s.s) || [];
+        var _dspan = _sr.length > 1 ? Math.round((_sr[_sr.length - 1].t - _sr[0].t) / 86400) : 0;
+        e5.textContent = _dspan > 0 ? 'مفيش سيت أب في آخر ' + _dspan + ' يوم' : 'مفيش سيت أب في آخر الفترة';
+        e5.className = 'tv-v tv-mid';
+        if (pm) pm.textContent = '';
       } else if (st2.n === 0) {
-        e5.textContent = '—'; if (pm) pm.textContent = st2.all + ' سيت أب · ولا واحد اتحسم';
+        e5.textContent = 'مفيش حسم'; e5.className = 'tv-v tv-mid';
+        if (pm) pm.textContent = st2.all + ' سيت أب · ولا واحد اتحسم';
       } else {
         e5.textContent = st2.rate + '%';
         if (pm) pm.textContent = 'على ' + st2.n + ' صفقة · ' + st2.span + ' · ' + (TFS[tf] || '4H') +
