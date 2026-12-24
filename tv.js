@@ -8,6 +8,10 @@
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   /* volume toggle flag read by app.js at draw time */
   window.__TVOL = load('teylr.vol.v1') !== '0';
+  window.__TMACD = (function () {
+    try { var o = JSON.parse(load('teylr.macd.v1') || 'null'); return !!(o && o.on); } catch (e) { return false; }
+  })();
+  if (load('teylr.maV1') == null) store('teylr.maV1', JSON.stringify({ on: false, len: 24 }));
   /* one definition at a time; default is his rule set as he described it: the gap is required */
   var DEF = load('teylr.def.v1') === 'loose' ? 'loose' : 'strict';
   function needGap() { return DEF !== 'loose'; }
@@ -93,11 +97,18 @@
       store('teylr.maV1', JSON.stringify({ on: on, len: len }));
       reloadSoon();
     }
+    function applyMacdOn() {
+      var on = root.querySelector('#tvMacdOn').checked;
+      var c = { fast: 9, slow: 50, sig: 6, on: on };
+      try { var o = JSON.parse(load('teylr.macd.v1') || 'null'); if (o) { c.fast = o.fast; c.slow = o.slow; c.sig = o.sig; } } catch (e) {}
+      store('teylr.macd.v1', JSON.stringify(c));
+      reloadSoon();
+    }
     function applyMacd() {
       var f = Math.max(2, Math.min(60, parseInt(root.querySelector('#tvMacdF').value, 10) || 9));
       var s = Math.max(3, Math.min(120, parseInt(root.querySelector('#tvMacdS').value, 10) || 50));
       var g = Math.max(2, Math.min(60, parseInt(root.querySelector('#tvMacdG').value, 10) || 6));
-      store('teylr.macd.v1', JSON.stringify({ fast: f, slow: s, sig: g }));
+      store('teylr.macd.v1', JSON.stringify({ fast: f, slow: s, sig: g, on: window.__TMACD }));
       window.dispatchEvent(new Event('resize'));
     }
     function applyVol() {
@@ -112,6 +123,7 @@
     root.querySelector('#tvMaLen').addEventListener('change', applyMa);
     ['#tvMacdF', '#tvMacdS', '#tvMacdG'].forEach(function (id) { root.querySelector(id).addEventListener('change', applyMacd); });
     root.querySelector('#tvVolOn').addEventListener('change', applyVol);
+    root.querySelector('#tvMacdOn').addEventListener('change', applyMacdOn);
     root.querySelector('#tvIndAdd').addEventListener('click', function () {
       var box = root.querySelector('.tv-ind-note');
       box.textContent = 'المتاح دلوقتي: MA · MACD · الحجم. أي مؤشر تاني بيتضاف بكود.';
@@ -125,6 +137,22 @@
     if (body.dataset.done) return;
     body.dataset.done = '1';
 
+    var tabs = document.createElement('div'); tabs.className = 'tv-tabs';
+    tabs.innerHTML = '<button class="tv-tab is-on" data-tab="plan">الخطة</button>' +
+      '<button class="tv-tab" data-tab="tf">الفريمات</button>' +
+      '<button class="tv-tab" data-tab="data">البيانات</button>' +
+      '<button class="tv-tab" data-tab="check">الفحص</button>' +
+      '<button class="tv-tab" data-tab="news">الأخبار</button>';
+    body.appendChild(tabs);
+    tabs.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-tab]'); if (!b) return;
+      var id = b.getAttribute('data-tab');
+      [].forEach.call(tabs.querySelectorAll('.tv-tab'), function (x) { x.classList.toggle('is-on', x === b); });
+      [].forEach.call(body.querySelectorAll('[data-pane]'), function (p) { p.hidden = p.getAttribute('data-pane') !== id; });
+    });
+    function pane(id) { var d = document.createElement('div'); d.setAttribute('data-pane', id); d.hidden = id !== 'plan'; body.appendChild(d); return d; }
+    var pPlan = pane('plan'), pTf = pane('tf'), pData = pane('data'), pCheck = pane('check'), pNews = pane('news');
+
     var tfWrap = document.createElement('div'); tfWrap.className = 'tv-sec';
     var tfTitle = document.createElement('div'); tfTitle.className = 'tv-sec-t'; tfTitle.textContent = 'الفريم';
     tfWrap.appendChild(tfTitle);
@@ -133,7 +161,7 @@
       tfWrap.appendChild(tf);
       tf.style.display = 'flex'; tf.style.position = 'static'; tf.style.flexWrap = 'wrap'; tf.style.gap = '6px'; tf.style.marginTop = '6px';
     }
-    body.appendChild(tfWrap);
+    pTf.appendChild(tfWrap);
 
     var indWrap = document.createElement('div'); indWrap.className = 'tv-sec';
     var indTitle = document.createElement('div'); indTitle.className = 'tv-sec-t'; indTitle.textContent = 'المؤشرات';
@@ -148,7 +176,7 @@
       '<button type="button" data-def="strict"' + (needGap() ? ' class="is-on"' : '') + '>إلزامية</button>' +
       '<button type="button" data-def="loose"' + (needGap() ? '' : ' class="is-on"') + '>اختيارية</button></span>';
     var condBox = document.createElement('div'); condBox.id = 'tvConds'; condBox.className = 'tv-conds';
-    condWrap.appendChild(condT); condWrap.appendChild(defRow); condWrap.appendChild(condBox); body.appendChild(condWrap);
+    condWrap.appendChild(condT); condWrap.appendChild(defRow); condWrap.appendChild(condBox); pPlan.appendChild(condWrap);
     defRow.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-def]'); if (!b) return;
       store('teylr.def.v1', b.getAttribute('data-def'));
@@ -158,14 +186,22 @@
     var tblWrap = document.createElement('div'); tblWrap.className = 'tv-sec';
     var tblT = document.createElement('div'); tblT.className = 'tv-sec-t'; tblT.textContent = 'القياس على كل فريم';
     var tblBox = document.createElement('div'); tblBox.id = 'tvTbl'; tblBox.className = 'tv-tbl';
-    tblWrap.appendChild(tblT); tblWrap.appendChild(tblBox); body.appendChild(tblWrap);
+    tblWrap.appendChild(tblT); tblWrap.appendChild(tblBox); pPlan.appendChild(tblWrap);
 
-    [['spotData', 'البيانات'], ['mtData', 'ميتاتريدر'], ['zoneSection', 'المناطق']].forEach(function (pair) {
+    [['spotData', 'البيانات', pData], ['mtData', 'ميتاتريدر', pData], ['zoneSection', 'الفحص', pCheck]].forEach(function (pair) {
       var n = el(pair[0]); if (!n) return;
       var wrap = document.createElement('div'); wrap.className = 'tv-sec';
       var t = document.createElement('div'); t.className = 'tv-sec-t'; t.textContent = pair[1];
-      wrap.appendChild(t); wrap.appendChild(n); body.appendChild(wrap);
+      wrap.appendChild(t); wrap.appendChild(n); pair[2].appendChild(wrap);
     });
+    var newsEl = el('scannerSection') || el('scannerBody');
+    if (newsEl) {
+      var nw = document.createElement('div'); nw.className = 'tv-sec';
+      var nt = document.createElement('div'); nt.className = 'tv-sec-t'; nt.textContent = 'الأخبار';
+      nw.appendChild(nt); nw.appendChild(newsEl); pNews.appendChild(nw);
+    } else {
+      pNews.innerHTML = '<div class="tv-sec"><div class="tv-sec-t">الأخبار</div><div class="tv-empty">مفيش أخبار متاحة دلوقتي</div></div>';
+    }
   }
 
   /* ---------- nav ---------- */
@@ -525,7 +561,8 @@
     if (e5) {
       var st2 = backtest(tf, s.s);
       if (!st2 || st2.all === 0) {
-        e5.textContent = '—'; if (pm) pm.textContent = 'الاحتمال مش متاح على الفريم ده';
+        e5.textContent = '—';
+        if (pm) pm.textContent = 'مفيش سيت أب في آخر ' + (st2 && st2.span ? st2.span : 'الفترة') + ' · دخّل تاريخ ميتاتريدر';
       } else if (st2.n === 0) {
         e5.textContent = '—'; if (pm) pm.textContent = st2.all + ' سيت أب · ولا واحد اتحسم';
       } else {
