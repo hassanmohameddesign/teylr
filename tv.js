@@ -42,6 +42,7 @@
     if (el('tvHead')) return;
     var h = document.createElement('div'); h.id = 'tvHead'; h.className = 'tv-head';
     h.innerHTML = '<span class="tv-sym">XAU/USD</span><span class="tv-tf" id="tvTf"></span>' +
+      '<span class="tv-age" id="tvAge"></span>' +
       '<button class="tv-menu" id="tvMenu" aria-label="الإعدادات">⋯</button>';
     var page = el('viewChart');
     page.parentNode.insertBefore(h, page);
@@ -50,11 +51,13 @@
   function buildPanel() {
     if (el('tvDec')) return;
     var p = document.createElement('div'); p.id = 'tvDec'; p.className = 'tv-dec';
-    p.innerHTML = '<div class="tv-row"><span class="tv-k">القرار</span><span class="tv-v" id="tvSide">—</span></div>' +
-      '<div class="tv-row"><span class="tv-k">الاحتمال</span><span class="tv-v" id="tvProb">—</span></div>' +
-      '<div class="tv-row"><span class="tv-k">الحالة</span><span class="tv-v" id="tvState">—</span></div>' +
-      '<div class="tv-row"><span class="tv-k">السعر</span><span class="tv-v" id="tvPrice">—</span></div>' +
-      '<div class="tv-row"><span class="tv-k">أقرب مستوى</span><span class="tv-v" id="tvLevel">—</span></div>';
+    p.innerHTML =
+      '<div class="tv-row"><span class="tv-k">الإشارة</span><span class="tv-v tv-big" id="tvSide">—</span></div>' +
+      '<div class="tv-row"><span class="tv-k">القوة</span><span class="tv-vgrp"><span class="tv-meta" id="tvStrMeta"></span><span class="tv-v" id="tvState">—</span></span></div>' +
+      '<div class="tv-row tv-row-prob"><span class="tv-k">النسبة</span><span class="tv-vgrp"><span class="tv-meta tv-wrap" id="tvProbMeta"></span><span class="tv-v tv-big" id="tvProb">—</span></span></div>' +
+      '<div class="tv-row"><span class="tv-k">السعر</span><span class="tv-vgrp"><span class="tv-meta" id="tvPriceAge"></span><span class="tv-v tv-big" id="tvPrice">—</span></span></div>' +
+      '<div class="tv-row"><span class="tv-k">أقرب مستوى</span><span class="tv-vgrp"><span class="tv-meta" id="tvLevelDist"></span><span class="tv-v" id="tvLevel">—</span></span></div>' +
+      '<div class="tv-honest" id="tvHonest"><span class="tv-honest-t" id="tvHonestT">—</span><button class="tv-info-btn" id="tvHonestI" aria-label="التفاصيل">i</button></div>';
     var head = el('tvHead');
     head.parentNode.insertBefore(p, head.nextSibling);
   }
@@ -169,9 +172,7 @@
   function nav() {
     var nav = el('appNav'); if (!nav || nav.dataset.slim) return; nav.dataset.slim = '1';
     var keep = ['chart', 'conditions'];
-    var more = document.createElement('button');
-    more.type = 'button'; more.className = 'nav-btn'; more.innerHTML = '<span>المزيد</span>';
-    more.addEventListener('click', open);
+
     Array.prototype.slice.call(nav.querySelectorAll('.nav-btn')).forEach(function (b) {
       if (keep.indexOf(b.getAttribute('data-view')) < 0) b.style.display = 'none';
     });
@@ -179,7 +180,7 @@
     if (condBtn) condBtn.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation(); open();
     }, true);
-    nav.appendChild(more);
+
   }
 
 
@@ -200,6 +201,20 @@
       if (bars[k].l < lo) lo = bars[k].l;
     }
     return { hi: hi, lo: lo };
+  }
+  function openGap(bars, from, to, dir) {
+    for (var k = Math.max(1, from); k <= to; k++) {
+      var p = bars[k - 1], b = bars[k], filled = false;
+      if (dir === 'up' && b.l > p.h) {
+        for (var m = k + 1; m <= to; m++) if (bars[m].l <= p.h) { filled = true; break; }
+        if (!filled) return { lo: p.h, hi: b.l };
+      }
+      if (dir === 'dn' && b.h < p.l) {
+        for (var m2 = k + 1; m2 <= to; m2++) if (bars[m2].h >= p.l) { filled = true; break; }
+        if (!filled) return { lo: b.h, hi: p.l };
+      }
+    }
+    return null;
   }
   function gapOpen(bars, from, to, dir) {
     for (var k = Math.max(1, from); k <= to; k++) {
@@ -351,21 +366,61 @@
     });
     host.innerHTML = h;
   }
-  function renderConds() {
-    var host = el('tvConds'); if (!host) return;
-    var st = evalState(series());
+  function condRows() {
+    var bars = series(), st = evalState(bars);
     var names = ['سحب سيولة', 'رجوع للمنطقة', 'فجوة سعرية', 'إغلاق بره المدى'];
-    var h = '';
+    var last = bars && bars.length ? bars[bars.length - 1] : null;
+    var out = [];
     for (var i = 0; i < 4; i++) {
       var ok = st ? st.conds[i] : false;
+      var reading = '', side = '';
+      if (st && st.sweep) {
+        var sw = st.sweep, r = sw.r, up = sw.dir === 'up';
+        if (i === 0) {
+          reading = up ? 'ذيل ' + num(bars[sw.i].h) + ' فوق ' + num(r.hi) + ' · قفل ' + num(bars[sw.i].c)
+                       : 'ذيل ' + num(bars[sw.i].l) + ' تحت ' + num(r.lo) + ' · قفل ' + num(bars[sw.i].c);
+          side = up ? 'فوق' : 'تحت';
+        } else if (i === 1) {
+          var inside = last && last.c >= r.lo && last.c <= r.hi;
+          reading = last ? (inside ? 'قفل ' + num(last.c) + ' داخل ' + num(r.lo) + ' – ' + num(r.hi)
+                                   : 'آخر قفل ' + num(last.c) + ' بره ' + num(r.lo) + ' – ' + num(r.hi)) : '';
+          side = inside ? 'جوه' : 'بره';
+        } else if (i === 2) {
+          var g = openGap(bars, sw.i - RANGE, bars.length - 1, sw.dir);
+          reading = g ? num(g.lo) + ' – ' + num(g.hi) : 'مفيش فجوة مفتوحة';
+          side = g ? (up ? 'فوق' : 'تحت') : '—';
+        } else {
+          var lvl = up ? r.hi : r.lo;
+          /* a condition that is not met must describe the threshold, never claim the close happened */
+          reading = last ? (ok ? 'قفل ' + num(last.c) + ' ' + (up ? 'فوق ' : 'تحت ') + num(lvl)
+                               : 'لسه ما قفلش ' + (up ? 'فوق ' : 'تحت ') + num(lvl) + ' · آخر قفل ' + num(last.c)) : '';
+          side = up ? 'فوق' : 'تحت';
+        }
+      }
       var opt = (i === 2 && !needGap());
-      h += '<div class="tv-cond ' + (opt ? 'is-opt' : (ok ? 'is-ok' : 'is-no')) + '"><span>' + names[i] +
-           '</span><b>' + (opt ? 'اختيارية' : (ok ? '✓' : '✗')) + '</b></div>';
+      out.push({ name: names[i], ok: ok, reading: reading, side: side, opt: opt });
     }
-    host.innerHTML = h;
+    return out;
+  }
+  function condsHTML() {
+    var rows = condRows(), h = '';
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var cls = r.opt ? 'is-opt' : (r.ok ? 'is-ok' : 'is-no');
+      var mark = r.opt ? 'اختيارية' : (r.ok ? '✓' : '✗');
+      h += '<div class="tv-cond ' + cls + '">' +
+             '<div class="tv-cond-top"><span class="tv-cond-n">' + r.name + '</span>' +
+             '<span class="tv-cond-s">' + (r.side || '') + '</span><b>' + mark + '</b></div>' +
+             (r.reading ? '<div class="tv-cond-r">' + r.reading + '</div>' : '') +
+           '</div>';
+    }
+    return h;
+  }
+  function renderConds() {
+    var a = el('tvConds'); if (a) a.innerHTML = condsHTML();
+    var b = el('tvConds2'); if (b) b.innerHTML = condsHTML();
   }
 
-  window.__TVSCAN = function (b, g) { return scan(b, g); };
   /* ---------- arrows drawn from the same rules as the panel ---------- */
   window.TEYLR_ARROWS = function (ctx, bars, from, to, xOf, yOf) {
     try {
@@ -382,6 +437,14 @@
         if (up) { ctx.moveTo(x, y - 7); ctx.lineTo(x + 5.5, y + 3.5); ctx.lineTo(x - 5.5, y + 3.5); }
         else { ctx.moveTo(x, y + 7); ctx.lineTo(x + 5.5, y - 3.5); ctx.lineTo(x - 5.5, y - 3.5); }
         ctx.closePath(); ctx.fill();
+        if (st.re != null && st.re >= from && st.re < to) {
+          var rb = bars[st.re], rx = xOf(st.re - from), ry = yOf(rb.c);
+          ctx.beginPath();
+          ctx.arc(rx, ry, 4.5, 0, 6.2832);
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = up ? '#0F6B4A' : '#B23B2E';
+          ctx.stroke();
+        }
         ctx.restore();
       }
     } catch (e) {}
@@ -392,6 +455,14 @@
     var from = Math.max(0, s.length - 24), hi = -Infinity, lo = Infinity;
     for (var i = from; i < s.length; i++) { if (s[i].h > hi) hi = s[i].h; if (s[i].l < lo) lo = s[i].l; }
     return { hi: hi, lo: lo };
+  }
+  function nearestParts(price, lv) {
+    if (!lv) return null;
+    var up = lv.hi, dn = lv.lo, dUp = up - price, dDn = price - dn;
+    var first = dUp <= dDn ? { side: 'فوق', v: up, d: dUp, o: { side: 'تحت', v: dn } }
+                           : { side: 'تحت', v: dn, d: dDn, o: { side: 'فوق', v: up } };
+    if (first.d <= 3) return { value: 'السعر على المستوى', meta: 'التالي ' + first.o.side + ' ' + num(first.o.v) };
+    return { value: num(first.v), meta: first.side + ' · ' + (first.d < 10 ? first.d.toFixed(1) : String(Math.round(first.d))) + ' نقطة' };
   }
   function nearest(price, lv) {
     if (!lv) return '—';
@@ -423,39 +494,59 @@
   function paint() {
     var tf = activeTf();
     var t = el('tvTf'); if (t) t.textContent = TFS[tf] || '4H';
+    var ageText = '';
+    var ageEl = el('tvAge');
+    if (ageEl) {
+      var bars0 = series(), lastBar = bars0 && bars0.length ? bars0[bars0.length - 1] : null;
+      if (lastBar) {
+        var mins = Math.max(0, Math.round((Date.now() / 1000 - lastBar.t) / 60));
+        var d = new Date(lastBar.t * 1000);
+        var hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        ageText = hh + ' · ' + (mins < 60 ? mins + ' د' : Math.round(mins / 60) + ' س');
+        ageEl.textContent = ageText;
+      } else ageEl.textContent = 'مفيش بيانات';
+    }
     var s = readState();
     var e1 = el('tvState'), e2 = el('tvSide'), e3 = el('tvPrice'), e4 = el('tvLevel'), e5 = el('tvProb');
     if (e1) { e1.textContent = s.st; e1.className = 'tv-v ' + s.cls; }
     /* verdict from the live setup, then the measured rate from the same four rules replayed on this series */
     var live = evalState(s.s);
     if (e2) {
-      if (!live || !live.dir) { e2.textContent = 'مفيش سيت أب'; e2.className = 'tv-v'; }
+      if (!live || !live.dir) { e2.textContent = 'مفيش سيت أب'; e2.className = 'tv-v tv-big'; }
       else {
-        e2.textContent = wordOf(live.dir) + ' · ' + strengthOf(metOf(live)) + ' · ' + metOf(live) + '/' + maxOf();
-        e2.className = 'tv-v ' + (live.dir === 'up' ? 'is-ok' : 'is-no');
+        e2.textContent = wordOf(live.dir);
+        e2.className = 'tv-v tv-big ' + (live.dir === 'up' ? 'is-ok' : 'is-no');
       }
     }
-    /* الحالة comes from the same evaluator, so the verdict can never contradict it */
+    var sm = el('tvStrMeta');
+    if (sm) sm.textContent = live && live.dir ? metOf(live) + '/' + maxOf() : '';
     if (e1) {
       var full = live && live.dir && metOf(live) >= maxOf();
-      var stWord = !live || !live.dir ? 'مفيش سيت أب' : (full ? 'كامل' : 'ناقص ' + metOf(live) + '/' + maxOf());
-      e1.textContent = stWord + (live && live.dir ? ' · ' + (live.dir === 'up' ? 'فوق' : 'تحت') : '');
-      e1.className = 'tv-v ' + (!live || !live.dir ? '' : (full ? 'is-ok' : 'is-no'));
+      e1.textContent = !live || !live.dir ? '—' : (full ? 'قوية' : metOf(live) >= maxOf() - 1 ? 'متوسطة' : 'ضعيفة');
+      e1.className = 'tv-v' + (!live || !live.dir ? '' : (full ? ' is-ok' : ''));
     }
+    var pm = el('tvProbMeta');
     if (e5) {
       var st2 = backtest(tf, s.s);
-      if (!st2 || st2.all === 0) { e5.textContent = 'مفيش حالات كفاية على الفريم ده'; e5.className = 'tv-v'; }
-      else if (st2.n === 0) { e5.textContent = st2.all + ' سيت أب · ولا واحد اتحسم · ' + (TFS[tf] || '4H'); e5.className = 'tv-v is-no'; }
-      else {
-        var txt = st2.rate + '% · ' + st2.n + ' حالة · ' + (TFS[tf] || '4H') + ' · ' + st2.span +
-                  ' · الفجوة ' + (needGap() ? 'إلزامية' : 'اختيارية');
-        if (st2.n < 30) { txt += ' · عيّنة صغيرة'; e5.className = 'tv-v is-no'; }
-        else e5.className = 'tv-v';
-        e5.textContent = txt;
+      if (!st2 || st2.all === 0) {
+        e5.textContent = '—'; if (pm) pm.textContent = 'الاحتمال مش متاح على الفريم ده';
+      } else if (st2.n === 0) {
+        e5.textContent = '—'; if (pm) pm.textContent = st2.all + ' سيت أب · ولا واحد اتحسم';
+      } else {
+        e5.textContent = st2.rate + '%';
+        if (pm) pm.textContent = 'على ' + st2.n + ' صفقة · ' + st2.span + ' · ' + (TFS[tf] || '4H') +
+          (st2.n < 30 ? ' · عيّنة صغيرة' : '') + ' · الفجوة ' + (needGap() ? 'إلزامية' : 'اختيارية');
+        e5.className = 'tv-v tv-big' + (st2.n < 30 ? ' is-warn' : '');
       }
     }
     if (e3) e3.textContent = s.price == null ? '—' : num(s.price);
-    if (e4) e4.textContent = s.price == null ? '—' : nearest(s.price, levels(s.s));
+    var pa = el('tvPriceAge'); if (pa) pa.textContent = ageText;
+    var hn = el('tvHonestT'); if (hn) hn.textContent = 'سعر سبوت حقيقي · ' + (ageText || 'مفيش بيانات');
+    if (e4) {
+      var lv = levels(s.s), nst = s.price == null ? null : nearestParts(s.price, lv);
+      e4.textContent = nst ? nst.value : '—';
+      var ld = el('tvLevelDist'); if (ld) ld.textContent = nst ? nst.meta : '';
+    }
     renderConds(); renderTable();
 
   }
@@ -473,7 +564,14 @@
   }
 
   function boot() {
-    buildHead(); buildPanel(); movePanels(); nav(); paint(); setTimeout(toTop, 1500);
+    var vc = document.getElementById('viewConditions');
+    if (vc && !document.getElementById('tvConds2')) {
+      var cb = document.createElement('div'); cb.id = 'tvConds2'; cb.className = 'tv-conds tv-conds-screen';
+      vc.insertBefore(cb, vc.firstChild);
+    }
+    buildHead(); buildPanel(); movePanels(); nav(); paint();
+    var cv0 = document.querySelector('[data-view="chart"]'); if (cv0) cv0.click();
+    setTimeout(toTop, 1500); setTimeout(paint, 2000);
     setTimeout(fit, 400); setTimeout(fit, 1400);
     window.addEventListener('resize', function () { setTimeout(fit, 80); });
     setInterval(paint, 2500);
@@ -485,6 +583,7 @@
         for (var k = 0; k < 20; k++) setTimeout(toTop, k * 80);
       }
       if (t.id === 'tvClose') close();
+      if (t.id === 'tvHonestI') open();
       if (t.id === 'tvInfo') { var sh = el('tvSheet'); if (sh) sh.classList.toggle('tv-prose'); }
     });
   }
