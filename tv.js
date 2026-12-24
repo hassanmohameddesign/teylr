@@ -176,10 +176,6 @@
     Array.prototype.slice.call(nav.querySelectorAll('.nav-btn')).forEach(function (b) {
       if (keep.indexOf(b.getAttribute('data-view')) < 0) b.style.display = 'none';
     });
-    var condBtn = nav.querySelector('[data-view="conditions"]');
-    if (condBtn) condBtn.addEventListener('click', function (e) {
-      e.preventDefault(); e.stopPropagation(); open();
-    }, true);
 
   }
 
