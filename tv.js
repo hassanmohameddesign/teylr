@@ -543,8 +543,12 @@
     if (e1) { e1.textContent = s.st; e1.className = 'tv-v ' + s.cls; }
     /* verdict from the live setup, then the measured rate from the same four rules replayed on this series */
     var live = evalState(s.s);
+    /* a direction needs at least two of the four conditions confirmed */
+    var MIN_SIG = 2;
+    var met = live && live.dir ? metOf(live) : 0;
     if (e2) {
       if (!live || !live.dir) { e2.textContent = 'مفيش سيت أب'; e2.className = 'tv-v tv-big'; }
+      else if (met < MIN_SIG) { e2.textContent = 'لا إشارة'; e2.className = 'tv-v tv-big is-idle'; }
       else {
         e2.textContent = wordOf(live.dir);
         e2.className = 'tv-v tv-big ' + (live.dir === 'up' ? 'is-ok' : 'is-no');

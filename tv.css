@@ -55,7 +55,7 @@ body{font-family:"IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;color:va
 
 /* panels live inside the sheet, so they are visible there even though they are hidden on the page */
 .tv-sheet #indStrip,.tv-sheet #chartCond,.tv-sheet #spotData,.tv-sheet #mtData,
-.tv-sheet #signalSection,.tv-sheet #zoneSection,.tv-sheet #tvSection{display:block !important;}
+.tv-sheet #signalSection,.tv-sheet #zoneSection{display:block !important;}
 .tv-sheet .tv-hide-inline{display:block !important;}
 
 /* ---- sheet sections ---- */
@@ -216,6 +216,7 @@ body{font-family:"IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;color:va
 .tv-v{font-size:13px !important;font-weight:600 !important;color:var(--text-primary);white-space:nowrap;}
 .tv-v.tv-big{font-size:20px !important;font-weight:600 !important;line-height:1.15;}
 .tv-v{white-space:nowrap;}
+.tv-v.is-idle{color:var(--text-secondary) !important;}
 .tv-v.tv-mid{font-size:13px !important;font-weight:600 !important;color:var(--text-secondary);letter-spacing:0;}
 .tv-meta{font-size:11px !important;font-weight:400 !important;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .tv-meta.tv-wrap{white-space:normal;text-align:left;line-height:1.3;}
