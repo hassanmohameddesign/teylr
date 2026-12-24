@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-24T13:53:11.095Z",
+  "ranAt": "2026-12-24T14:43:19.970Z",
   "sources": [
     {
       "id": "inv-forex",
@@ -13,7 +13,7 @@
       "name": "Investing.com — Economy",
       "ok": true,
       "items": 10,
-      "gold": 1
+      "gold": 0
     },
     {
       "id": "inv-commodities",
