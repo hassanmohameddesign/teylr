@@ -1,11 +1,19 @@
 {
-  "at": "2026-12-24T03:44:11.028Z",
+  "at": "2026-12-24T04:46:26.200Z",
   "sources": [
     "Investing.com — Forex",
     "Investing.com — Economy",
     "Investing.com — Commodities"
   ],
   "items": [
+    {
+      "title": "Gold prices mixed as U.S. spending data, Fed rate outlook keep investors cautious",
+      "link": "https://www.investing.com/news/commodities-news/gold-prices-mixed-as-us-spending-data-fed-rate-outlook-keep-investors-cautious-5103650",
+      "date": "2026-12-24T03:38:02.000Z",
+      "summary": "",
+      "source": "Investing.com — Forex",
+      "sourceId": "inv-forex"
+    },
     {
       "title": "Gold prices volatile after U.S. inflation hotter than expected in November",
       "link": "https://www.investing.com/news/commodities-news/gold-prices-hold-near-recent-lows-as-oil-surge-fuels-inflation-fed-rate-concerns-5101887",
