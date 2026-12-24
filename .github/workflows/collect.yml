@@ -2,7 +2,7 @@ name: collect-gold-news
 
 on:
   schedule:
-    - cron: '0 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -24,17 +24,26 @@ jobs:
         id: collect
         continue-on-error: true
         run: node scripts/collect.mjs
+      - name: Collect candles
+        id: candles
+        continue-on-error: true
+        run: node scripts/candles.mjs
       - name: Commit collected data and status
         run: |
           git config user.name "teylr-collector"
           git config user.email "actions@users.noreply.github.com"
-          git add newsfeed.json collector-status.json
+          git add newsfeed.json collector-status.json data/candles.json
           if git diff --staged --quiet; then
             echo "nothing changed"
           else
             git commit -m "collect: $(date -u +%FT%TZ)"
             git push
           fi
+      - name: Fail visibly when the candle collector got nothing
+        if: steps.candles.outcome == 'failure'
+        run: |
+          echo "::error::candle collector failed - no timeframe returned bars; the app must show its file age, not a fresh chart"
+          exit 1
       - name: Fail visibly when every source failed
         if: steps.collect.outcome == 'failure'
         run: |
