@@ -1,24 +1,27 @@
 {
-  "ranAt": "2026-12-26T06:05:07.763Z",
+  "ranAt": "2026-12-26T06:58:08.363Z",
   "sources": [
     {
       "id": "inv-forex",
       "name": "Investing.com — Forex",
-      "ok": false,
-      "error": "HTTP 502"
+      "ok": true,
+      "items": 10,
+      "gold": 1
     },
     {
       "id": "inv-economy",
       "name": "Investing.com — Economy",
-      "ok": false,
-      "error": "HTTP 502"
+      "ok": true,
+      "items": 10,
+      "gold": 0
     },
     {
       "id": "inv-commodities",
       "name": "Investing.com — Commodities",
-      "ok": false,
-      "error": "HTTP 502"
+      "ok": true,
+      "items": 10,
+      "gold": 0
     }
   ],
-  "published": 0
+  "published": 5
 }
