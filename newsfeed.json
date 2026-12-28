@@ -1,11 +1,19 @@
 {
-  "at": "2026-12-28T10:03:44.004Z",
+  "at": "2026-12-28T10:57:27.838Z",
   "sources": [
     "Investing.com — Forex",
     "Investing.com — Economy",
     "Investing.com — Commodities"
   ],
   "items": [
+    {
+      "title": "Goldman Sachs sees 2% US GDP growth in 2027, one more rate hike",
+      "link": "https://www.investing.com/news/stock-market-news/goldman-sachs-sees-2-us-gdp-growth-in-2027-one-more-rate-hike-93CH-5104306",
+      "date": "2026-12-28T10:01:41.000Z",
+      "summary": "",
+      "source": "Investing.com — Economy",
+      "sourceId": "inv-economy"
+    },
     {
       "title": "Gold prices slip as Fed rate hike bets, firm dollar weigh",
       "link": "https://www.investing.com/news/commodities-news/gold-prices-slip-as-fed-rate-hike-bets-firm-dollar-weigh-5104231",
