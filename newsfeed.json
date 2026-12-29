@@ -1,11 +1,19 @@
 {
-  "at": "2026-12-29T22:01:32.237Z",
+  "at": "2026-12-29T22:40:44.905Z",
   "sources": [
     "Investing.com — Forex",
     "Investing.com — Economy",
     "Investing.com — Commodities"
   ],
   "items": [
+    {
+      "title": "Gold prices fall as firm dollar, Fed rate hike expectations weigh on bullion",
+      "link": "https://www.investing.com/news/commodities-news/gold-edges-higher-amid-geopolitical-risks-but-fed-hike-bets-cap-upside-5105690",
+      "date": "2026-12-29T22:10:34.000Z",
+      "summary": "",
+      "source": "Investing.com — Forex",
+      "sourceId": "inv-forex"
+    },
     {
       "title": "Canadian stock movers: oil shares climb as gold miners and cannabis names retreat",
       "link": "https://www.investing.com/news/stock-market-news/canadian-stock-movers-oil-shares-climb-as-gold-miners-and-cannabis-names-retreat-5106420",
@@ -21,14 +29,6 @@
       "summary": "",
       "source": "Investing.com — Economy",
       "sourceId": "inv-economy"
-    },
-    {
-      "title": "Gold prices fall as firm dollar, Fed rate hike expectations weigh on bullion",
-      "link": "https://www.investing.com/news/commodities-news/gold-edges-higher-amid-geopolitical-risks-but-fed-hike-bets-cap-upside-5105690",
-      "date": "2026-12-29T15:06:16.000Z",
-      "summary": "",
-      "source": "Investing.com — Forex",
-      "sourceId": "inv-forex"
     },
     {
       "title": "Gold prices slip as Fed rate hike bets, firm dollar weigh",
