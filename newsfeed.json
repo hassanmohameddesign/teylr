@@ -1,11 +1,19 @@
 {
-  "at": "2026-12-30T18:54:34.243Z",
+  "at": "2026-12-30T19:38:33.950Z",
   "sources": [
     "Investing.com — Forex",
     "Investing.com — Economy",
     "Investing.com — Commodities"
   ],
   "items": [
+    {
+      "title": "Gold holds losses after Fed minutes show more interest rate hikes likely",
+      "link": "https://www.investing.com/news/commodities-news/gold-holds-losses-as-investors-await-fed-minutes-amid-ratehike-concerns-5106998",
+      "date": "2026-12-30T19:26:06.000Z",
+      "summary": "",
+      "source": "Investing.com — Forex",
+      "sourceId": "inv-forex"
+    },
     {
       "title": "4 cybersecurity stocks to buy in the sector’s new golden age",
       "link": "https://www.investing.com/news/stock-market-news/4-cybersecurity-stocks-to-buy-in-the-sectors-new-golden-age-5107268",
@@ -21,14 +29,6 @@
       "summary": "",
       "source": "Investing.com — Economy",
       "sourceId": "inv-economy"
-    },
-    {
-      "title": "Gold edges higher after two-session slide; Fed minutes in focus",
-      "link": "https://www.investing.com/news/commodities-news/gold-holds-losses-as-investors-await-fed-minutes-amid-ratehike-concerns-5106998",
-      "date": "2026-12-30T06:06:31.000Z",
-      "summary": "",
-      "source": "Investing.com — Forex",
-      "sourceId": "inv-forex"
     },
     {
       "title": "Gold prices fall as firm dollar, Fed rate hike expectations weigh on bullion",
