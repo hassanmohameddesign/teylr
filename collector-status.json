@@ -1,12 +1,12 @@
 {
-  "ranAt": "2026-12-31T18:19:04.017Z",
+  "ranAt": "2026-12-31T19:12:44.813Z",
   "sources": [
     {
       "id": "inv-forex",
       "name": "Investing.com — Forex",
       "ok": true,
       "items": 10,
-      "gold": 2
+      "gold": 1
     },
     {
       "id": "inv-economy",
